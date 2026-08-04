@@ -1,0 +1,2303 @@
+---
+title: "Hover/Blur Pilot Exploratory Analyses"
+date: "`r format(Sys.time(), '%d %B, %Y')`"
+output: 
+  html_document:
+    df_print: paged 
+    toc: true
+    toc_depth: 4
+    toc_float: 
+      collapsed: true
+    code_folding: hide
+  html_notebook: 
+    toc: yes
+    toc_depth: '4'
+---
+
+```{r}
+library(tidyverse)
+library(jsonlite)
+library(purrr)
+```
+
+
+Loading in the data
+```{r}
+dat <- read.csv("~/Documents/GitHub/DROPT2/Drag and Drop Lottery Study 2 FINAL- Hover/Blur_June 22, 2026_11.14.csv")
+
+dat <- dat[-c(1, 2), ] %>%
+  filter(!is.na(PROLIFIC_PID),
+         PROLIFIC_PID != "")
+
+dat %>%
+  select(PROLIFIC_PID, Finished, Progress)
+
+dat$PROLIFIC_PID
+```
+
+
+# Look at open-ended responses
+* Most consistent complaint is just about the amount of information. Could think about condensing the instructions. 
+```{r}
+dat$confuse_open
+dat$tedious_open
+dat$pilot_debrief
+```
+
+ # Cleaning the hover data
+```{r}
+hover_raw <- dat %>%
+  dplyr::select(ResponseId, HoverProcess_Prefer1) %>%
+  filter(HoverProcess_Prefer1 != "")
+
+cat("Participants with valid hover data:", nrow(hover_raw), "\n")
+
+# Function to parse through hover data
+parse_hover <- function(response_id, json_str) {
+  parsed <- fromJSON(json_str)
+  if (length(parsed) == 0) return(NULL)
+  parsed$ResponseId <- response_id
+  parsed
+}
+
+Hover.df <- map2_dfr(
+  hover_raw$ResponseId,
+  hover_raw$HoverProcess_Prefer1,
+  parse_hover
+)
+
+cat("Total hover events across all participants:", nrow(Hover.df), "\n")
+
+# Create hover data df
+Hover.df <- Hover.df %>%
+  mutate(
+    item.f = paste0("Item_", choiceId),
+    current_rank = as.integer(choiceOriginIndex)
+  ) %>%
+  rename(
+    Prob = probabilityValue,
+    Amt = amountValue,
+    t_enter = enterMs,
+    t_exit = leaveMs,
+    t_hover = durationMs
+  ) %>%
+  dplyr::select(
+    ResponseId,
+    Prob,
+    Amt,
+    t_enter,
+    t_exit,
+    t_hover,
+    attribute,
+    current_rank,
+    item.f
+  )
+
+# look at range of t_hover (taking the median of each participant to get a good estimate):
+t_hover.df <- Hover.df %>% 
+  group_by(ResponseId) %>% 
+  summarize(min = min(t_hover, na.rm = TRUE), 
+            med = median(t_hover, na.rm = TRUE), 
+            mean = mean(t_hover, na.rm = TRUE), 
+            max = max(t_hover, na.rm = TRUE))
+
+# Print out summary of hover times: 
+t_hover.df
+
+# Scatter plot of the median t_hover times
+ggplot(t_hover.df, aes(x=med, y = ..count..)) +
+  geom_histogram(bins = 10, fill = "steelblue", color = "black") + 
+  xlab("Per-participant median hover time (ms)") + 
+  ylab("Number of Participants")
+
+# filter out t_hover ecents that are less than 150ms
+Hover.df <- Hover.df %>% filter(t_hover >= 150) 
+
+# Inspect cleaned dataframe
+Hover.df
+
+```
+
+
+# Transitions
+* The data frame records the percent of transitions within and across items. For across item transitions, the table summarizes the percentage of those transitions per participant that across each possible attribute comparison(i.e. probability -> probability or probability -> amount). The same metric was not computed within items as the only possible transition is across attributes. 
+* In this data, there don't appear to be strong integrators vs. comparators.
+```{r}
+transitions <- Hover.df %>%
+  arrange(ResponseId, t_enter) %>%
+  group_by(ResponseId) %>%
+
+  # remove consecutive duplicate hovers
+  filter(
+    row_number() == 1 |
+      !(item.f == lag(item.f) & attribute == lag(attribute))
+  ) %>%
+
+  mutate(
+    transition_type = case_when(
+      row_number() == 1 ~ NA_character_,
+      item.f == lag(item.f) ~ "within_item",
+      TRUE ~ "across_item"
+    ),
+
+    across_item_type = case_when(
+      transition_type != "across_item" ~ NA_character_,
+
+      lag(attribute) == "probability" & attribute == "probability" ~ "Prob-Prob",
+      lag(attribute) == "amount"  & attribute == "amount"  ~ "Amt-Amt",
+      lag(attribute) == "probability" & attribute == "amount"  ~ "Prob-Amt",
+      lag(attribute) == "amount"  & attribute == "probability" ~ "Amt-Prob"
+    )
+  ) %>%
+
+    summarize(
+    n_transitions = sum(!is.na(transition_type)),
+
+    pct_within_item = mean(transition_type == "within_item", na.rm = TRUE),
+    pct_across_item = mean(transition_type == "across_item", na.rm = TRUE),
+
+    pct_prob_prob = mean(across_item_type == "Prob-Prob", na.rm = TRUE),
+    pct_amt_amt   = mean(across_item_type == "Amt-Amt", na.rm = TRUE),
+    pct_prob_amt  = mean(across_item_type == "Prob-Amt", na.rm = TRUE),
+    pct_amt_prob  = mean(across_item_type == "Amt-Prob", na.rm = TRUE)
+  )
+
+transitions
+
+#More detailed transition summary:
+transition_summary <- Hover.df  %>%
+  
+  # Ensure chronological tracking per participant
+  group_by(ResponseId) %>%
+  arrange(t_enter, .by_group = TRUE) %>%
+  
+  # Look ahead to the next row's values
+  mutate(
+    next_item = lead(item.f),
+    next_attr = lead(attribute)
+  ) %>%
+  # Remove the last row of each respondent because it has no "next" transition
+  filter(!is.na(next_item)) %>% 
+  
+  # 2. Mechanistically classify the transition
+  mutate(
+    transition_type = case_when(
+      item.f == next_item & attribute != next_attr ~ "Intra-Item (Within Same Item)",
+      item.f != next_item & attribute == next_attr ~ "Inter-Item (Cross-Item Comparison of Same Attribute)",
+      item.f != next_item & attribute != next_attr ~ "Gaze Reset (Cross-Item Comparison of Diff Atrtribute)",
+      TRUE ~ "No Change/Duplicate"
+    )
+  ) %>%
+  
+  # Aggregate totals per respondent
+  group_by(ResponseId, transition_type) %>%
+  summarise(count = n(), .groups = "drop_last") %>%
+  
+  # Calculate proportions out of total structural transitions
+  mutate(proportion = count / sum(count))
+
+# Print the results
+print(transition_summary)
+```
+
+# Parsing through the ranking data
+* this is copy and pasted code from the osf materials
+```{r}
+RankProcess.df <- dat %>%
+  dplyr::select(ResponseId, RankProcess_Prefer1) %>%
+  separate_rows(RankProcess_Prefer1, sep = "}") %>% # separate data into long format 
+  mutate(RankProcess_Prefer1 = gsub("[{}]", "", RankProcess_Prefer1)) %>% # remove curly brackets
+  filter(RankProcess_Prefer1 !="") %>% # an empty obs is generated for each subject -> remove
+  separate(RankProcess_Prefer1, into = c("timing", "order"), sep = ";") %>%
+  group_by(ResponseId) %>%
+  mutate(step=row_number()-1) %>% # first row records the initial position of items
+  dplyr::select(step,everything()) %>%
+  ungroup()
+```
+
+```{r}
+# Remove invalid observations
+RankProcess.df$order <- trimws(RankProcess.df$order)
+is_valid <- grepl("^\\d+(,\\d+){5}$", RankProcess.df$order) # we have 5 items; 
+# the code checks for 4 numbers after the comma; adjust if different number
+bug_respondents <- RankProcess.df %>%
+  filter(!is_valid) %>%
+  pull(ResponseId)
+RankProcess.df<-RankProcess.df%>%
+  filter(!ResponseId %in% c(bug_respondents)) # remove data from bug respondents
+
+# Now, prepare RankProcess_all. We need this column to determine which item was
+# moved (we can achieve the same intermediary order recorded in RankProcess by
+# moving different items. RankProcess_all tells us which item was moved).
+# The steps involved are basically the same
+
+RankProcess_all.df <- dat %>%
+  dplyr::select(ResponseId, RankProcess_all_Prefer1) %>%
+  separate_rows(RankProcess_all_Prefer1, sep = "}") %>%
+  mutate(RankProcess_all_Prefer1 = gsub("[{}]", "", RankProcess_all_Prefer1)) %>%
+  filter(RankProcess_all_Prefer1!="") %>%
+  separate(RankProcess_all_Prefer1, into = c("timing", "order_all"), sep = ";")
+
+# Clean spaces before joining
+RankProcess.df$timing <- trimws(RankProcess.df$timing)
+RankProcess_all.df$timing <- trimws(RankProcess_all.df$timing)
+
+# Now run the join
+RankProcess.df <- RankProcess.df %>%
+  left_join(RankProcess_all.df, by = c("ResponseId", "timing"))
+
+RankProcess.df<-RankProcess.df %>%
+  left_join(RankProcess_all.df,by=c("ResponseId","timing")) %>%
+  mutate(item_moved= sub(",.*", "", order_all.x)) %>% # # Retain only the value 
+  #before the first comma. This is because the we are asking JavaScript to 
+  #capture the order at the moment of mousedown, with RankProcess_all.df, prior to
+  #Qualtrics fully integrating the order. Additionally, the moved item consistently 
+  #appears first in the recorded sequence (tested with the "inspect" function), 
+  #a feature we use to identify the item taken. This behavior should be 
+  #periodically checked to confirm if Qualtrics updates any underlying processes.
+  ungroup() %>%
+  mutate(order_all = order_all.x, 
+         item_moved = as.numeric(item_moved),
+         item.f = as.factor(case_when(
+           item_moved==1 ~ "Item_1",
+           item_moved==2 ~ "Item_2",
+           item_moved==3 ~ "Item_3",
+           item_moved==4 ~ "Item_4",
+           item_moved==5 ~ "Item_5", 
+           item_moved==6 ~ "Item_6"# Use the "inspect" element in Qualtrics
+           # to determine the number of the items
+         )))
+
+# Address Incorrect Data Recording
+
+RankProcess.df <- RankProcess.df %>% 
+  filter(!is.na(item_moved) | step == 0)  # some respondents have missing item moved - 
+# meaning that there are items in the rank process that cannot be matched 
+# with  Rank process all. This only occurs in rare cases and 
+# we remove data from these respondents.
+
+RankProcess.df$order_all <- trimws(RankProcess.df$order_all)
+Invalid <- !grepl("^\\d+(,\\d+){5}$", RankProcess.df$order_all)
+bug_respondents <- RankProcess.df %>%
+  filter(Invalid & timing!=0) %>%
+  pull(ResponseId)
+RankProcess.df<-RankProcess.df%>%
+  filter(!ResponseId %in% bug_respondents)
+
+# add information on timing
+RankProcess.df <- RankProcess.df %>%
+  mutate(timing = trimws(timing)) %>%
+  separate(timing, into = c("drag_start", "drag_end"), sep = ",", fill = "right", remove = FALSE) %>%
+  mutate(across(c(drag_start, drag_end), ~ {
+    x <- trimws(.)
+    x <- as.numeric(x)
+    ifelse(x == 0, NA, x)
+  })) 
+
+
+### STEP 2: DRAG COUNT ###
+
+# The goal of this step is to create a separate data frame, which records 
+# per-item level drag counts. From “RankProcess.df”, we compute per-item drag 
+# counts by excluding the initial state (step = 0, which corresponds to the 
+# initial order) and counting how often each item appears as “item_moved”. 
+# This yields a respondent-level wide table (“drag_count_wide.df”) with one 
+# column per item (here, “Item_1” through “Item_5”). For modeling, we reshape 
+# to long format (“Count.df”) with “item.f” and “drag_count”.
+
+
+# wide format
+drag_count_wide.df <- RankProcess.df %>%
+  filter(step!=0)%>% # step=0 shows initial rank and is not meaningful to count drags
+  group_by(ResponseId)%>%
+  dplyr::summarize(Item_1 = sum(item_moved==1),
+                   Item_2 = sum(item_moved==2),
+                   Item_3 = sum(item_moved==3),
+                   Item_4 = sum(item_moved==4),
+                   Item_5 = sum(item_moved==5), 
+                   Item_6 = sum(item_moved==6)) %>%
+  ungroup() 
+
+# long format (for regressions)
+Count.df <- drag_count_wide.df %>%
+  pivot_longer(
+    cols = starts_with("item_"),
+    names_to = "item.f",
+    values_to = "drag_count"
+  )
+
+
+### STEP 3: DRAG ORDER ###
+
+# This step is conceptually similar to step 2 and aims to create a 
+# long-format data frame with one column for the drag order. Please note 
+# that this step involves an important choice: How to code the order of 
+# items that we either not touched or touched twice. In our studies and 
+# this template, we opted to code untouched items as the maximum observed 
+# order plus one, and only consider the first time an item is touched 
+# (i.e., if an item is touched multiple times, only the first touch 
+# will count as order).
+# From “RankProcess.df”, exclude the initial state (step = 0) 
+# and, within each respondent, sort rows by step. By default, we 
+# keep only the first time each item is moved (“!duplicated(item_moved”)), 
+# then assign an ordinal order (1, 2, …) reflecting the sequence in which
+# items were moved. Next, create a complete respondent × item grid 
+# (Order.df) so every item has an order. Join the observed orders and 
+# compute each respondent’s “max_order”; items never moved are coded as 
+# “max_order + 1” (i.e., “last + 1”). Alternatives for untouched items 
+# include using the maximum possible order, the observed max_order, or NA, 
+# depending on the research question and design.
+
+touch_order_wide.df <- RankProcess.df %>%
+  filter(step != 0) %>% # step 0 has no meaning
+  group_by(ResponseId) %>%
+  arrange(step) %>%
+  filter(!duplicated(item_moved)) %>% # this is matter of analysis choice. 
+  # If we only want to take into account the first time an item is moved,
+  # this is the right way. However, if a single item can receive several
+  # orders (e.g., touched first, third, seventh), we have to leave out this step
+  mutate(order = row_number()) %>%
+  ungroup()
+
+
+Order.df <- expand_grid(
+  ResponseId = unique(touch_order_wide.df$ResponseId),
+  item.f = unique(touch_order_wide.df$item.f)
+)
+
+
+
+order_max.df<- Order.df %>%
+  left_join(
+    dplyr::select(touch_order_wide.df, ResponseId, item.f, order),
+    by = c("ResponseId","item.f")
+  ) %>%
+  left_join(
+    touch_order_wide.df %>%
+      dplyr::select(ResponseId) %>%
+      filter(!duplicated(ResponseId)),
+    by = c("ResponseId")
+  ) %>%
+  group_by(ResponseId) %>%
+  dplyr::summarize(max_order = max(order, na.rm = TRUE))
+
+Order.df <- Order.df %>%
+  left_join(
+    dplyr::select(touch_order_wide.df, ResponseId, item.f, order), 
+    by = c("ResponseId", "item.f")
+  ) %>%
+  left_join(
+    touch_order_wide.df %>% 
+      dplyr::distinct(ResponseId),
+    by = "ResponseId"
+  ) %>%
+  left_join(order_max.df, by = "ResponseId") %>%
+  mutate(order = case_when(
+    !is.na(order) ~ order,
+    TRUE ~ max_order + 1
+  )) # this (i.e., max order = 1) is an option to code the order for items that 
+# were NOT touched. An alternative is to give them the max order (here: 5), 
+# or to put "NA" (loses a lot of data often though)
+
+
+### STEP 4: DRAG DISTANCE ###
+
+# Step 4 is conceptually analogous to steps 2 and 3 and aims to create a 
+# long-format data frame in which the drag distance between two consecutive 
+# ranking steps is stored on an item level. This step involves two additional 
+# analysis decisions: How to code the distance of multiple drag-and-drops per 
+# item, and how to code no drag-and-drop. Similar to step 3, we decided to only 
+# consider the first drag-and-drop made, and code the drag distance of items 
+# that were not touched as zero. 
+# From “RankProcess.df”, we first split the recorded “order” string into item 
+# positions (Rank1 to Rank5). For each respondent and step, we determine the 
+# current and previous position of every item, which allows us to compute 
+# whether the moved item went up (negative values since the rank decreased) 
+# or down (positive values since the rank increased) the list, as well as 
+# the size of the movement. We also extract the drag time in ms (“drag_time_ms”).
+# Next, we remove the initial state (step = 0) and keep only the first observed 
+# movement per item. We then expand to a complete respondent × item grid, 
+# so each item has a distance value. Finally, we create two unified 
+# distance measures:
+#   
+# •	“distance”: negative = up, positive = down,
+# •	“distance.r”: reversed-coded distance; more intuitive and useful for analyses.
+# 
+# The resulting dataset contains, for each respondent and item, both drag 
+# distance measures and the time taken to complete the move.
+
+
+Distance.df <-RankProcess.df %>%
+  group_by(ResponseId)%>%
+  mutate(
+    parts = str_split(order, ",") # Split the collected string into parts based on commas
+  ) %>%
+  mutate(
+    Rank1 = sapply(parts, function(x) x[1]),  # Extract before 1st comma
+    Rank2 = sapply(parts, function(x) x[2]),  # Extract before 2nd comma
+    Rank3 = sapply(parts, function(x) x[3]),  # Extract before 3rd comma
+    Rank4 = sapply(parts, function(x) x[4]),  # Extract before 4th comma
+    Rank5 = sapply(parts, function(x) x[5]), 
+    Rank6 = sapply(parts, function(x) ifelse(length(x) > 5, x[6], NA))  # Extract after 6th comma
+  ) %>%
+  dplyr::select(-parts)
+
+items <- c("1", "2", "3", "4", "5", "6") # important: double-check these numbers using the 
+# 'inspect' elements in your browser. Sometimes, Qualtrics assigns other numbers to
+# these items. You can also have a glimpse at the first few entries of "RankProcess.df"
+# in the original data; this will give you an item of the way the items are numbered
+
+for (item in items) {
+  Distance.df[[paste0("current_", item)]] <- NA_integer_
+}
+
+Distance.df <- Distance.df %>%
+  rowwise() %>%
+  mutate(
+    across(
+      starts_with("current_"),
+      ~ {
+        item_number <- str_remove(cur_column(), "current_")  # Extract the item number
+        case_when(
+          Rank1 == item_number ~ 1,
+          Rank2 == item_number ~ 2,
+          Rank3 == item_number ~ 3,
+          Rank4 == item_number ~ 4,
+          Rank5 == item_number ~ 5,
+          Rank6 == item_number ~ 6,
+          TRUE ~ NA_real_
+        )
+      }
+    )
+  ) %>%
+  ungroup()
+
+
+for (item in items) {
+  Distance.df[[paste0("last_", item)]] <- lag(Distance.df[[paste0("current_", item)]])
+}
+
+
+Distance.df <- Distance.df %>%
+  group_by(ResponseId) %>%
+  rowwise() %>%
+  mutate(
+    current_item_moved = get(paste0("current_", item_moved)),  # Get the rank of the moved item from current columns
+    last_item_moved = get(paste0("last_", item_moved)),        # Get the rank of the moved item from last columns
+    # Determine the movement direction; we should not see any "no_change"
+    move_direction = case_when(
+      is.na(last_item_moved) ~ "no_change",  
+      current_item_moved < last_item_moved ~ "up",
+      current_item_moved > last_item_moved ~ "down",
+      TRUE ~ "no_change"
+    )
+  ) %>%
+  ungroup()
+
+
+Distance.df <- Distance.df %>%
+  group_by(ResponseId) %>%
+  filter(step!=0) # need to retain step 0 for steps that come before, but now we
+# can remove that step since it doesn't have any meaning
+
+# calculate the drag distance
+Distance.df  <- Distance.df %>%
+  mutate(distance_1 = current_1 - last_1,
+         distance_2 = current_2 - last_2,
+         distance_3 = current_3 - last_3,
+         distance_4 = current_4 - last_4,
+         distance_5 = current_5 - last_5,
+         distance_6 = current_6 - last_6, 
+         drag_time_ms = drag_end - drag_start) %>% #drag time is in milliseconds, hence "ms"
+  dplyr::select(drag_time_ms, distance_1 ,distance_2, distance_3, distance_4, distance_5,distance_6, 
+         order, item.f, step, ResponseId)
+# important: negative drag distances mean dragged UP; positive means DOWN
+
+# Keep only the first row per ResponseId × item.f (based on 'step')
+Distance_clean.df <- Distance.df %>%
+  group_by(ResponseId) %>%
+  arrange(step) %>%
+  filter(!duplicated(item.f)) %>%
+  ungroup()
+
+# Create full grid (5 items per ResponseId)
+unique_ResponseIds <- Distance_clean.df %>%
+  distinct(ResponseId) %>%
+  pull(ResponseId)
+
+Distance_exp.df <- expand.grid(
+  ResponseId = unique_ResponseIds,
+  item.f = paste0("Item_", 1:6),
+  stringsAsFactors = FALSE
+)
+
+# Join with distance columns
+Distance_joined.df <- Distance_exp.df %>%
+  left_join(
+    Distance_clean.df %>% 
+      dplyr::select(ResponseId, item.f, 
+                    distance_1, distance_2, distance_3, distance_4, distance_5,distance_6,
+                    drag_time_ms),
+    by = c("ResponseId", "item.f")
+  )
+
+# Create unified `distance` and `distance.r` columns
+Distance.df <- Distance_joined.df %>%
+  mutate(
+    distance = case_when(
+      item.f == "Item_1" ~ distance_1,
+      item.f == "Item_2" ~ distance_2,
+      item.f == "Item_3" ~ distance_3,
+      item.f == "Item_4" ~ distance_4,
+      item.f == "Item_5" ~ distance_5,
+      item.f == "Item_6" ~ distance_6,
+      TRUE ~ NA_real_
+    ),
+    distance = ifelse(is.na(distance), 0, distance),
+    distance.r = -1 * distance # creating a reverse-coded version of variable 'distance', 
+    # which seems more intuitive: Items that are moved UP receive a POSITIVE number
+  )
+
+
+### STEP 5: MERGING DATA FRAMES ###
+
+# In the final step, we merge the outputs from Steps 2 to 4 into a single, 
+# long-format dataset (“DROPT.df”). This table combines, for each 
+# respondent × item, the per-item drag count (“drag_count”), drag order 
+# (“order”), drag distance (“distance”, “distance.r”), and drag time 
+# (“drag_time_ms”). This is the final output, which can be used 
+# for further analysis.
+
+DROPT.df <- Count.df %>%
+  dplyr::select(ResponseId, item.f, drag_count) %>%
+  left_join(
+    Order.df %>% dplyr::select(ResponseId, item.f, order),
+    by = c("ResponseId", "item.f")
+  ) %>%
+  left_join(
+    Distance.df %>% dplyr::select(ResponseId, item.f, drag_time_ms, distance, distance.r),
+    by = c("ResponseId", "item.f")
+  )
+
+
+# Optional, final step: Delete unnecessary and helper data frames
+# rm(Distance_clean.df, Distance_exp.df, Distance_joined.df, drag_count_wide.df, order_max.df,
+#    RankProcess.df, RankProcess_all.df, touch_order_wide.df) 
+
+```
+
+# add probability and amount to DROPT.df
+```{r}
+# had same value lotteries for L2 and L3 as a dominance check
+dat <- dat %>%
+  mutate(
+    Set1_L2_Amt  = "6.65",
+    Set1_L3_Amt  = "6.65",
+    Set1_L2_Prob = "72",
+    Set1_L3_Prob = "23"
+  )
+
+DROPT.df <- DROPT.df %>%
+  mutate(item_num = as.numeric(str_extract(item.f, "\\d+"))) %>%
+  left_join(
+    dat %>%
+      select(
+        ResponseId,
+        Set1_L1_Amt, Set1_L1_Prob,
+        Set1_L2_Amt, Set1_L2_Prob,
+        Set1_L3_Amt, Set1_L3_Prob,
+        Set1_L4_Amt, Set1_L4_Prob,
+        Set1_L5_Amt, Set1_L5_Prob,
+        Set1_L6_Amt, Set1_L6_Prob
+      ),
+    by = "ResponseId"
+  ) %>%
+  mutate(
+    Amt = case_when(
+      item_num == 1 ~ Set1_L1_Amt,
+      item_num == 2 ~ Set1_L2_Amt,
+      item_num == 3 ~ Set1_L3_Amt,
+      item_num == 4 ~ Set1_L4_Amt,
+      item_num == 5 ~ Set1_L5_Amt,
+      item_num == 6 ~ Set1_L6_Amt
+    ),
+    Prob = case_when(
+      item_num == 1 ~ Set1_L1_Prob,
+      item_num == 2 ~ Set1_L2_Prob,
+      item_num == 3 ~ Set1_L3_Prob,
+      item_num == 4 ~ Set1_L4_Prob,
+      item_num == 5 ~ Set1_L5_Prob,
+      item_num == 6 ~ Set1_L6_Prob
+    )
+  )
+
+DROPT.df <- DROPT.df %>% select(-starts_with("Set"), -item_num)
+
+
+# Add final rank to the df as well: 
+
+final_true__rank.df <- dat %>%
+  select(ResponseId, RankProcess_Prefer1) %>%
+  
+  # extract all { ... } blocks
+  mutate(blocks = str_extract_all(RankProcess_Prefer1, "\\{[^\\}]+\\}")) %>%
+  
+  # take LAST block
+  mutate(last_block = map_chr(blocks, ~ tail(.x, 1))) %>%
+  
+  # extract ONLY part after ";"
+  mutate(final_state = str_match(last_block, ";\\s*([0-9,]+)")[,2]) %>%
+  
+  # split into ranks
+  mutate(ranks = str_split(final_state, ",")) %>%
+  mutate(ranks = map(ranks, as.integer)) %>%
+  
+  transmute(
+    ResponseId,
+    item.f = map(ranks, ~ paste0("Item_", seq_along(.x))),
+    final_rank = map(ranks, ~ .x)
+  ) %>%
+  unnest(c(item.f, final_rank))
+
+
+DROPT.df <- DROPT.df %>%
+  left_join(final_true__rank.df, by = c("ResponseId", "item.f"))
+```
+
+## Data visualizations
+* Respondents still ranking by probability (some by amount). The below graph plots the frequency at which each item was ranked first across participants. "%' indicates lotteries with higher probability. "$" denotes lotteries with higher amount.
+```{r}
+df_plot <- DROPT.df %>% 
+  filter(final_rank == 1) %>% 
+  count(item.f)
+
+# % denotes the higher probability items, $ denotes higher amount itemss
+df_plot$label <- ""
+df_plot$label[1] <- "%"
+df_plot$label[nrow(df_plot)] <- "$"
+
+ggplot(df_plot,
+       aes(x = item.f, y = n,
+           fill = seq_along(item.f))) +
+  geom_col() +
+  scale_fill_gradient(low = "red", high = "green", guide = "none") +
+  scale_x_discrete(labels = setNames(df_plot$label, df_plot$item.f))
+```
+# Combine hover and drag events into one table
+* Drags are dispersed between hover events. Respondents make a lot of hovers. Would simplifying the stimuli / reducing the size of the set reduce this problem? I think with this many hovers the data right now is a bit dense to try to make sense of. 
+```{r}
+# Standardize Hover Events
+hover_events <- Hover.df %>%
+  transmute(
+    ResponseId,
+    event_type = "hover",
+    start_time = as.numeric(t_enter),
+    end_time   = as.numeric(t_exit),
+    item.f     = as.character(item.f),
+    Prob       = as.character(Prob),
+    Amt        = as.character(Amt),
+    attribute  = as.character(attribute)
+  ) %>%
+  # Group by participant and arrange chronologically
+  group_by(ResponseId) %>%
+  arrange(start_time, .by_group = TRUE) %>%
+  # CRITICAL STEP: Create an ID that increments ONLY when the item OR attribute changes. So basically if a respondent hovers off a box accidentally for a split couple of ms, re-hovering over the same item x attribute they just hovered over won't count as a unique event. 
+  mutate(
+    streak_id = cumsum(
+      item.f != lag(item.f, default = first(item.f)) | 
+      attribute != lag(attribute, default = first(attribute))
+    )
+  ) %>%
+  # Group by this streak ID to compress consecutive glances
+  group_by(ResponseId, streak_id, event_type, item.f, attribute, Prob, Amt) %>%
+  summarize(
+    start_time = min(start_time),  # Capture the absolute start of the streak
+    end_time   = max(end_time),    # Capture the absolute end of the streak
+    .groups = "drop"
+  ) %>%
+  # Remove the helper counter column
+  dplyr::select(-streak_id)
+
+
+#  Standardize Drag Events 
+drag_events <- RankProcess.df %>%
+  # Keep rows if they are step 0 OR if they have valid drag timestamps
+  filter(step == 0 | (!is.na(drag_start) & !is.na(drag_end))) %>%
+  transmute(
+    ResponseId,
+    event_type = "drag",
+    # Use ifelse to keep step 0 as 0 (or NA) without crashing as.numeric
+    start_time = as.numeric(drag_start),
+    end_time   = as.numeric(drag_end),
+    item.f     = as.character(item.f), 
+    Prob       = NA_character_,        
+    Amt        = NA_character_,
+    attribute  = NA_character_, 
+    order  = order,
+    step       = step, 
+    item_moved = item_moved
+  )
+
+#encode whether a drag was up or down
+drag_events <- drag_events %>%
+  # 1. Ensure rows are processed in chronological order per respondent
+  group_by(ResponseId) %>%
+  arrange(step, .by_group = TRUE) %>%
+  # Pull the list layout from the prior step
+  mutate(prev_order = lag(order)) %>%
+  ungroup() %>% 
+  
+  # 2. Shift to rowwise execution to cleanly parse individual string structures
+  rowwise() %>%
+  mutate(
+    # Strip all white spaces and split the comma-separated string into a clean character vector
+    prev_vector = list(strsplit(gsub("\\s+", "", prev_order), ",")[[1]]),
+    curr_vector = list(strsplit(gsub("\\s+", "", order), ",")[[1]]),
+    
+    # Locate the 1-based index position of the item_moved in both steps
+    prev_idx = match(as.character(item_moved), prev_vector),
+    curr_idx = match(as.character(item_moved), curr_vector),
+    
+    # 3. Evaluate direction based on index behavior
+    direction = case_when(
+      step == 0 ~ "Initial",
+      curr_idx < prev_idx  ~ "Up",    # Index shrank (closer to rank 1)
+      curr_idx > prev_idx  ~ "Down",  # Index grew (pushed to the bottom)
+      curr_idx == prev_idx ~ "No Change",
+      TRUE                 ~ NA_character_
+    )
+  ) %>%
+  ungroup() %>%
+  # Drop temporary helper columns to keep your dataframe neat
+  select(-prev_vector, -curr_vector, -prev_order, -prev_idx, -curr_idx)
+
+drag_events <- drag_events %>% 
+  filter(step != 0) %>% 
+  select(-order, -step, -item_moved)
+
+# add NA values to direction for hover_events df so we can row bind
+hover_events <- hover_events %>% 
+  mutate(direction = NA_character_)
+
+# 3. Combine and Sort Chronologically
+timeline.df <- bind_rows(hover_events, drag_events) %>%
+  # Group by participant and order by when the event physically started
+  arrange(ResponseId, start_time) %>%
+  # Optional: Convert item back to a clean factor
+  mutate(item.f = as.factor(item.f)) %>% 
+  filter(direction == "Up" | direction == "Down" | is.na(direction))
+
+# Look at  master timeline
+timeline.df
+```
+
+Loading in the data
+```{r}
+dat2 <- read.csv("~/Documents/GitHub/DROPT2/Drag and Drop Lottery Study 2 Final - No Hover/Drag and Drop Lottery Study 2 - FINAL_June 23, 2026_09.45.csv")
+
+dat2 <- dat2[-c(1, 2), ] %>%
+  filter(!is.na(PROLIFIC_PID),
+         PROLIFIC_PID != "")
+
+dat2 %>%
+  select(PROLIFIC_PID, Finished, Progress)
+
+dat2$PROLIFIC_PID
+```
+
+
+# Look at open-ended responses
+* One comment about the amount of information. Could think about condensing the instructions. 
+```{r}
+dat2$confuse_open
+dat2$tedious_open
+dat2$Q348
+```
+
+# Parsing through the ranking dat2a
+* this is copy and pasted code from the osf materials
+```{r}
+RankProcess.df2 <- dat2 %>%
+  dplyr::select(ResponseId, RankProcess_Prefer1) %>%
+  separate_rows(RankProcess_Prefer1, sep = "}") %>% # separate dat2a into long format 
+  mutate(RankProcess_Prefer1 = gsub("[{}]", "", RankProcess_Prefer1)) %>% # remove curly brackets
+  filter(RankProcess_Prefer1 !="") %>% # an empty obs is generated for each subject -> remove
+  separate(RankProcess_Prefer1, into = c("timing", "order"), sep = ";") %>%
+  group_by(ResponseId) %>%
+  mutate(step=row_number()-1) %>% # first row records the initial position of items
+  dplyr::select(step,everything()) %>%
+  ungroup()
+```
+
+```{r}
+# Remove invalid observations
+RankProcess.df2$order <- trimws(RankProcess.df2$order)
+is_valid <- grepl("^\\d+(,\\d+){5}$", RankProcess.df2$order) # we have 5 items; 
+# the code checks for 4 numbers after the comma; adjust if different number
+bug_respondents <- RankProcess.df2 %>%
+  filter(!is_valid) %>%
+  pull(ResponseId)
+RankProcess.df2<-RankProcess.df2%>%
+  filter(!ResponseId %in% c(bug_respondents)) # remove dat2a from bug respondents
+
+# Now, prepare RankProcess_all. We need this column to determine which item was
+# moved (we can achieve the same intermediary order recorded in RankProcess by
+# moving different items. RankProcess_all tells us which item was moved).
+# The steps involved are basically the same
+
+RankProcess_all.df2 <- dat2 %>%
+  dplyr::select(ResponseId, RankProcess_all_Prefer1) %>%
+  separate_rows(RankProcess_all_Prefer1, sep = "}") %>%
+  mutate(RankProcess_all_Prefer1 = gsub("[{}]", "", RankProcess_all_Prefer1)) %>%
+  filter(RankProcess_all_Prefer1!="") %>%
+  separate(RankProcess_all_Prefer1, into = c("timing", "order_all"), sep = ";")
+
+# Clean spaces before joining
+RankProcess.df2$timing <- trimws(RankProcess.df2$timing)
+RankProcess_all.df2$timing <- trimws(RankProcess_all.df2$timing)
+
+# Now run the join
+RankProcess.df2 <- RankProcess.df2 %>%
+  left_join(RankProcess_all.df2, by = c("ResponseId", "timing"))
+
+RankProcess.df2<-RankProcess.df2 %>%
+  left_join(RankProcess_all.df2,by=c("ResponseId","timing")) %>%
+  mutate(item_moved= sub(",.*", "", order_all.x)) %>% # # Retain only the value 
+  #before the first comma. This is because the we are asking JavaScript to 
+  #capture the order at the moment of mousedown, with RankProcess_all.df2, prior to
+  #Qualtrics fully integrating the order. Additionally, the moved item consistently 
+  #appears first in the recorded sequence (tested with the "inspect" function), 
+  #a feature we use to identify the item taken. This behavior should be 
+  #periodically checked to confirm if Qualtrics updat2es any underlying processes.
+  ungroup() %>%
+  mutate(order_all = order_all.x, 
+         item_moved = as.numeric(item_moved),
+         item.f = as.factor(case_when(
+           item_moved==49 ~ "Item_1",
+           item_moved==50 ~ "Item_2",
+           item_moved==64 ~ "Item_3",
+           item_moved==65 ~ "Item_4",
+           item_moved==67 ~ "Item_5", 
+           item_moved==68 ~ "Item_6"# Use the "inspect" element in Qualtrics
+           # to determine the number of the items
+         )))
+
+# Address Incorrect dat2a Recording
+
+RankProcess.df2 <- RankProcess.df2 %>% 
+  filter(!is.na(item_moved) | step == 0)  # some respondents have missing item moved - 
+# meaning that there are items in the rank process that cannot be matched 
+# with  Rank process all. This only occurs in rare cases and 
+# we remove dat2a from these respondents.
+
+RankProcess.df2$order_all <- trimws(RankProcess.df2$order_all)
+# Invalid <- !grepl("^\\d+(,\\d+){5}$", RankProcess.df2$order_all)
+# bug_respondents <- RankProcess.df2 %>%
+#   filter(Invalid & timing!=0) %>%
+#   pull(ResponseId)
+# RankProcess.df2<-RankProcess.df2%>%
+#   filter(!ResponseId %in% bug_respondents)
+
+# add information on timing
+RankProcess.df2 <- RankProcess.df2 %>%
+  mutate(timing = trimws(timing)) %>%
+  separate(timing, into = c("drag_start", "drag_end"), sep = ",", fill = "right", remove = FALSE) %>%
+  mutate(across(c(drag_start, drag_end), ~ {
+    x <- trimws(.)
+    x <- as.numeric(x)
+    ifelse(x == 0, NA, x)
+  })) 
+
+
+### STEP 2: DRAG COUNT ###
+
+# The goal of this step is to create a separate dat2a frame, which records 
+# per-item level drag counts. From “RankProcess.df2”, we compute per-item drag 
+# counts by excluding the initial state (step = 0, which corresponds to the 
+# initial order) and counting how often each item appears as “item_moved”. 
+# This yields a respondent-level wide table (“drag_count_wide.df”) with one 
+# column per item (here, “Item_1” through “Item_5”). For modeling, we reshape 
+# to long format (“Count.df”) with “item.f” and “drag_count”.
+
+
+# wide format
+drag_count_wide.df <- RankProcess.df2 %>%
+  filter(step!=0)%>% # step=0 shows initial rank and is not meaningful to count drags
+  group_by(ResponseId)%>%
+  dplyr::summarize(Item_1 = sum(item_moved==49),
+                   Item_2 = sum(item_moved==50),
+                   Item_3 = sum(item_moved==64),
+                   Item_4 = sum(item_moved==65),
+                   Item_5 = sum(item_moved==67), 
+                   Item_6 = sum(item_moved==68)) %>%
+  ungroup() 
+
+# long format (for regressions)
+Count.df <- drag_count_wide.df %>%
+  pivot_longer(
+    cols = starts_with("item_"),
+    names_to = "item.f",
+    values_to = "drag_count"
+  )
+
+
+### STEP 3: DRAG ORDER ###
+
+# This step is conceptually similar to step 2 and aims to create a 
+# long-format dat2a frame with one column for the drag order. Please note 
+# that this step involves an important choice: How to code the order of 
+# items that we either not touched or touched twice. In our studies and 
+# this template, we opted to code untouched items as the maximum observed 
+# order plus one, and only consider the first time an item is touched 
+# (i.e., if an item is touched multiple times, only the first touch 
+# will count as order).
+# From “RankProcess.df2”, exclude the initial state (step = 0) 
+# and, within each respondent, sort rows by step. By default, we 
+# keep only the first time each item is moved (“!duplicated(item_moved”)), 
+# then assign an ordinal order (1, 2, …) reflecting the sequence in which
+# items were moved. Next, create a complete respondent × item grid 
+# (Order.df) so every item has an order. Join the observed orders and 
+# compute each respondent’s “max_order”; items never moved are coded as 
+# “max_order + 1” (i.e., “last + 1”). Alternatives for untouched items 
+# include using the maximum possible order, the observed max_order, or NA, 
+# depending on the research question and design.
+
+touch_order_wide.df <- RankProcess.df2 %>%
+  filter(step != 0) %>% # step 0 has no meaning
+  group_by(ResponseId) %>%
+  arrange(step) %>%
+  filter(!duplicated(item_moved)) %>% # this is matter of analysis choice. 
+  # If we only want to take into account the first time an item is moved,
+  # this is the right way. However, if a single item can receive several
+  # orders (e.g., touched first, third, seventh), we have to leave out this step
+  mutate(order = row_number()) %>%
+  ungroup()
+
+
+Order.df <- expand_grid(
+  ResponseId = unique(touch_order_wide.df$ResponseId),
+  item.f = unique(touch_order_wide.df$item.f)
+)
+
+
+
+order_max.df<- Order.df %>%
+  left_join(
+    dplyr::select(touch_order_wide.df, ResponseId, item.f, order),
+    by = c("ResponseId","item.f")
+  ) %>%
+  left_join(
+    touch_order_wide.df %>%
+      dplyr::select(ResponseId) %>%
+      filter(!duplicated(ResponseId)),
+    by = c("ResponseId")
+  ) %>%
+  group_by(ResponseId) %>%
+  dplyr::summarize(max_order = max(order, na.rm = TRUE))
+
+Order.df <- Order.df %>%
+  left_join(
+    dplyr::select(touch_order_wide.df, ResponseId, item.f, order), 
+    by = c("ResponseId", "item.f")
+  ) %>%
+  left_join(
+    touch_order_wide.df %>% 
+      dplyr::distinct(ResponseId),
+    by = "ResponseId"
+  ) %>%
+  left_join(order_max.df, by = "ResponseId") %>%
+  mutate(order = case_when(
+    !is.na(order) ~ order,
+    TRUE ~ max_order + 1
+  )) # this (i.e., max order = 1) is an option to code the order for items that 
+# were NOT touched. An alternative is to give them the max order (here: 5), 
+# or to put "NA" (loses a lot of dat2a often though)
+
+
+### STEP 4: DRAG DISTANCE ###
+
+# Step 4 is conceptually analogous to steps 2 and 3 and aims to create a 
+# long-format dat2a frame in which the drag distance between two consecutive 
+# ranking steps is stored on an item level. This step involves two additional 
+# analysis decisions: How to code the distance of multiple drag-and-drops per 
+# item, and how to code no drag-and-drop. Similar to step 3, we decided to only 
+# consider the first drag-and-drop made, and code the drag distance of items 
+# that were not touched as zero. 
+# From “RankProcess.df2”, we first split the recorded “order” string into item 
+# positions (Rank1 to Rank5). For each respondent and step, we determine the 
+# current and previous position of every item, which allows us to compute 
+# whether the moved item went up (negative values since the rank decreased) 
+# or down (positive values since the rank increased) the list, as well as 
+# the size of the movement. We also extract the drag time in ms (“drag_time_ms”).
+# Next, we remove the initial state (step = 0) and keep only the first observed 
+# movement per item. We then expand to a complete respondent × item grid, 
+# so each item has a distance value. Finally, we create two unified 
+# distance measures:
+#   
+# •	“distance”: negative = up, positive = down,
+# •	“distance.r”: reversed-coded distance; more intuitive and useful for analyses.
+# 
+# The resulting dat2aset contains, for each respondent and item, both drag 
+# distance measures and the time taken to complete the move.
+
+
+Distance.df <-RankProcess.df2 %>%
+  group_by(ResponseId)%>%
+  mutate(
+    parts = str_split(order, ",") # Split the collected string into parts based on commas
+  ) %>%
+  mutate(
+    Rank1 = sapply(parts, function(x) x[1]),  # Extract before 1st comma
+    Rank2 = sapply(parts, function(x) x[2]),  # Extract before 2nd comma
+    Rank3 = sapply(parts, function(x) x[3]),  # Extract before 3rd comma
+    Rank4 = sapply(parts, function(x) x[4]),  # Extract before 4th comma
+    Rank5 = sapply(parts, function(x) x[5]), 
+    Rank6 = sapply(parts, function(x) ifelse(length(x) > 5, x[6], NA))  # Extract after 6th comma
+  ) %>%
+  dplyr::select(-parts)
+
+
+
+items <- c("49", "50", "64", "65", "67", "68") # important: double-check these numbers using the 
+# 'inspect' elements in your browser. Sometimes, Qualtrics assigns other numbers to
+# these items. You can also have a glimpse at the first few entries of "RankProcess.df2"
+# in the original dat2a; this will give you an item of the way the items are numbered
+
+for (item in items) {
+  Distance.df[[paste0("current_", item)]] <- NA_integer_
+}
+
+Distance.df <- Distance.df %>%
+  rowwise() %>%
+  mutate(
+    across(
+      starts_with("current_"),
+      ~ {
+        item_id <- str_remove(cur_column(), "current_")
+
+        case_when(
+          Rank1 == item_id ~ 1,
+          Rank2 == item_id ~ 2,
+          Rank3 == item_id ~ 3,
+          Rank4 == item_id ~ 4,
+          Rank5 == item_id ~ 5,
+          Rank6 == item_id ~ 6,
+          TRUE ~ NA_real_
+        )
+      }
+    )
+  ) %>%
+  ungroup()
+
+for (item in items) {
+  Distance.df[[paste0("last_", item)]] <- lag(Distance.df[[paste0("current_", item)]])
+}
+
+
+Distance.df <- Distance.df %>%
+  group_by(ResponseId) %>%
+  rowwise() %>%
+  mutate(
+    current_item_moved = get(paste0("current_", item_moved)),  # Get the rank of the moved item from current columns
+    last_item_moved = get(paste0("last_", item_moved)),        # Get the rank of the moved item from last columns
+    # Determine the movement direction; we should not see any "no_change"
+    move_direction = case_when(
+      is.na(last_item_moved) ~ "no_change",  
+      current_item_moved < last_item_moved ~ "up",
+      current_item_moved > last_item_moved ~ "down",
+      TRUE ~ "no_change"
+    )
+  ) %>%
+  ungroup()
+
+
+Distance.df <- Distance.df %>%
+  group_by(ResponseId) %>%
+  filter(step!=0) # need to retain step 0 for steps that come before, but now we
+# can remove that step since it doesn't have any meaning
+
+# calculate the drag distance
+Distance.df  <- Distance.df %>%
+  mutate(distance_49 = current_49 - last_49,
+         distance_50 = current_50 - last_50,
+         distance_64 = current_64 - last_64,
+         distance_65 = current_65 - last_65,
+         distance_67 = current_67 - last_67,
+         distance_68 = current_68 - last_68, 
+         drag_time_ms = drag_end - drag_start) %>% #drag time is in milliseconds, hence "ms"
+  dplyr::select(drag_time_ms, distance_49 ,distance_50, distance_64, distance_65, distance_67,distance_68, 
+         order, item.f, step, ResponseId)
+# important: negative drag distances mean dragged UP; positive means DOWN
+
+# Keep only the first row per ResponseId × item.f (based on 'step')
+Distance_clean.df <- Distance.df %>%
+  group_by(ResponseId) %>%
+  arrange(step) %>%
+  filter(!duplicated(item.f)) %>%
+  ungroup()
+
+# Create full grid (5 items per ResponseId)
+unique_ResponseIds <- Distance_clean.df %>%
+  distinct(ResponseId) %>%
+  pull(ResponseId)
+
+Distance_exp.df <- expand.grid(
+  ResponseId = unique_ResponseIds,
+  item.f = paste0("Item_", 1:6),
+  stringsAsFactors = FALSE
+)
+
+# Join with distance columns
+Distance_joined.df <- Distance_exp.df %>%
+  left_join(
+    Distance_clean.df %>% 
+      dplyr::select(ResponseId, item.f, 
+                    distance_49, distance_50, distance_64, distance_65, distance_67,distance_68,
+                    drag_time_ms),
+    by = c("ResponseId", "item.f")
+  )
+
+# Create unified `distance` and `distance.r` columns
+Distance.df <- Distance_joined.df %>%
+  mutate(
+    distance = case_when(
+      item.f == "Item_1" ~ distance_49,
+      item.f == "Item_2" ~ distance_50,
+      item.f == "Item_3" ~ distance_64,
+      item.f == "Item_4" ~ distance_65,
+      item.f == "Item_5" ~ distance_67,
+      item.f == "Item_6" ~ distance_68,
+      TRUE ~ NA_real_
+    ),
+    distance = ifelse(is.na(distance), 0, distance),
+    distance.r = -1 * distance # creating a reverse-coded version of variable 'distance', 
+    # which seems more intuitive: Items that are moved UP receive a POSITIVE number
+  )
+
+
+### STEP 5: MERGING dat2A FRAMES ###
+
+# In the final step, we merge the outputs from Steps 2 to 4 into a single, 
+# long-format dat2aset (“DROPT.df2”). This table combines, for each 
+# respondent × item, the per-item drag count (“drag_count”), drag order 
+# (“order”), drag distance (“distance”, “distance.r”), and drag time 
+# (“drag_time_ms”). This is the final output, which can be used 
+# for further analysis.
+
+DROPT.df2 <- Count.df %>%
+  dplyr::select(ResponseId, item.f, drag_count) %>%
+  left_join(
+    Order.df %>% dplyr::select(ResponseId, item.f, order),
+    by = c("ResponseId", "item.f")
+  ) %>%
+  left_join(
+    Distance.df %>% dplyr::select(ResponseId, item.f, drag_time_ms, distance, distance.r),
+    by = c("ResponseId", "item.f")
+  )
+
+
+# Optional, final step: Delete unnecessary and helper dat2a frames
+# rm(Distance_clean.df, Distance_exp.df, Distance_joined.df, drag_count_wide.df, order_max.df,
+#    RankProcess.df2, RankProcess_all.df2, touch_order_wide.df) 
+
+```
+
+# add probability and amount to DROPT.df2
+```{r}
+# had same value lotteries for L2 and L3 as a dominance check
+dat2 <- dat2 %>%
+  mutate(
+    Set1_L2_Amt  = "6.65",
+    Set1_L3_Amt  = "6.65",
+    Set1_L2_Prob = "72",
+    Set1_L3_Prob = "23"
+  )
+
+DROPT.df2 <- DROPT.df2 %>%
+  mutate(item_num = as.numeric(str_extract(item.f, "\\d+"))) %>%
+  left_join(
+    dat2 %>%
+      select(
+        ResponseId,
+        Set1_L1_Amt, Set1_L1_Prob,
+        Set1_L2_Amt, Set1_L2_Prob,
+        Set1_L3_Amt, Set1_L3_Prob,
+        Set1_L4_Amt, Set1_L4_Prob,
+        Set1_L5_Amt, Set1_L5_Prob,
+        Set1_L6_Amt, Set1_L6_Prob
+      ),
+    by = "ResponseId"
+  ) %>%
+  mutate(
+    Amt = case_when(
+      item_num == 1 ~ Set1_L1_Amt,
+      item_num == 2 ~ Set1_L2_Amt,
+      item_num == 3 ~ Set1_L3_Amt,
+      item_num == 4 ~ Set1_L4_Amt,
+      item_num == 5 ~ Set1_L5_Amt,
+      item_num == 6 ~ Set1_L6_Amt
+    ),
+    Prob = case_when(
+      item_num == 1 ~ Set1_L1_Prob,
+      item_num == 2 ~ Set1_L2_Prob,
+      item_num == 3 ~ Set1_L3_Prob,
+      item_num == 4 ~ Set1_L4_Prob,
+      item_num == 5 ~ Set1_L5_Prob,
+      item_num == 6 ~ Set1_L6_Prob
+    )
+  )
+
+DROPT.df2 <- DROPT.df2 %>% select(-starts_with("Set"), -item_num)
+
+
+# Add final rank to the df as well: 
+
+final_true__rank.df <- dat2 %>%
+  select(ResponseId, RankProcess_Prefer1) %>%
+  
+  # Extract all { ... } blocks
+  mutate(blocks = str_extract_all(RankProcess_Prefer1, "\\{[^\\}]+\\}")) %>%
+  
+  # Handle empty rows safely to avoid tail() dropping participants
+  mutate(last_block = map_chr(blocks, ~ if(length(.x) > 0) tail(.x, 1) else NA_character_)) %>%
+  filter(!is.na(last_block)) %>%
+  
+  # Extract ONLY the part after ";"
+  mutate(final_state = str_match(last_block, ";\\s*([0-9,]+)")[,2]) %>%
+  
+  # Split into integers
+  mutate(ranks = str_split(final_state, ",")) %>%
+  mutate(ranks = map(ranks, as.integer)) %>%
+
+  # FIX THE MAPPING:
+  # .x represents the Item ID, and seq_along(.x) represents the actual Rank Position!
+  transmute(
+    ResponseId,
+    item.f = map(ranks, ~ paste0("Item_", .x)),          # Now item.f means literal Item ID
+    final_rank = map(ranks, ~ seq_along(.x))              # final_rank means their finishing position (1 to 6)
+  ) %>%
+  unnest(c(item.f, final_rank)) %>% 
+  mutate(item.f = case_when(
+    item.f == "Item_49" ~ "Item_1", 
+    item.f == "Item_50" ~ "Item_2", 
+    item.f == "Item_64" ~ "Item_3", 
+    item.f == "Item_65" ~ "Item_4", 
+    item.f == "Item_67" ~ "Item_5", 
+    item.f == "Item_68" ~ "Item_6"
+  ))
+  
+
+# Now this join is completely safe and logically sound!
+DROPT.df2 <- DROPT.df2 %>%
+  left_join(final_true__rank.df, by = c("ResponseId", "item.f"))
+```
+
+## dat2a visualizations
+* Respondents either ranked the highest probability item on the top or the second highest probability item at the top. 
+The second highest probability item (probability of 72%) had the same amount ($6.65) as the third highest (23%). Because attributes weren't blurred and it was thus easier to notice this dominance, it seems plausible that the dominance of the second item therefore led participants to rate this lottery as their most preferred. 
+```{r}
+df_plot2 <- DROPT.df2 %>% 
+  filter(final_rank == 1) %>% 
+  count(item.f)
+
+# # % denotes the higher probability items, $ denotes higher amount itemss
+# df_plot$label <- ""
+# df_plot$label[1] <- "%"
+# df_plot$label[nrow(df_plot)] <- "$"
+
+ggplot(df_plot, aes(x = item.f, y = n)) + 
+  geom_col() 
+```
+
+
+# Comparisons between the two
+```{r}
+timeline.df <- timeline.df %>% 
+  group_by(ResponseId) %>%
+  mutate(
+    total_time = max(end_time, na.rm = TRUE) 
+  ) %>%
+  ungroup() 
+
+# Extract total time from this task
+tt_blur <- timeline.df %>%
+  group_by(ResponseId) %>%
+  slice(1) %>%
+  ungroup() %>%
+  select(total_time) %>% 
+  mutate(condition = "blur")
+
+
+RankProcess.df2 <- RankProcess.df2 %>% 
+  group_by(ResponseId) %>% 
+  mutate(
+    total_time = max(drag_end, na.rm = TRUE)
+  )
+
+# Extract total time from non blur task
+tt_no_blur <- RankProcess.df2 %>% 
+  group_by(ResponseId) %>% 
+  slice(1) %>% 
+  ungroup() %>% 
+  select(total_time) %>% 
+  mutate(condition = "no_blur")
+
+# Combine into one dataframe
+tt.df <- rbind(tt_blur, tt_no_blur)
+
+# Violin plot of time: 
+ggplot(tt.df, aes(x = condition, y = total_time/1000, fill = condition)) + 
+  geom_violin() + 
+  geom_boxplot(width = 0.1) + 
+  xlab("Condition") + 
+  ylab("Task time (s)")
+
+
+# Sum drag counts for each condition
+drags_blur <- DROPT.df %>% 
+  group_by(ResponseId) %>% 
+  summarize(no_drags = sum(drag_count)) %>% 
+  ungroup()  %>% 
+  select(-ResponseId) %>% 
+  mutate(condition = "blur") 
+
+drags_no_blur <- DROPT.df2 %>% 
+  group_by(ResponseId) %>% 
+  summarize(no_drags = sum(drag_count)) %>% 
+  ungroup() %>% 
+  select(-ResponseId) %>% 
+  mutate(condition = "no blur")
+
+# combine drags into one df: 
+drags.df <- rbind(drags_blur, drags_no_blur)
+
+# Violin plot of drags: 
+ggplot(drags.df, aes(x = condition, y = no_drags, fill = condition)) + 
+  geom_violin() + 
+  geom_boxplot(width = 0.1) + 
+  ylab("Total no. Drags") + 
+  xlab("Condition")
+
+# top choice by condition
+df_plot <- df_plot %>% mutate(condition = "blur") %>% select(-label)
+df_plot2 <- df_plot2 %>% mutate(condition = "no_blur")
+
+final_choice.df <- rbind(df_plot, df_plot2)
+
+final_choice.df <- bind_rows(
+  final_choice.df,
+  data.frame(item.f = "Item_5", n = 0, condition = unique(final_choice.df$condition))
+)
+
+ggplot(final_choice.df, aes(x = item.f, y = n, fill = condition)) +
+  geom_col(position = "identity", alpha = 0.5) + 
+  xlab("leftmost = highest probability; rightmost = highest amount items") + 
+  ylab("Number of respondents ranking the item first")
+  
+
+
+```
+# Timeline of Events Respondent Plots
+* The plots show when participants were hovering vs. dragging different items during the ranking task. 
+```{r}
+# Create an output directory so your workspace stays clean
+if(!dir.exists("respondent_plots")) dir.create("respondent_plots")
+
+# Pre-process the main dataframe once
+df_prepped <- timeline.df  %>%
+  mutate(
+    interaction = ifelse(event_type == "hover", 
+                         paste0("Hover: ", attribute), 
+                         paste0("Drag: ", direction))
+  )
+
+# Define the master function
+timeline_plot <- function(current_id, dataset) {
+  
+  # Filter data for just this respondent
+  data_subset <- dataset %>% filter(ResponseId == current_id)
+  
+  
+  # Plot:  Grouped by Interaction (i.e. event hover/drag and the attribute that was hovered) 
+  p1 <- ggplot(data_subset, aes(x = start_time, xend = end_time, 
+                                 y = interaction, yend = interaction, 
+                                 color = item.f)) +
+    geom_segment(linewidth = 10, alpha = 0.85) +
+    scale_color_brewer(palette = "Set1") +
+    theme_minimal() +
+    labs(
+      title = "Respondent Timeline: Event Breakdown",
+      subtitle = paste("Response ID:", current_id),
+      x = "Time into Trial (ms)", y = "Event", color = "Item"
+    )
+  
+  # Save both plots dynamically using the ResponseId
+  print(p1)
+  
+  # ggsave(filename = paste0("respondent_plots/", current_id, "_by_item.png"), 
+  #        plot = p1, width = 10, height = 5, dpi = 150) # lower DPI speeds up saving
+
+}
+
+# Extract each unqiue ID
+unique_ids <- unique(df_prepped$ResponseId)
+
+# Loop through all IDs and run the function
+walk(unique_ids, ~timeline_plot(.x, df_prepped))
+```
+# Dominance Check
+* How many participants noticed that Lottery 2 dominated Lottery 3 in each condition? Assuming a respondent noticed, they should rank lottery 2 (Item_2) above lottery 3 (Item_3). 
++ ~ 54% noticed in the blur condition, while 100% noticed in the non blur condition
+```{r}
+# Blur condition
+DROPT.df %>%
+  filter(item.f %in% c("Item_2", "Item_3")) %>%
+  select(ResponseId, item.f, final_rank) %>%
+  tidyr::pivot_wider(
+    names_from = item.f,
+    values_from = final_rank
+  ) %>%
+  summarize(
+    n = n(),
+    n_item2_above = sum(Item_2 < Item_3),
+    pct_item2_above = mean(Item_2 < Item_3) * 100
+  )
+
+# Non blur condition
+DROPT.df2 %>%
+  filter(item.f %in% c("Item_2", "Item_3")) %>%
+  select(ResponseId, item.f, final_rank) %>%
+  tidyr::pivot_wider(
+    names_from = item.f,
+    values_from = final_rank
+  ) %>%
+  summarize(
+    n = n(),
+    n_item2_above = sum(Item_2 < Item_3),
+    pct_item2_above = mean(Item_2 < Item_3) * 100
+  )
+```
+# 2nd pilot: Reduce number of lotteries to 4. 
+* 6 lottery items might have been too overwhelming for participants, so in a separate mini wave we tested with 4. 
+
+```{r}
+four.df <- read.csv("~/Documents/GitHub/DROPT2/Drag and Drop Lottery Study 2 FINAL- Hover/Blur_June 30, 2026_08.56.csv")
+
+four.df <- four.df[-c(1, 2),]
+
+four.df <- four.df %>% filter(StartDate > as.POSIXct("2026-06-30 00:00:00"))
+```
+
+# Look at open-ended responses
+* Most consistent complaint is just about the amount of information. Could think about condensing the instructions. 
+```{r}
+four.df$confuse_open
+four.df$tedious_open
+four.df$pilot_debrief
+```
+ ## Cleaning the four_Hover data
+```{r}
+four_Hover_raw <- four.df %>%
+  dplyr::select(ResponseId, HoverProcess_Prefer1) %>%
+  filter(HoverProcess_Prefer1 != "")
+
+cat("Participants with valid four_Hover data:", nrow(four_Hover_raw), "\n")
+
+# Function to parse through four_Hover data
+parse_four_Hover <- function(response_id, json_str) {
+  parsed <- fromJSON(json_str)
+  if (length(parsed) == 0) return(NULL)
+  parsed$ResponseId <- response_id
+  parsed
+}
+
+four_Hover.df <- map2_dfr(
+  four_Hover_raw$ResponseId,
+  four_Hover_raw$HoverProcess_Prefer1,
+  parse_four_Hover
+)
+
+cat("Total four_Hover events across all participants:", nrow(four_Hover.df), "\n")
+
+# Create four_Hover data df
+four_Hover.df <- four_Hover.df %>%
+  mutate(
+    item.f = paste0("Item_", choiceId),
+    current_rank = as.integer(choiceOriginIndex)
+  ) %>%
+  rename(
+    Prob = probabilityValue,
+    Amt = amountValue,
+    t_enter = enterMs,
+    t_exit = leaveMs,
+    t_four_Hover = durationMs
+  ) %>%
+  dplyr::select(
+    ResponseId,
+    Prob,
+    Amt,
+    t_enter,
+    t_exit,
+    t_four_Hover,
+    attribute,
+    current_rank,
+    item.f
+  )
+
+# look at range of t_four_Hover (taking the median of each participant to get a good estimate):
+t_four_Hover.df <- four_Hover.df %>% 
+  group_by(ResponseId) %>% 
+  summarize(min = min(t_four_Hover, na.rm = TRUE), 
+            med = median(t_four_Hover, na.rm = TRUE), 
+            mean = mean(t_four_Hover, na.rm = TRUE), 
+            max = max(t_four_Hover, na.rm = TRUE))
+
+# Print out summary of four_Hover times: 
+t_four_Hover.df
+
+# Scatter plot of the median t_four_Hover times
+ggplot(t_four_Hover.df, aes(x=med, y = ..count..)) +
+  geom_histogram(bins = 10, fill = "steelblue", color = "black") + 
+  xlab("Per-participant median four_Hover time (ms)") + 
+  ylab("Number of Participants")
+
+# filter out t_four_Hover ecents that are less than 150ms
+four_Hover.df <- four_Hover.df %>% filter(t_four_Hover >= 150) 
+
+# Inspect cleaned dataframe
+four_Hover.df
+
+```
+
+
+## Transitions
+* The data frame records the percent of transitions within and across items. For across item transitions, the table summarizes the percentage of those transitions per participant that across each possible attribute comparison(i.e. probability -> probability or probability -> amount). The same metric was not computed within items as the only possible transition is across attributes. 
+* In this data, there don't appear to be strong integrators vs. comparators.
+```{r}
+transitions <- four_Hover.df %>%
+  arrange(ResponseId, t_enter) %>%
+  group_by(ResponseId) %>%
+
+  # remove consecutive duplicate four_Hovers
+  filter(
+    row_number() == 1 |
+      !(item.f == lag(item.f) & attribute == lag(attribute))
+  ) %>%
+
+  mutate(
+    transition_type = case_when(
+      row_number() == 1 ~ NA_character_,
+      item.f == lag(item.f) ~ "within_item",
+      TRUE ~ "across_item"
+    ),
+
+    across_item_type = case_when(
+      transition_type != "across_item" ~ NA_character_,
+
+      lag(attribute) == "probability" & attribute == "probability" ~ "Prob-Prob",
+      lag(attribute) == "amount"  & attribute == "amount"  ~ "Amt-Amt",
+      lag(attribute) == "probability" & attribute == "amount"  ~ "Prob-Amt",
+      lag(attribute) == "amount"  & attribute == "probability" ~ "Amt-Prob"
+    )
+  ) %>%
+
+    summarize(
+    n_transitions = sum(!is.na(transition_type)),
+
+    pct_within_item = mean(transition_type == "within_item", na.rm = TRUE),
+    pct_across_item = mean(transition_type == "across_item", na.rm = TRUE),
+
+    pct_prob_prob = mean(across_item_type == "Prob-Prob", na.rm = TRUE),
+    pct_amt_amt   = mean(across_item_type == "Amt-Amt", na.rm = TRUE),
+    pct_prob_amt  = mean(across_item_type == "Prob-Amt", na.rm = TRUE),
+    pct_amt_prob  = mean(across_item_type == "Amt-Prob", na.rm = TRUE)
+  )
+
+transitions
+
+#More detailed transition summary:
+transition_summary <- four_Hover.df  %>%
+  
+  # Ensure chronological tracking per participant
+  group_by(ResponseId) %>%
+  arrange(t_enter, .by_group = TRUE) %>%
+  
+  # Look ahead to the next row's values
+  mutate(
+    next_item = lead(item.f),
+    next_attr = lead(attribute)
+  ) %>%
+  # Remove the last row of each respondent because it has no "next" transition
+  filter(!is.na(next_item)) %>% 
+  
+  # 2. Mechanistically classify the transition
+  mutate(
+    transition_type = case_when(
+      item.f == next_item & attribute != next_attr ~ "Intra-Item (Within Same Item)",
+      item.f != next_item & attribute == next_attr ~ "Inter-Item (Cross-Item Comparison of Same Attribute)",
+      item.f != next_item & attribute != next_attr ~ "Gaze Reset (Cross-Item Comparison of Diff Atrtribute)",
+      TRUE ~ "No Change/Duplicate"
+    )
+  ) %>%
+  
+  # Aggregate totals per respondent
+  group_by(ResponseId, transition_type) %>%
+  summarise(count = n(), .groups = "drop_last") %>%
+  
+  # Calculate proportions out of total structural transitions
+  mutate(proportion = count / sum(count))
+
+# Print the results
+print(transition_summary)
+```
+## Parsing through the ranking data
+* this is copy and pasted code from the osf materials
+```{r}
+RankProcess_four.df <- four.df %>%
+  dplyr::select(ResponseId, RankProcess_Prefer1) %>%
+  separate_rows(RankProcess_Prefer1, sep = "}") %>% # separate dat2a into long format 
+  mutate(RankProcess_Prefer1 = gsub("[{}]", "", RankProcess_Prefer1)) %>% # remove curly brackets
+  filter(RankProcess_Prefer1 !="") %>% # an empty obs is generated for each subject -> remove
+  separate(RankProcess_Prefer1, into = c("timing", "order"), sep = ";") %>%
+  group_by(ResponseId) %>%
+  mutate(step=row_number()-1) %>% # first row records the initial position of items
+  dplyr::select(step,everything()) %>%
+  ungroup()
+```
+
+```{r}
+# Remove invalid observations
+RankProcess_four.df$order <- trimws(RankProcess_four.df$order)
+is_valid <- grepl("^\\d+(,\\d+){3}$", RankProcess_four.df$order) # we have 5 items; 
+# the code checks for 4 numbers after the comma; adjust if different number
+bug_respondents <- RankProcess_four.df %>%
+  filter(!is_valid) %>%
+  pull(ResponseId)
+RankProcess_four.df<-RankProcess_four.df%>%
+  filter(!ResponseId %in% c(bug_respondents)) # remove dat2a from bug respondents
+
+# Now, prepare RankProcess_all. We need this column to determine which item was
+# moved (we can achieve the same intermediary order recorded in RankProcess by
+# moving different items. RankProcess_all tells us which item was moved).
+# The steps involved are basically the same
+
+RankProcess_all_four.df <- four.df%>%
+  dplyr::select(ResponseId, RankProcess_all_Prefer1) %>%
+  separate_rows(RankProcess_all_Prefer1, sep = "}") %>%
+  mutate(RankProcess_all_Prefer1 = gsub("[{}]", "", RankProcess_all_Prefer1)) %>%
+  filter(RankProcess_all_Prefer1!="") %>%
+  separate(RankProcess_all_Prefer1, into = c("timing", "order_all"), sep = ";")
+
+# Clean spaces before joining
+RankProcess_four.df$timing <- trimws(RankProcess_four.df$timing)
+RankProcess_all_four.df$timing <- trimws(RankProcess_all_four.df$timing)
+
+# Now run the join
+RankProcess_four.df <- RankProcess_four.df %>%
+  left_join(RankProcess_all_four.df, by = c("ResponseId", "timing"))
+
+RankProcess_four.df<-RankProcess_four.df %>%
+  left_join(RankProcess_all_four.df,by=c("ResponseId","timing")) %>%
+  mutate(item_moved= sub(",.*", "", order_all.x)) %>% # # Retain only the value 
+  #before the first comma. This is because the we are asking JavaScript to 
+  #capture the order at the moment of mousedown, with RankProcess_all_four.df, prior to
+  #Qualtrics fully integrating the order. Additionally, the moved item consistently 
+  #appears first in the recorded sequence (tested with the "inspect" function), 
+  #a feature we use to identify the item taken. This behavior should be 
+  #periodically checked to confirm if Qualtrics updat2es any underlying processes.
+  ungroup() %>%
+  mutate(order_all = order_all.x, 
+         item_moved = as.numeric(item_moved),
+         item.f = as.factor(case_when(
+           item_moved==1 ~ "Item_1",
+           item_moved==2 ~ "Item_2",
+           item_moved==3 ~ "Item_3",
+           item_moved==4 ~ "Item_4"# Use the "inspect" element in Qualtrics
+           # to determine the number of the items
+         )))
+
+# Address Incorrect dat2a Recording
+
+RankProcess_four.df <- RankProcess_four.df %>% 
+  filter(!is.na(item_moved) | step == 0)  # some respondents have missing item moved - 
+# meaning that there are items in the rank process that cannot be matched 
+# with  Rank process all. This only occurs in rare cases and 
+# we remove dat2a from these respondents.
+
+RankProcess_four.df$order_all <- trimws(RankProcess_four.df$order_all)
+# Invalid <- !grepl("^\\d+(,\\d+){5}$", RankProcess_four.df$order_all)
+# bug_respondents <- RankProcess_four.df %>%
+#   filter(Invalid & timing!=0) %>%
+#   pull(ResponseId)
+# RankProcess_four.df<-RankProcess_four.df%>%
+#   filter(!ResponseId %in% bug_respondents)
+
+# add information on timing
+RankProcess_four.df <- RankProcess_four.df %>%
+  mutate(timing = trimws(timing)) %>%
+  separate(timing, into = c("drag_start", "drag_end"), sep = ",", fill = "right", remove = FALSE) %>%
+  mutate(across(c(drag_start, drag_end), ~ {
+    x <- trimws(.)
+    x <- as.numeric(x)
+    ifelse(x == 0, NA, x)
+  })) 
+
+
+### STEP 2: DRAG COUNT ###
+
+# The goal of this step is to create a separate dat2a frame, which records 
+# per-item level drag counts. From “RankProcess_four.df”, we compute per-item drag 
+# counts by excluding the initial state (step = 0, which corresponds to the 
+# initial order) and counting how often each item appears as “item_moved”. 
+# This yields a respondent-level wide table (“drag_count_wide.df”) with one 
+# column per item (here, “Item_1” through “Item_5”). For modeling, we reshape 
+# to long format (“Count.df”) with “item.f” and “drag_count”.
+
+
+# wide format
+drag_count_wide.df <- RankProcess_four.df %>%
+  filter(step!=0)%>% # step=0 shows initial rank and is not meaningful to count drags
+  group_by(ResponseId)%>%
+  dplyr::summarize(Item_1 = sum(item_moved==1),
+                   Item_2 = sum(item_moved==2),
+                   Item_3 = sum(item_moved==3),
+                   Item_4 = sum(item_moved==4)) %>%
+  ungroup() 
+
+# long format (for regressions)
+Count.df <- drag_count_wide.df %>%
+  pivot_longer(
+    cols = starts_with("item_"),
+    names_to = "item.f",
+    values_to = "drag_count"
+  )
+
+
+### STEP 3: DRAG ORDER ###
+
+# This step is conceptually similar to step 2 and aims to create a 
+# long-format dat2a frame with one column for the drag order. Please note 
+# that this step involves an important choice: How to code the order of 
+# items that we either not touched or touched twice. In our studies and 
+# this template, we opted to code untouched items as the maximum observed 
+# order plus one, and only consider the first time an item is touched 
+# (i.e., if an item is touched multiple times, only the first touch 
+# will count as order).
+# From “RankProcess_four.df”, exclude the initial state (step = 0) 
+# and, within each respondent, sort rows by step. By default, we 
+# keep only the first time each item is moved (“!duplicated(item_moved”)), 
+# then assign an ordinal order (1, 2, …) reflecting the sequence in which
+# items were moved. Next, create a complete respondent × item grid 
+# (Order.df) so every item has an order. Join the observed orders and 
+# compute each respondent’s “max_order”; items never moved are coded as 
+# “max_order + 1” (i.e., “last + 1”). Alternatives for untouched items 
+# include using the maximum possible order, the observed max_order, or NA, 
+# depending on the research question and design.
+
+touch_order_wide.df <- RankProcess_four.df %>%
+  filter(step != 0) %>% # step 0 has no meaning
+  group_by(ResponseId) %>%
+  arrange(step) %>%
+  filter(!duplicated(item_moved)) %>% # this is matter of analysis choice. 
+  # If we only want to take into account the first time an item is moved,
+  # this is the right way. However, if a single item can receive several
+  # orders (e.g., touched first, third, seventh), we have to leave out this step
+  mutate(order = row_number()) %>%
+  ungroup()
+
+
+Order.df <- expand_grid(
+  ResponseId = unique(touch_order_wide.df$ResponseId),
+  item.f = unique(touch_order_wide.df$item.f)
+)
+
+
+
+order_max.df<- Order.df %>%
+  left_join(
+    dplyr::select(touch_order_wide.df, ResponseId, item.f, order),
+    by = c("ResponseId","item.f")
+  ) %>%
+  left_join(
+    touch_order_wide.df %>%
+      dplyr::select(ResponseId) %>%
+      filter(!duplicated(ResponseId)),
+    by = c("ResponseId")
+  ) %>%
+  group_by(ResponseId) %>%
+  dplyr::summarize(max_order = max(order, na.rm = TRUE))
+
+Order.df <- Order.df %>%
+  left_join(
+    dplyr::select(touch_order_wide.df, ResponseId, item.f, order), 
+    by = c("ResponseId", "item.f")
+  ) %>%
+  left_join(
+    touch_order_wide.df %>% 
+      dplyr::distinct(ResponseId),
+    by = "ResponseId"
+  ) %>%
+  left_join(order_max.df, by = "ResponseId") %>%
+  mutate(order = case_when(
+    !is.na(order) ~ order,
+    TRUE ~ max_order + 1
+  )) # this (i.e., max order = 1) is an option to code the order for items that 
+# were NOT touched. An alternative is to give them the max order (here: 5), 
+# or to put "NA" (loses a lot of dat2a often though)
+
+
+### STEP 4: DRAG DISTANCE ###
+
+# Step 4 is conceptually analogous to steps 2 and 3 and aims to create a 
+# long-format dat2a frame in which the drag distance between two consecutive 
+# ranking steps is stored on an item level. This step involves two additional 
+# analysis decisions: How to code the distance of multiple drag-and-drops per 
+# item, and how to code no drag-and-drop. Similar to step 3, we decided to only 
+# consider the first drag-and-drop made, and code the drag distance of items 
+# that were not touched as zero. 
+# From “RankProcess_four.df”, we first split the recorded “order” string into item 
+# positions (Rank1 to Rank5). For each respondent and step, we determine the 
+# current and previous position of every item, which allows us to compute 
+# whether the moved item went up (negative values since the rank decreased) 
+# or down (positive values since the rank increased) the list, as well as 
+# the size of the movement. We also extract the drag time in ms (“drag_time_ms”).
+# Next, we remove the initial state (step = 0) and keep only the first observed 
+# movement per item. We then expand to a complete respondent × item grid, 
+# so each item has a distance value. Finally, we create two unified 
+# distance measures:
+#   
+# •	“distance”: negative = up, positive = down,
+# •	“distance.r”: reversed-coded distance; more intuitive and useful for analyses.
+# 
+# The resulting dat2aset contains, for each respondent and item, both drag 
+# distance measures and the time taken to complete the move.
+
+
+Distance.df <-RankProcess_four.df %>%
+  group_by(ResponseId)%>%
+  mutate(
+    parts = str_split(order, ",") # Split the collected string into parts based on commas
+  ) %>%
+  mutate(
+    Rank1 = sapply(parts, function(x) x[1]),  # Extract before 1st comma
+    Rank2 = sapply(parts, function(x) x[2]),  # Extract before 2nd comma
+    Rank3 = sapply(parts, function(x) x[3]),  # Extract before 3rd comma
+    Rank4 = sapply(parts, function(x) x[4]),  # Extract before 4th comma
+    Rank5 = sapply(parts, function(x) x[5]), 
+    Rank6 = sapply(parts, function(x) ifelse(length(x) > 5, x[6], NA))  # Extract after 6th comma
+  ) %>%
+  dplyr::select(-parts)
+
+
+
+items <- c("1", "2", "3", "4") # important: double-check these numbers using the 
+# 'inspect' elements in your browser. Sometimes, Qualtrics assigns other numbers to
+# these items. You can also have a glimpse at the first few entries of "RankProcess_four.df"
+# in the original dat2a; this will give you an item of the way the items are numbered
+
+for (item in items) {
+  Distance.df[[paste0("current_", item)]] <- NA_integer_
+}
+
+Distance.df <- Distance.df %>%
+  rowwise() %>%
+  mutate(
+    across(
+      starts_with("current_"),
+      ~ {
+        item_id <- str_remove(cur_column(), "current_")
+
+        case_when(
+          Rank1 == item_id ~ 1,
+          Rank2 == item_id ~ 2,
+          Rank3 == item_id ~ 3,
+          Rank4 == item_id ~ 4,
+          TRUE ~ NA_real_
+        )
+      }
+    )
+  ) %>%
+  ungroup()
+
+for (item in items) {
+  Distance.df[[paste0("last_", item)]] <- lag(Distance.df[[paste0("current_", item)]])
+}
+
+
+Distance.df <- Distance.df %>%
+  group_by(ResponseId) %>%
+  rowwise() %>%
+  mutate(
+    current_item_moved = get(paste0("current_", item_moved)),  # Get the rank of the moved item from current columns
+    last_item_moved = get(paste0("last_", item_moved)),        # Get the rank of the moved item from last columns
+    # Determine the movement direction; we should not see any "no_change"
+    move_direction = case_when(
+      is.na(last_item_moved) ~ "no_change",  
+      current_item_moved < last_item_moved ~ "up",
+      current_item_moved > last_item_moved ~ "down",
+      TRUE ~ "no_change"
+    )
+  ) %>%
+  ungroup()
+
+
+Distance.df <- Distance.df %>%
+  group_by(ResponseId) %>%
+  filter(step!=0) # need to retain step 0 for steps that come before, but now we
+# can remove that step since it doesn't have any meaning
+
+# calculate the drag distance
+Distance.df  <- Distance.df %>%
+  mutate(distance_1 = current_1 - last_1,
+         distance_2 = current_2 - last_2,
+         distance_3 = current_3 - last_3,
+         distance_4 = current_4 - last_4,
+         drag_time_ms = drag_end - drag_start) %>% #drag time is in milliseconds, hence "ms"
+  dplyr::select(drag_time_ms, distance_1 ,distance_2, distance_3, distance_4, 
+         order, item.f, step, ResponseId)
+# important: negative drag distances mean dragged UP; positive means DOWN
+
+# Keep only the first row per ResponseId × item.f (based on 'step')
+Distance_clean.df <- Distance.df %>%
+  group_by(ResponseId) %>%
+  arrange(step) %>%
+  filter(!duplicated(item.f)) %>%
+  ungroup()
+
+# Create full grid (5 items per ResponseId)
+unique_ResponseIds <- Distance_clean.df %>%
+  distinct(ResponseId) %>%
+  pull(ResponseId)
+
+Distance_exp.df <- expand.grid(
+  ResponseId = unique_ResponseIds,
+  item.f = paste0("Item_", 1:4),
+  stringsAsFactors = FALSE
+)
+
+# Join with distance columns
+Distance_joined.df <- Distance_exp.df %>%
+  left_join(
+    Distance_clean.df %>% 
+      dplyr::select(ResponseId, item.f, 
+                    distance_1, distance_2, distance_3, distance_4, 
+                    drag_time_ms),
+    by = c("ResponseId", "item.f")
+  )
+
+# Create unified `distance` and `distance.r` columns
+Distance.df <- Distance_joined.df %>%
+  mutate(
+    distance = case_when(
+      item.f == "Item_1" ~ distance_1,
+      item.f == "Item_2" ~ distance_2,
+      item.f == "Item_3" ~ distance_3,
+      item.f == "Item_4" ~ distance_4,
+      TRUE ~ NA_real_
+    ),
+    distance = ifelse(is.na(distance), 0, distance),
+    distance.r = -1 * distance # creating a reverse-coded version of variable 'distance', 
+    # which seems more intuitive: Items that are moved UP receive a POSITIVE number
+  )
+
+
+### STEP 5: MERGING dat2A FRAMES ###
+
+# In the final step, we merge the outputs from Steps 2 to 4 into a single, 
+# long-format dat2aset (“DROPT_four.df”). This table combines, for each 
+# respondent × item, the per-item drag count (“drag_count”), drag order 
+# (“order”), drag distance (“distance”, “distance.r”), and drag time 
+# (“drag_time_ms”). This is the final output, which can be used 
+# for further analysis.
+
+DROPT_four.df <- Count.df %>%
+  dplyr::select(ResponseId, item.f, drag_count) %>%
+  left_join(
+    Order.df %>% dplyr::select(ResponseId, item.f, order),
+    by = c("ResponseId", "item.f")
+  ) %>%
+  left_join(
+    Distance.df %>% dplyr::select(ResponseId, item.f, drag_time_ms, distance, distance.r),
+    by = c("ResponseId", "item.f")
+  )
+
+
+# Optional, final step: Delete unnecessary and helper dat2a frames
+# rm(Distance_clean.df, Distance_exp.df, Distance_joined.df, drag_count_wide.df, order_max.df,
+#    RankProcess_four.df, RankProcess_all_four.df, touch_order_wide.df) 
+
+```
+
+## add probability and amount to DROPT_four.df
+```{r}
+# had same value lotteries for L2 and L3 as a dominance check
+four.df <- four.df%>%
+  mutate(
+    Set1_L2_Amt  = "6.65",
+    Set1_L3_Amt  = "6.65",
+    Set1_L2_Prob = "72",
+    Set1_L3_Prob = "23"
+  )
+
+DROPT_four.df <- DROPT_four.df %>%
+  mutate(item_num = as.numeric(str_extract(item.f, "\\d+"))) %>%
+  left_join(
+    four.df %>%
+      select(
+        ResponseId,
+        Set1_L1_Amt, Set1_L1_Prob,
+        Set1_L2_Amt, Set1_L2_Prob,
+        Set1_L3_Amt, Set1_L3_Prob,
+        Set1_L4_Amt, Set1_L4_Prob
+      ),
+    by = "ResponseId"
+  ) %>%
+  mutate(
+    Amt = case_when(
+      item_num == 1 ~ Set1_L1_Amt,
+      item_num == 2 ~ Set1_L2_Amt,
+      item_num == 3 ~ Set1_L3_Amt,
+      item_num == 4 ~ Set1_L4_Amt
+    ),
+    Prob = case_when(
+      item_num == 1 ~ Set1_L1_Prob,
+      item_num == 2 ~ Set1_L2_Prob,
+      item_num == 3 ~ Set1_L3_Prob,
+      item_num == 4 ~ Set1_L4_Prob
+    )
+  )
+
+DROPT_four.df <- DROPT_four.df %>% select(-starts_with("Set"), -item_num)
+
+
+# Add final rank to the df as well: 
+
+final_true__rank.df <- four.df %>%
+  select(ResponseId, RankProcess_Prefer1) %>%
+  
+  # Extract all { ... } blocks
+  mutate(blocks = str_extract_all(RankProcess_Prefer1, "\\{[^\\}]+\\}")) %>%
+  
+  # Handle empty rows safely to avoid tail() dropping participants
+  mutate(last_block = map_chr(blocks, ~ if(length(.x) > 0) tail(.x, 1) else NA_character_)) %>%
+  filter(!is.na(last_block)) %>%
+  
+  # Extract ONLY the part after ";"
+  mutate(final_state = str_match(last_block, ";\\s*([0-9,]+)")[,2]) %>%
+  
+  # Split into integers
+  mutate(ranks = str_split(final_state, ",")) %>%
+  mutate(ranks = map(ranks, as.integer)) %>%
+
+  # FIX THE MAPPING:
+  # .x represents the Item ID, and seq_along(.x) represents the actual Rank Position!
+  transmute(
+    ResponseId,
+    item.f = map(ranks, ~ paste0("Item_", .x)),          # Now item.f means literal Item ID
+    final_rank = map(ranks, ~ seq_along(.x))              # final_rank means their finishing position (1 to 6)
+  ) %>%
+  unnest(c(item.f, final_rank)) %>% 
+  mutate(item.f = case_when(
+    item.f == "Item_1" ~ "Item_1", 
+    item.f == "Item_2" ~ "Item_2", 
+    item.f == "Item_3" ~ "Item_3", 
+    item.f == "Item_4" ~ "Item_4"
+  ))
+  
+
+# Now this join is completely safe and logically sound!
+DROPT_four.df <- DROPT_four.df %>%
+  left_join(final_true__rank.df, by = c("ResponseId", "item.f"))
+```
+
+## data visualizations
+* Respondents either ranked the highest probability item on the top or the second highest probability item at the top. 
+The second highest probability item (probability of 72%) had the same amount ($6.65) as the third highest (23%). Because attributes weren't blurred and it was thus easier to notice this dominance, it seems plausible that the dominance of the second item therefore led participants to rate this lottery as their most preferred. 
+```{r}
+df_plot.four <- DROPT_four.df %>% 
+  filter(final_rank == 1) %>% 
+  count(item.f)
+
+# # % denotes the higher probability items, $ denotes higher amount itemss
+# df_plot$label <- ""
+# df_plot$label[1] <- "%"
+# df_plot$label[nrow(df_plot)] <- "$"
+
+ggplot(df_plot.four, aes(x = item.f, y = n)) + 
+  geom_col() 
+```
+## Combine and organize hover and drag events 
+
+```{r}
+# Standardize Hover Events
+four_hover_events <- four_Hover.df %>%
+  transmute(
+    ResponseId,
+    event_type = "hover",
+    start_time = as.numeric(t_enter),
+    end_time   = as.numeric(t_exit),
+    item.f     = as.character(item.f),
+    Prob       = as.character(Prob),
+    Amt        = as.character(Amt),
+    attribute  = as.character(attribute)
+  ) %>%
+  # Group by participant and arrange chronologically
+  group_by(ResponseId) %>%
+  arrange(start_time, .by_group = TRUE) %>%
+  # CRITICAL STEP: Create an ID that increments ONLY when the item OR attribute changes. So basically if a respondent hovers off a box accidentally for a split couple of ms, re-hovering over the same item x attribute they just hovered over won't count as a unique event. 
+  mutate(
+    streak_id = cumsum(
+      item.f != lag(item.f, default = first(item.f)) | 
+      attribute != lag(attribute, default = first(attribute))
+    )
+  ) %>%
+  # Group by this streak ID to compress consecutive glances
+  group_by(ResponseId, streak_id, event_type, item.f, attribute, Prob, Amt) %>%
+  summarize(
+    start_time = min(start_time),  # Capture the absolute start of the streak
+    end_time   = max(end_time),    # Capture the absolute end of the streak
+    .groups = "drop"
+  ) %>%
+  # Remove the helper counter column
+  dplyr::select(-streak_id)
+
+
+#  Standardize Drag Events 
+four_drag_events <- RankProcess_four.df %>%
+  # Keep rows if they are step 0 OR if they have valid drag timestamps
+  filter(step == 0 | (!is.na(drag_start) & !is.na(drag_end))) %>%
+  transmute(
+    ResponseId,
+    event_type = "drag",
+    # Use ifelse to keep step 0 as 0 (or NA) without crashing as.numeric
+    start_time = as.numeric(drag_start),
+    end_time   = as.numeric(drag_end),
+    item.f     = as.character(item.f), 
+    Prob       = NA_character_,        
+    Amt        = NA_character_,
+    attribute  = NA_character_, 
+    order  = order,
+    step       = step, 
+    item_moved = item_moved
+  )
+
+#encode whether a drag was up or down
+four_drag_events <- four_drag_events %>%
+  # 1. Ensure rows are processed in chronological order per respondent
+  group_by(ResponseId) %>%
+  arrange(step, .by_group = TRUE) %>%
+  # Pull the list layout from the prior step
+  mutate(prev_order = lag(order)) %>%
+  ungroup() %>% 
+  
+  # 2. Shift to rowwise execution to cleanly parse individual string structures
+  rowwise() %>%
+  mutate(
+    # Strip all white spaces and split the comma-separated string into a clean character vector
+    prev_vector = list(strsplit(gsub("\\s+", "", prev_order), ",")[[1]]),
+    curr_vector = list(strsplit(gsub("\\s+", "", order), ",")[[1]]),
+    
+    # Locate the 1-based index position of the item_moved in both steps
+    prev_idx = match(as.character(item_moved), prev_vector),
+    curr_idx = match(as.character(item_moved), curr_vector),
+    
+    # 3. Evaluate direction based on index behavior
+    direction = case_when(
+      step == 0 ~ "Initial",
+      curr_idx < prev_idx  ~ "Up",    # Index shrank (closer to rank 1)
+      curr_idx > prev_idx  ~ "Down",  # Index grew (pushed to the bottom)
+      curr_idx == prev_idx ~ "No Change",
+      TRUE                 ~ NA_character_
+    )
+  ) %>%
+  ungroup() %>%
+  # Drop temporary helper columns to keep your dataframe neat
+  select(-prev_vector, -curr_vector, -prev_order, -prev_idx, -curr_idx)
+
+four_drag_events <- four_drag_events %>% 
+  filter(step != 0) %>% 
+  select(-order, -step, -item_moved)
+
+# add NA values to direction for hover_events df so we can row bind
+four_hover_events <- four_hover_events %>% 
+  mutate(direction = NA_character_)
+
+# 3. Combine and Sort Chronologically
+four_timeline.df <- bind_rows(four_hover_events, four_drag_events) %>%
+  # Group by participant and order by when the event physically started
+  arrange(ResponseId, start_time) %>%
+  # Optional: Convert item back to a clean factor
+  mutate(item.f = as.factor(item.f)) %>% 
+  filter(direction == "Up" | direction == "Down" | is.na(direction))
+
+# Look at  master timeline
+four_timeline.df
+```
+
+##  Timeline of Events Respondent Plots
+* The plots show when participants were hovering vs. dragging different items during the ranking task. 
+```{r}
+# Create an output directory so your workspace stays clean
+if(!dir.exists("respondent_plots")) dir.create("respondent_plots")
+
+# Pre-process the main dataframe once
+four_df_prepped <- four_timeline.df  %>%
+  mutate(
+    interaction = ifelse(event_type == "hover", 
+                         paste0("Hover: ", attribute), 
+                         paste0("Drag: ", direction))
+  )
+
+# Define the master function
+timeline_plot <- function(current_id, dataset) {
+  
+  # Filter data for just this respondent
+  data_subset <- dataset %>% filter(ResponseId == current_id)
+  
+  
+  # Plot:  Grouped by Interaction (i.e. event hover/drag and the attribute that was hovered) 
+  p1 <- ggplot(data_subset, aes(x = start_time, xend = end_time, 
+                                 y = interaction, yend = interaction, 
+                                 color = item.f)) +
+    geom_segment(linewidth = 10, alpha = 0.85) +
+    scale_color_brewer(palette = "Set1") +
+    theme_minimal() +
+    labs(
+      title = "Respondent Timeline: Event Breakdown",
+      subtitle = paste("Response ID:", current_id),
+      x = "Time into Trial (ms)", y = "Event", color = "Item"
+    )
+  
+  # Save both plots dynamically using the ResponseId
+  print(p1)
+  
+  # ggsave(filename = paste0("respondent_plots/", current_id, "_by_item.png"), 
+  #        plot = p1, width = 10, height = 5, dpi = 150) # lower DPI speeds up saving
+
+}
+
+# Extract each unqiue ID
+unique_ids <- unique(four_df_prepped$ResponseId)
+
+# Loop through all IDs and run the function
+walk(unique_ids, ~timeline_plot(.x, four_df_prepped))
+```
+
+## Dominance check
+* 1 out of 10 participants did not rank the dominant lottery 2 above the dominated lottery 3 
+```{r}
+# Non blur condition
+DROPT_four.df %>%
+  filter(item.f %in% c("Item_2", "Item_3")) %>%
+  select(ResponseId, item.f, final_rank) %>%
+  tidyr::pivot_wider(
+    names_from = item.f,
+    values_from = final_rank
+  ) %>%
+  summarize(
+    n = n(),
+    n_item2_above = sum(Item_2 < Item_3),
+    pct_item2_above = mean(Item_2 < Item_3) * 100
+  )
+```
+
