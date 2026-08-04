@@ -1,0 +1,143 @@
+---
+title: "Hover/Blur Data Cleaning"
+author: "Louis Wei"
+output: html_notebook
+---
+
+# Introduction
+
+This notebook parses the `HoverProcess_Prefer1` field from the Qualtrics survey export and produces a clean, long-format dataframe in which each row corresponds to a single hover event.
+
+The `HoverProcess_Prefer1` field is stored as a JSON array of hover events. Each event records which attribute (probability or amount) of which item was hovered over, the rank of that item at the time of the hover, the displayed values, and the timing of the hover.
+
+The final dataframe contains the following columns:
+
+| Column        | Source field          | Description                                      |
+|---------------|-----------------------|--------------------------------------------------|
+| ResponseId    | (from main data)      | Participant identifier                           |
+| item.f        | choiceId              | Item identifier (matches the ranking data)       |
+| current_rank  | choiceOriginIndex     | Rank of the item at the time of the hover       |
+| attribute     | attribute             | Which attribute was hovered ("probability"/"amount") |
+| Prob          | probabilityValue      | Probability value of the gamble (e.g. "15%")    |
+| Amt           | amountValue           | Amount value of the gamble (e.g. "$20.58")      |
+| t_enter       | enterMs               | Time when the hover started (ms)                 |
+| t_exit        | leaveMs               | Time when the hover ended (ms)                   |
+| t_hover       | durationMs            | Duration of the hover (ms)                       |
+
+# Setup
+
+```{r setup, message=FALSE, warning=FALSE}
+library(tidyverse)
+library(jsonlite)
+library(purrr)
+```
+
+# Step 1: Read in the Data
+
+Read the raw CSV exported from Qualtrics. The first two rows are Qualtrics metadata (column descriptions and import IDs) and are removed.
+
+```{r read-data}
+data <- read.csv("Blur_June_16__2026_09_20.csv", stringsAsFactors = FALSE) %>%
+  dplyr::slice(3:n())
+
+cat("Number of participants:", nrow(data), "\n")
+```
+
+# Step 2: Select Relevant Columns
+
+For this analysis we only need the `ResponseId` and the `HoverProcess_Prefer1` field.
+
+```{r select-columns}
+hover_raw <- data %>%
+  dplyr::select(ResponseId, HoverProcess_Prefer1) %>%
+  filter(HoverProcess_Prefer1 != "")
+
+cat("Participants with hover data:", nrow(hover_raw), "\n")
+```
+
+# Step 3: Parse the JSON Strings
+
+Each `HoverProcess_Prefer1` value is a JSON array of hover events. We parse each one into a dataframe and bind them together, preserving the `ResponseId`.
+
+```{r parse-json}
+parse_hover <- function(response_id, json_str) {
+  parsed <- fromJSON(json_str)
+  if (length(parsed) == 0) return(NULL)
+  parsed$ResponseId <- response_id
+  parsed
+}
+
+Hover.df <- map2_dfr(
+  hover_raw$ResponseId,
+  hover_raw$HoverProcess_Prefer1,
+  parse_hover
+)
+
+cat("Total hover events across all participants:", nrow(Hover.df), "\n")
+```
+
+# Step 4: Rename and Reorder Columns
+
+Rename the raw JSON fields to the variable names specified in the task description, and reorder the columns for clarity.
+
+```{r rename-columns}
+Hover.df <- Hover.df %>%
+  mutate(
+    item.f = paste0("Item_", choiceId),
+    current_rank = as.numeric(choiceOriginIndex)
+  ) %>%
+  rename(
+    Prob = probabilityValue,
+    Amt = amountValue,
+    t_enter = enterMs,
+    t_exit = leaveMs,
+    t_hover = durationMs
+  ) %>%
+  dplyr::select(
+    ResponseId,
+    item.f,
+    current_rank,
+    attribute,
+    Prob,
+    Amt,
+    t_enter,
+    t_exit,
+    t_hover
+  )
+```
+
+# Step 5: Inspect the Cleaned Dataframe
+
+```{r inspect}
+glimpse(Hover.df)
+head(Hover.df, 10)
+```
+
+# Step 6: Quick Sanity Checks
+
+A few quick summaries to confirm the data looks reasonable.
+
+```{r sanity-checks}
+# Number of hover events per participant
+Hover.df %>%
+  group_by(ResponseId) %>%
+  summarize(n_events = n(),
+            total_hover_time_ms = sum(t_hover, na.rm = TRUE),
+            .groups = "drop")
+
+# Distribution of hovers across attributes
+Hover.df %>%
+  count(attribute)
+
+# Distribution of hovers across items
+Hover.df %>%
+  count(item.f)
+```
+
+# Notes and Researcher Degrees of Freedom
+
+A few decisions made in this cleaning script that future researchers may wish to revisit:
+
+- **Empty hover responses**: Participants who did not produce any hover events were dropped at Step 2. An alternative would be to retain them as rows with `NA` values to preserve participant counts.
+- **`current_rank`**: We use `choiceOriginIndex` directly. Per the task description, this captures the rank of the item at the time it was hovered over. Future merges with the ranking data may require reconciling this with rank values derived from `RankProcess`.
+- **`item.f` labeling**: Items are labeled as `Item_<choiceId>` to match the convention used in the DROPT ranking pipeline. The exact `choiceId` numbering should be verified using Qualtrics' "inspect" tool if items appear inconsistent across surveys.

@@ -1,0 +1,517 @@
+---
+title: "Eyetracking Pipeline Notebook"
+output:
+  pdf_document: default
+  html_document:
+    df_print: paged
+  html_notebook: default
+---
+
+# Intro
+
+Merges Tobii eyetracking export tsv files with the DROPT record from Qualtrics, and finds out each fixation.
+
+
+```{r setup, message=FALSE, warning=FALSE}
+library(dplyr)
+library(tidyr)
+library(stringr)
+library(readr)
+library(purrr)
+```
+
+# Settings
+
+```{r settings}
+# Recording -> ResponseId.
+#
+# Preferred workflow: name each Tobii recording with the Qualtrics ResponseId
+# (copy it from Data & Analysis -> Column chooser -> Response ID into the
+# participant name). When a recording is already named like an ResponseId
+# (starts with "R_"), the pipeline uses it directly and this table is ignored.
+#
+# manual_map is only a fallback for recordings whose name is not yet a
+# ResponseId (e.g. "Recording1"). Confirm each pairing by task duration before
+# trusting it.
+manual_map <- tibble(
+  recording = c("Recording1", "Recording2", "Recording3", "Recording4"),
+  ResponseId = c("R_5rer8zOOARpSOmR", "R_1C0VPYvGwGZoUne",
+                 "R_5lowswWwsNSjWi1", "R_6X71WVGpBtPjNbP")
+)
+
+# Event markers that separates the two lottery questions.
+marker_task1_start <- "LotteryTask1Start"
+marker_task1_end <- "LotteryTask2Start_LotteryTask1End"
+marker_task2_end <- "LotteryTask2End"
+
+manual_map
+```
+
+# Read the eyetracking data
+
+```{r read-data}
+tsv_files <- list.files(pattern = "\\.tsv$")
+tsv_files
+
+raw <- tsv_files %>%
+  map(~ read_tsv(.x, col_types = cols(.default = "c"), progress = FALSE) %>%
+        mutate(source_file = .x)) %>%
+  bind_rows()
+
+cat("Read", nrow(raw), "rows from", length(tsv_files), "file(s)\n")
+
+keep.df <- raw %>%
+  distinct(`Recording name`, source_file) %>%
+  group_by(`Recording name`) %>%
+  slice(1) %>%
+  ungroup()
+
+duplicated_recordings <- raw %>%
+  distinct(`Recording name`, source_file) %>%
+  count(`Recording name`) %>%
+  filter(n > 1)
+
+if (nrow(duplicated_recordings) > 0) {
+  cat("These recordings appeared in more than one file and were de-duplicated:\n")
+  print(duplicated_recordings)
+}
+
+raw <- raw %>%
+  semi_join(keep.df, by = c("Recording name", "source_file"))
+
+raw %>%
+  count(`Recording name`, `Participant name`) %>%
+  print()
+```
+
+# Keep the two recordings in scope
+
+```{r subset}
+# Build the recording -> ResponseId table.
+# If a recording is already named like a ResponseId ("R_..."), use it directly;
+# otherwise fall back to manual_map. This lets future recordings named with the
+# ResponseId skip the manual table entirely.
+recordings_in_data <- raw %>% distinct(recording = `Recording name`)
+
+participants.df <- recordings_in_data %>%
+  left_join(manual_map, by = "recording") %>%
+  mutate(ResponseId = if_else(str_starts(recording, "R_"), recording, ResponseId)) %>%
+  filter(!is.na(ResponseId))
+
+participants.df
+
+raw <- raw %>%
+  rename(recording = `Recording name`) %>%
+  inner_join(participants.df, by = "recording") %>%
+  mutate(
+    rec_ts_ms = as.numeric(`Recording timestamp`) / 1000,
+    gaze_dur_ms = as.numeric(`Gaze event duration`),
+    emt_index = as.numeric(`Eye movement type index`)
+  )
+
+cat("Rows in scope:", nrow(raw), "\n")
+count(raw, recording, ResponseId)
+```
+
+Recording timestamp comes in microseconds, so it is divided by 1000.
+
+# Trial
+
+The markers cut each recording into the two lottery questions. Everything outside those windows (calibration, instructions, and the rest of the survey) is left as NA.
+
+```{r trial-windows}
+markers.df <- raw %>%
+  filter(Event %in% c(marker_task1_start, marker_task1_end, marker_task2_end)) %>%
+  select(recording, ResponseId, Event, rec_ts_ms) %>%
+  distinct()
+
+markers.df
+
+trials.df <- markers.df %>%
+  select(-ResponseId) %>%
+  pivot_wider(names_from = Event, values_from = rec_ts_ms) %>%
+  transmute(
+    recording,
+    task1_start = .data[[marker_task1_start]],
+    task1_end = .data[[marker_task1_end]],
+    task2_end = .data[[marker_task2_end]]
+  ) %>%
+  pivot_longer(
+    cols = c(task1_start, task1_end, task2_end),
+    names_to = "point", values_to = "ms"
+  ) %>%
+  pivot_wider(names_from = point, values_from = ms) %>%
+  transmute(
+    recording,
+    LotteryTask1_from = task1_start, LotteryTask1_to = task1_end,
+    LotteryTask2_from = task1_end, LotteryTask2_to = task2_end
+  ) %>%
+  pivot_longer(
+    cols = -recording,
+    names_to = c("trial", ".value"),
+    names_sep = "_"
+  )
+
+trials.df %>%
+  mutate(seconds = round((to - from) / 1000, 1))
+```
+
+
+# Find AOI columns
+
+Each item now has two AOIs, one per attribute: `probability_AOIk` and `amount_AOIk`.
+
+```{r aoi-cols}
+aoi_cols <- names(raw)[str_detect(names(raw), "^AOI hit")]
+
+aoi_lookup <- tibble(
+  column = aoi_cols,
+  aoi_number = as.integer(str_extract(aoi_cols, "(?<=AOI)\\s*\\d+(?=\\]$)")),
+  attribute = str_extract(aoi_cols, "(probability|amount)(?=_AOI\\s*\\d+\\]$)")
+) %>%
+  filter(!is.na(aoi_number))
+
+aoi_lookup
+```
+
+# Collapse samples into gaze events
+
+```{r collapse-events}
+samples.df <- raw %>%
+  select(recording, ResponseId, rec_ts_ms, gaze_dur_ms, emt_index,
+         event_type = `Eye movement type`, all_of(aoi_lookup$column)) %>%
+  group_by(recording) %>%
+  arrange(rec_ts_ms, .by_group = TRUE) %>%
+  mutate(
+    new_event = is.na(lag(emt_index)) |
+                emt_index != lag(emt_index) |
+                event_type != lag(event_type),
+    event_id = cumsum(replace_na(new_event, TRUE))
+  ) %>%
+  ungroup()
+
+
+aoi_hits.df <- samples.df %>%
+  select(recording, event_id, all_of(aoi_lookup$column)) %>%
+  pivot_longer(cols = all_of(aoi_lookup$column),
+               names_to = "column", values_to = "hit") %>%
+  filter(hit == "1") %>%
+  left_join(aoi_lookup, by = "column") %>%
+  group_by(recording, event_id) %>%
+  arrange(aoi_number, .by_group = TRUE) %>%
+  summarize(
+    aoi_number = first(aoi_number),
+    attribute = first(attribute),
+    .groups = "drop"
+  )
+
+events.df <- samples.df %>%
+  group_by(recording, ResponseId, event_id) %>%
+  summarize(
+    event_type = first(event_type),
+    duration = first(gaze_dur_ms),
+    abs_start = min(rec_ts_ms),
+    abs_end = max(rec_ts_ms),
+    .groups = "drop"
+  ) %>%
+  left_join(aoi_hits.df, by = c("recording", "event_id"))
+
+cat("Gaze events:", nrow(events.df), "\n")
+```
+
+# Build eyetracking.df
+
+`time_start` is 0 at the moment the task's start marker fires.
+
+```{r eyetracking-df}
+eyetracking.df <- events.df %>%
+  inner_join(trials.df, by = "recording", relationship = "many-to-many") %>%
+  filter(abs_start >= from, abs_start < to) %>%
+  mutate(
+    event = case_when(
+      event_type == "Fixation" ~ "fixation",
+      event_type == "Saccade" ~ "saccade",
+      event_type == "EyesNotFound" ~ "EyesNotFound",
+      TRUE ~ str_to_lower(event_type)
+    ),
+    AOI_fixated = if_else(is.na(aoi_number), "none", paste0("AOI", aoi_number)),
+    attribute = if_else(is.na(aoi_number), NA_character_, attribute),
+    time_start = abs_start - from,
+    time_end = time_start + duration
+  ) %>%
+  select(ResponseId, trial, event, duration, AOI_fixated, attribute,
+         time_start, time_end) %>%
+  arrange(ResponseId, trial, time_start)
+
+head(eyetracking.df, 15)
+```
+
+```{r eyetracking-checks}
+cat("Rows in eyetracking.df:", nrow(eyetracking.df), "\n\n")
+
+eyetracking.df %>%
+  count(ResponseId, trial, event) %>%
+  pivot_wider(names_from = event, values_from = n, values_fill = 0)
+
+eyetracking.df %>%
+  filter(event == "fixation") %>%
+  count(ResponseId, trial, AOI_fixated) %>%
+  pivot_wider(names_from = AOI_fixated, values_from = n, values_fill = 0)
+
+eyetracking.df %>%
+  filter(event == "fixation", !is.na(attribute)) %>%
+  count(ResponseId, trial, attribute) %>%
+  pivot_wider(names_from = attribute, values_from = n, values_fill = 0)
+```
+
+# RankProcess.df
+
+```{r source-dropt}
+source("DROPT_Cleaning.R")
+
+RankProcess.df %>%
+  filter(ResponseId %in% participants.df$ResponseId) %>%
+  select(trial, ResponseId, step, drag_start, drag_end, order, item_moved)
+```
+
+# Edit RankProcess.df before merging
+
+```{r rankprocess-edit}
+rank_full.df <- RankProcess.df %>%
+  filter(ResponseId %in% participants.df$ResponseId) %>%
+  rename(
+    time_start = drag_start,
+    time_end = drag_end,
+    drag_timing = timing
+  )
+
+rank_edit.df <- rank_full.df %>%
+  filter(step != 0) %>%
+  mutate(event = "drag")
+
+glimpse(rank_edit.df)
+```
+
+```{r occupancy}
+occupancy.df <- rank_full.df %>%
+  group_by(ResponseId, trial) %>%
+  arrange(step, .by_group = TRUE) %>%
+  mutate(
+    valid_from = if_else(step == 0, 0, time_end),
+    valid_to = lead(time_start, default = Inf)
+  ) %>%
+  ungroup() %>%
+  select(ResponseId, trial, step, valid_from, valid_to, order)
+
+occupancy.df
+```
+
+# Merge
+
+```{r merge}
+combined.df <- bind_rows(eyetracking.df, rank_edit.df) %>%
+  arrange(ResponseId, trial, time_start)
+
+glimpse(combined.df)
+```
+
+# Which lottery was being looked at
+
+```{r item-fixated}
+fixations.df <- combined.df %>%
+  mutate(row_id = row_number()) %>%
+  filter(event == "fixation", AOI_fixated != "none")
+
+matched.df <- fixations.df %>%
+  select(row_id, ResponseId, trial, time_start, time_end, AOI_fixated) %>%
+  inner_join(occupancy.df, by = c("ResponseId", "trial"),
+             relationship = "many-to-many") %>%
+  mutate(
+    overlap = pmax(0, pmin(time_end, valid_to) - pmax(time_start, valid_from)),
+    starts_before = valid_from <= time_start
+  ) %>%
+  group_by(row_id) %>%
+  arrange(desc(overlap), desc(starts_before), desc(valid_from), .by_group = TRUE) %>%
+  slice(1) %>%
+  ungroup() %>%
+  mutate(
+    aoi_number = as.integer(str_remove(AOI_fixated, "AOI")),
+    item_fixated = map2_chr(order, aoi_number, function(o, k) {
+      parts <- str_trim(str_split(o, ",")[[1]])
+      if (!is.na(k) && k >= 1 && k <= length(parts)) parts[k] else NA_character_
+    }),
+    overlap_frac = if_else(time_end > time_start,
+                           overlap / (time_end - time_start), 0)
+  ) %>%
+  select(row_id, item_fixated, overlap_frac, matched_step = step)
+
+combined.df <- combined.df %>%
+  mutate(row_id = row_number()) %>%
+  left_join(matched.df, by = "row_id") %>%
+  select(-row_id) %>%
+  arrange(ResponseId, trial, time_start)
+```
+
+```{r item-fixated-summary}
+combined.df %>%
+  filter(event == "fixation", AOI_fixated != "none") %>%
+  group_by(ResponseId, trial) %>%
+  summarize(
+    fixations_on_an_aoi = n(),
+    resolved = sum(!is.na(item_fixated)),
+    mid_drag = sum(!is.na(item_fixated) & overlap_frac == 0),
+    still_na = sum(is.na(item_fixated)),
+    looked_probability = sum(attribute == "probability", na.rm = TRUE),
+    looked_amount = sum(attribute == "amount", na.rm = TRUE),
+    .groups = "drop"
+  )
+```
+
+# Check against the recording
+
+```{r verification-table}
+screen_order.df <- occupancy.df %>%
+  select(ResponseId, trial, matched_step = step, screen_order = order)
+
+verification.df <- combined.df %>%
+  filter(event == "fixation", AOI_fixated != "none", overlap_frac > 0.8) %>%
+  left_join(screen_order.df, by = c("ResponseId", "trial", "matched_step")) %>%
+  left_join(participants.df, by = "ResponseId") %>%
+  left_join(trials.df, by = c("recording", "trial")) %>%
+  group_by(ResponseId, trial) %>%
+  slice(1:8) %>%
+  ungroup() %>%
+  transmute(
+    ResponseId, trial, AOI_fixated, attribute, screen_order, item_fixated,
+    time_start = round(time_start, 1),
+    time_end = round(time_end, 1),
+    recording_ms = round(from + time_start, 1)
+  )
+
+verification.df %>% print(width = Inf)
+```
+
+# Final data frame output
+
+```{r final}
+combined.df
+```
+
+```{r final-summary}
+cat("combined.df:", nrow(combined.df), "rows\n\n")
+
+combined.df %>%
+  count(ResponseId, trial, event) %>%
+  pivot_wider(names_from = event, values_from = n, values_fill = 0)
+```
+
+# Exploratory analysis
+
+A quick look at how long each participant spent on each lottery trial and how
+many fixations they made. These two recordings are sample runs, so the numbers
+are meant to show the shape of the data rather than to support any inference.
+
+```{r explore-setup, message=FALSE, warning=FALSE}
+library(ggplot2)
+```
+
+```{r explore-build}
+# Time on each trial: the gap between the trial's start and end markers.
+trial_time.df <- trials.df %>%
+  mutate(time_spent_s = (to - from) / 1000) %>%
+  left_join(participants.df, by = "recording") %>%
+  select(ResponseId, trial, time_spent_s)
+
+# Fixations per trial: count fixation events already placed inside each trial.
+n_fixations.df <- eyetracking.df %>%
+  filter(event == "fixation") %>%
+  count(ResponseId, trial, name = "n_fixations")
+
+explore.df <- trial_time.df %>%
+  left_join(n_fixations.df, by = c("ResponseId", "trial")) %>%
+  mutate(n_fixations = replace_na(n_fixations, 0L),
+         label = paste(str_sub(ResponseId, 1, 6), trial, sep = " · "))
+
+explore.df
+```
+
+## Distribution and mean/median
+
+```{r explore-stats}
+explore.df %>%
+  summarize(
+    mean_time_s   = mean(time_spent_s),
+    median_time_s = median(time_spent_s),
+    mean_fixations   = mean(n_fixations),
+    median_fixations = median(n_fixations)
+  )
+
+# Same summary split by trial.
+explore.df %>%
+  group_by(trial) %>%
+  summarize(
+    mean_time_s   = mean(time_spent_s),
+    median_time_s = median(time_spent_s),
+    mean_fixations   = mean(n_fixations),
+    median_fixations = median(n_fixations),
+    .groups = "drop"
+  )
+```
+
+## Time spent on each trial
+
+```{r explore-plot-time, fig.width=7, fig.height=4}
+mean_time <- mean(explore.df$time_spent_s)
+median_time <- median(explore.df$time_spent_s)
+
+ggplot(explore.df, aes(x = label, y = time_spent_s, fill = trial)) +
+  geom_col(width = 0.65) +
+  geom_hline(aes(yintercept = mean_time, linetype = "mean"), color = "grey30") +
+  geom_hline(aes(yintercept = median_time, linetype = "median"), color = "grey30") +
+  scale_linetype_manual(name = NULL, values = c(mean = "dashed", median = "dotted")) +
+  labs(
+    title = "Time spent per lottery trial",
+    x = NULL, y = "Time (seconds)"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 20, hjust = 1))
+```
+
+## Number of fixations per trial
+
+```{r explore-plot-fixations, fig.width=7, fig.height=4}
+mean_fix <- mean(explore.df$n_fixations)
+median_fix <- median(explore.df$n_fixations)
+
+ggplot(explore.df, aes(x = label, y = n_fixations, fill = trial)) +
+  geom_col(width = 0.65) +
+  geom_hline(aes(yintercept = mean_fix, linetype = "mean"), color = "grey30") +
+  geom_hline(aes(yintercept = median_fix, linetype = "median"), color = "grey30") +
+  scale_linetype_manual(name = NULL, values = c(mean = "dashed", median = "dotted")) +
+  labs(
+    title = "Number of fixations per lottery trial",
+    x = NULL, y = "Fixations"
+  ) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 20, hjust = 1))
+```
+
+With only two participants the plots use one bar per participant-and-trial, with
+the mean (dashed) and median (dotted) drawn across them. As more recordings come
+in, the same bars become a proper distribution and the histograms below can be
+swapped in.
+
+```{r explore-histograms, fig.width=7, fig.height=3.2}
+# Histogram versions, ready for when there are more participants.
+ggplot(explore.df, aes(x = time_spent_s)) +
+  geom_histogram(binwidth = 5, boundary = 0, fill = "#065A82", color = "white") +
+  labs(title = "Distribution of time spent per trial",
+       x = "Time (seconds)", y = "Count of trials") +
+  theme_minimal()
+
+ggplot(explore.df, aes(x = n_fixations)) +
+  geom_histogram(binwidth = 10, boundary = 0, fill = "#1C7293", color = "white") +
+  labs(title = "Distribution of fixations per trial",
+       x = "Fixations", y = "Count of trials") +
+  theme_minimal()
+```

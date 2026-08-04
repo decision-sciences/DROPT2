@@ -1,0 +1,118 @@
+---
+title: "HoverAndBlur Data Cleaning Notebook"
+output: html_notebook
+---
+
+# Intro
+
+This notebook (week 2 task) cleans the `HoverProcess_Prefer1` field from the Qualtrics survey export CSV file and frames a clean dataframe in which each row corresponds to a single hover event.
+
+Output columns: ResponseId, Prob, Amt, t_enter, t_exit, t_hover, attribute, current_rank, item.f.
+
+# Setup
+
+```{r setup, message=FALSE, warning=FALSE}
+library(tidyverse)
+library(jsonlite)
+library(purrr)
+```
+
+# Read in the data
+
+Sample file used here: Blur_June 16, 2026_09.20.csv. For other files, remember to change the string below when reading
+
+```{r read-data}
+data <- read.csv("Blur_June 16, 2026_09.20.csv", stringsAsFactors = FALSE) %>%
+  dplyr::slice(3:n())
+
+cat("Number of participants:", nrow(data), "\n")
+```
+
+# Get Relevant Columns
+
+Capture the target columns we want.
+
+```{r select-columns}
+hover_raw <- data %>%
+  dplyr::select(ResponseId, HoverProcess_Prefer1) %>%
+  filter(HoverProcess_Prefer1 != "")
+
+cat("Participants with valid hover data:", nrow(hover_raw), "\n")
+```
+
+# Parse JSON Strings
+
+```{r parse-json}
+parse_hover <- function(response_id, json_str) {
+  parsed <- fromJSON(json_str)
+  if (length(parsed) == 0) return(NULL)
+  parsed$ResponseId <- response_id
+  parsed
+}
+
+Hover.df <- map2_dfr(
+  hover_raw$ResponseId,
+  hover_raw$HoverProcess_Prefer1,
+  parse_hover
+)
+
+cat("Total hover events across all participants:", nrow(Hover.df), "\n")
+```
+
+# Rename and order Columns
+
+Renaming and ordering the dataframe with appropriate variables.
+
+```{r rename-columns}
+Hover.df <- Hover.df %>%
+  mutate(
+    item.f = paste0("Item_", choiceId),
+    current_rank = as.integer(choiceOriginIndex)
+  ) %>%
+  rename(
+    Prob = probabilityValue,
+    Amt = amountValue,
+    t_enter = enterMs,
+    t_exit = leaveMs,
+    t_hover = durationMs
+  ) %>%
+  dplyr::select(
+    ResponseId,
+    Prob,
+    Amt,
+    t_enter,
+    t_exit,
+    t_hover,
+    attribute,
+    current_rank,
+    item.f
+  )
+```
+
+# Inspect Cleaned Dataframe
+
+```{r inspect}
+glimpse(Hover.df)
+head(Hover.df, 10)
+```
+
+# Quick Checks
+
+Just some quick sanity checks before closing, could be modified according to Wed meeting.
+
+```{r sanity-checks}
+# Number of hover events per participant
+Hover.df %>%
+  group_by(ResponseId) %>%
+  summarize(n_events = n(),
+            total_hover_time_ms = sum(t_hover, na.rm = TRUE),
+            .groups = "drop")
+
+# Distribution of hovers across attributes
+Hover.df %>%
+  count(attribute)
+
+# Distribution of hovers across items
+Hover.df %>%
+  count(item.f)
+```
