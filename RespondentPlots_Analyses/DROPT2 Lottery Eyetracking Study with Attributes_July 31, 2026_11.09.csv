@@ -1,0 +1,670 @@
+StartDate,EndDate,Status,IPAddress,Progress,Duration (in seconds),Finished,RecordedDate,ResponseId,RecipientLastName,RecipientFirstName,RecipientEmail,ExternalReference,LocationLatitude,LocationLongitude,DistributionChannel,UserLanguage,Q_RecaptchaScore,Q_RelevantIDDuplicate,Q_RelevantIDDuplicateScore,Q_RelevantIDFraudScore,Q_RelevantIDLastStartDate,Q_DuplicateRespondent,Q_BallotBoxStuffing,t_intro _First Click,t_intro _Last Click,t_intro _Page Submit,t_intro _Click Count,meta_Browser,meta_Version,meta_Operating System,meta_Resolution,t_intro_shape_First Click,t_intro_shape_Last Click,t_intro_shape_Page Submit,t_intro_shape_Click Count,t_warmup_First Click,t_warmup_Last Click,t_warmup_Page Submit,t_warmup_Click Count,rank_warmUp_46,rank_warmUp_47,rank_warmUp_48,rank_warmUp_49,rank_warmUp_50,Q671_First Click,Q671_Last Click,Q671_Page Submit,Q671_Click Count,Q341_4,Q342_5,Q342_15,Q342_16,Q342_17,t_lotteryIntro1_First Click,t_lotteryIntro1_Last Click,t_lotteryIntro1_Page Submit,t_lotteryIntro1_Click Count,lotteryQuiz1_4,lotteryQuiz1_5,t_lotteryQuiz1_First Click,t_lotteryQuiz1_Last Click,t_lotteryQuiz1_Page Submit,t_lotteryQuiz1_Click Count,t_lotteryIntro2_First Click,t_lotteryIntro2_Last Click,t_lotteryIntro2_Page Submit,t_lotteryIntro2_Click Count,lotteryQuiz2_2,lotteryQuiz2_4,t_lotteryQuiz2_First Click,t_lotteryQuiz2_Last Click,t_lotteryQuiz2_Page Submit,t_lotteryQuiz2_Click Count,t_lotteryIntro3_First Click,t_lotteryIntro3_Last Click,t_lotteryIntro3_Page Submit,t_lotteryIntro3_Click Count,lotteryQuiz3_2,lotteryQuiz3_4,t_lotteryQuiz3_First Click,t_lotteryQuiz3_Last Click,t_lotteryQuiz3_Page Submit,t_lotteryQuiz3_Click Count,rank_pref_dom_1,rank_pref_dom_2,rank_pref_dom_3,rank_pref_dom_4,rank_pref_dom_5,rank_pref_dom_6,Q686_First Click,Q686_Last Click,Q686_Page Submit,Q686_Click Count,rank_pref_no_dom_1,rank_pref_no_dom_2,rank_pref_no_dom_3,rank_pref_no_dom_4,rank_pref_no_dom_5,rank_pref_no_dom_6,Q688_First Click,Q688_Last Click,Q688_Page Submit,Q688_Click Count,attn1,t_attn1 _First Click,t_attn1 _Last Click,t_attn1 _Page Submit,t_attn1 _Click Count,Dose,t_dose_First Click,t_dose_Last Click,t_dose_Page Submit,t_dose_Click Count,riskPref,t_riskPref_First Click,t_riskPref_Last Click,t_riskPref_Page Submit,t_riskPref_Click Count,age,gender,gender_6_TEXT,education,income,t_demo_mix_1_First Click,t_demo_mix_1_Last Click,t_demo_mix_1_Page Submit,t_demo_mix_1_Click Count,t_device_First Click,t_device_Last Click,t_device_Page Submit,t_device_Click Count,device,device_3_TEXT,technical,t_technical_First Click,t_technical_Last Click,t_technical_Page Submit,t_technical_Click Count,technical_open,t_techOpen _First Click,t_techOpen _Last Click,t_techOpen _Page Submit,t_techOpen _Click Count,confuse,t_confuse_First Click,t_confuse_Last Click,t_confuse_Page Submit,t_confuse_Click Count,confuse_open,t_confuse_open_First Click,t_confuse_open_Last Click,t_confuse_open_Page Submit,t_confuse_open_Click Count,tedious,t_tedious_First Click,t_tedious_Last Click,t_tedious_Page Submit,t_tedious_Click Count,tedious_open,t_tedious_open_First Click,t_tedious_open_Last Click,t_tedious_open_Page Submit,t_tedious_open_Click Count,external,t_external_First Click,t_external_Last Click,t_external_Page Submit,t_external_Click Count,external_open,t_external_open_First Click,t_external_open_Last Click,t_external_open_Page Submit,t_external_open_Click Count,purpose_open,t_purpose_open_First Click,t_purpose_open_Last Click,t_purpose_open_Page Submit,t_purpose_open_Click Count,Q348,rank_color_t_First Click,rank_color_t_Last Click,rank_color_t_Page Submit,rank_color_t_Click Count,rank_color_1_46,rank_color_1_47,rank_color_1_48,rank_color_1_49,rank_color_1_50,rank_color_1_51,Q216_46,Q216_47,Q216_48,Q216_49,Q216_50,Q216_51,Q666_First Click,Q666_Last Click,Q666_Page Submit,Q666_Click Count,Q668_46,Q668_47,Q668_48,Q668_49,Q668_50,Q668_51,Q667_46,Q667_47,Q667_48,Q667_49,Q667_50,Q667_51,t_bonus_intro_First Click,t_bonus_intro_Last Click,t_bonus_intro_Page Submit,t_bonus_intro_Click Count,rank_pref2_49,rank_pref2_50,rank_pref2_64,rank_pref2_65,rank_pref2_67,rank_pref2_68,t_rank_pref2_First Click,t_rank_pref2_Last Click,t_rank_pref2_Page Submit,t_rank_pref2_Click Count,t_bonus_belief_First Click,t_bonus_belief_Last Click,t_bonus_belief_Page Submit,t_bonus_belief_Click Count,bonus_belief,t_Incentive_recall_First Click,t_Incentive_recall_Last Click,t_Incentive_recall_Page Submit,t_Incentive_recall_Click Count,Incentive_Recall,t_BinInstruc_First Click,t_BinInstruc_Last Click,t_BinInstruc_Page Submit,t_BinInstruc_Click Count,Binary1,t_Binary1_First Click,t_Binary1_Last Click,t_Binary1_Page Submit,t_Binary1_Click Count,Binary2,t_Binary2_First Click,t_Binary2_Last Click,t_Binary2_Page Submit,t_Binary2_Click Count,Binary3,t_Binary3_First Click,t_Binary3_Last Click,t_Binary3_Page Submit,t_Binary3_Click Count,Binary4,t_Binary4_First Click,t_Binary4_Last Click,t_Binary4_Page Submit,t_Binary4_Click Count,Binary5,t_Binary5_First Click,t_Binary5_Last Click,t_Binary5_Page Submit,t_Binary5_Click Count,Q_RecaptchaStatus,Q_RecaptchaError,Q_DuplicateRespondentStatus,Q_OldestDuplicateResponseIDMatch,Q_PrivateBrowserDetected,STUDY_ID,SESSION_ID,PROLIFIC_PID,RankCount_Prob,Submitted_Prob,RankProcess_Prob,RankProcess_all_Prob,RankCount_Prefer1,Submitted_Prefer1,RankProcess_Prefer1,RankProcess_all_Prefer1,RankCount_Prefer2,Submitted_Prefer2,RankProcess_Prefer2,RankProcess_all_Prefer2,RankCount_WarmUp,Submitted_WarmUp,RankProcess_WarmUp,RankProcess_all_WarmUp,WarmUpAttempt_N,Set1_L1_Amt,Set1_L1_Prob,Set1_L2_Amt,Set1_L2_Prob,Set1_L3_Amt,Set1_L3_Prob,Set1_L4_Amt,Set1_L4_Prob,Set1_L5_Amt,Set1_L5_Prob,Set1_L6_Amt,Set1_L6_Prob,Set2_L1_Amt,Set2_L1_Prob,Set2_L2_Amt,Set2_L2_Prob,Set2_L3_Amt,Set2_L3_Prob,Set2_L4_Amt,Set2_L4_Prob,Set2_L5_Amt,Set2_L5_Prob,Set2_L6_Amt,Set2_L6_Prob,RankCount_Color,RankProcess_Color,RankProcess_all_Color,Submitted_Color,mobile
+Start Date,End Date,Response Type,IP Address,Progress,Duration (in seconds),Finished,Recorded Date,Response ID,Recipient Last Name,Recipient First Name,Recipient Email,External Data Reference,Location Latitude,Location Longitude,Distribution Channel,User Language,Q_RecaptchaScore,Q_RelevantIDDuplicate,Q_RelevantIDDuplicateScore,Q_RelevantIDFraudScore,Q_RelevantIDLastStartDate,Q_DuplicateRespondent,Q_BallotBoxStuffing,Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,Click to write the question text - Browser,Click to write the question text - Version,Click to write the question text - Operating System,Click to write the question text - Resolution,Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,"Please rank the following circles based on their white area.
+
+
+
+To rank them, click and drag each circle into order from the largest white area (at the top) to the smallest white area (at the bottom).
+
+
+
+Remember, circles with larger white area should be placed above circles with smaller white area. Please try to ensure that every circle is in the right place.
+
+
+
+Once you finish arranging all the circles,  please click ""Verify Answer"" to check your response. - Click to write Item 1","Please rank the following circles based on their white area.
+
+
+
+To rank them, click and drag each circle into order from the largest white area (at the top) to the smallest white area (at the bottom).
+
+
+
+Remember, circles with larger white area should be placed above circles with smaller white area. Please try to ensure that every circle is in the right place.
+
+
+
+Once you finish arranging all the circles,  please click ""Verify Answer"" to check your response. - Click to write Item 2","Please rank the following circles based on their white area.
+
+
+
+To rank them, click and drag each circle into order from the largest white area (at the top) to the smallest white area (at the bottom).
+
+
+
+Remember, circles with larger white area should be placed above circles with smaller white area. Please try to ensure that every circle is in the right place.
+
+
+
+Once you finish arranging all the circles,  please click ""Verify Answer"" to check your response. - Click to write Item 3","Please rank the following circles based on their white area.
+
+
+
+To rank them, click and drag each circle into order from the largest white area (at the top) to the smallest white area (at the bottom).
+
+
+
+Remember, circles with larger white area should be placed above circles with smaller white area. Please try to ensure that every circle is in the right place.
+
+
+
+Once you finish arranging all the circles,  please click ""Verify Answer"" to check your response. - Click to write Item 4","Please rank the following circles based on their white area.
+
+
+
+To rank them, click and drag each circle into order from the largest white area (at the top) to the smallest white area (at the bottom).
+
+
+
+Remember, circles with larger white area should be placed above circles with smaller white area. Please try to ensure that every circle is in the right place.
+
+
+
+Once you finish arranging all the circles,  please click ""Verify Answer"" to check your response. - Click to write Item 5",Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,"Practice reading the Potion labels
+
+
+
+Before helping Klaufi organize his shelf, let’s practice reading the labels.
+
+
+Look at the potion label below to find its flying power (how effective it is at making a broom fly on a scale from 0 to 100). Then, enter the correct flying power score in the box and click ""Next"" to proceed.
+
+
+
+ 
+
+
+
+
+Flying Power: 10 - Enter the Flying Power
+
+(enter a number, e.g. 1)","Now, your task is to help Wizard Klaufi arrange his potion shelf from the most effective flying potion at the top to the least effective flying potion at the bottom.
+
+
+A potion with a flying power of 0 is completely ineffective at making a broom fly, while a potion with a flying power of 100 is maximally effective. Drag-and-drop the potions from most effective at top to the least effective at the bottom. - <div class=""potion-card"" data-potionid=""1"">
+
+    <div class=""potion-img-wrap"">
+        <img class=""potion-img""
+             src=""https://columbia.pdx1.qualtrics.com/ControlPanel/Graphic.php?IM=IM_P4HfGSMcdCmDeTz"">
+    </div>
+
+    <div class=""potion-label"">
+        <div class=""potion-label-inner inspectable-label"">
+            Flying power: 95
+        </div>
+    </div>
+
+</div>","Now, your task is to help Wizard Klaufi arrange his potion shelf from the most effective flying potion at the top to the least effective flying potion at the bottom.
+
+
+A potion with a flying power of 0 is completely ineffective at making a broom fly, while a potion with a flying power of 100 is maximally effective. Drag-and-drop the potions from most effective at top to the least effective at the bottom. - <div class=""potion-card"" data-potionid=""1"">
+
+    <div class=""potion-img-wrap"">
+        <img class=""potion-img""
+             src=""https://columbia.pdx1.qualtrics.com/ControlPanel/Graphic.php?IM=IM_P4HfGSMcdCmDeTz"">
+    </div>
+
+    <div class=""potion-label"">
+        <div class=""potion-label-inner inspectable-label"">
+            Flying power: 75
+        </div>
+    </div>
+
+</div>","Now, your task is to help Wizard Klaufi arrange his potion shelf from the most effective flying potion at the top to the least effective flying potion at the bottom.
+
+
+A potion with a flying power of 0 is completely ineffective at making a broom fly, while a potion with a flying power of 100 is maximally effective. Drag-and-drop the potions from most effective at top to the least effective at the bottom. - <div class=""potion-card"" data-potionid=""1"">
+
+    <div class=""potion-img-wrap"">
+        <img class=""potion-img""
+             src=""https://columbia.pdx1.qualtrics.com/ControlPanel/Graphic.php?IM=IM_P4HfGSMcdCmDeTz"">
+    </div>
+
+    <div class=""potion-label"">
+        <div class=""potion-label-inner inspectable-label"">
+            Flying power: 50
+        </div>
+    </div>
+
+</div>","Now, your task is to help Wizard Klaufi arrange his potion shelf from the most effective flying potion at the top to the least effective flying potion at the bottom.
+
+
+A potion with a flying power of 0 is completely ineffective at making a broom fly, while a potion with a flying power of 100 is maximally effective. Drag-and-drop the potions from most effective at top to the least effective at the bottom. - <div class=""potion-card"" data-potionid=""1"">
+
+    <div class=""potion-img-wrap"">
+        <img class=""potion-img""
+             src=""https://columbia.pdx1.qualtrics.com/ControlPanel/Graphic.php?IM=IM_P4HfGSMcdCmDeTz"">
+    </div>
+
+    <div class=""potion-label"">
+        <div class=""potion-label-inner inspectable-label"">
+            Flying power: 25
+        </div>
+    </div>
+
+</div>",Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,"Check your understanding: For the lottery shown below, please type in the probability of winning and the amount to win.
+
+
+
+Please enter only whole numbers.
+
+ 
+
+ 
+  
+   Probability
+   Amount
+  
+  
+   89%
+   $18 - Probability (%):","Check your understanding: For the lottery shown below, please type in the probability of winning and the amount to win.
+
+
+
+Please enter only whole numbers.
+
+ 
+
+ 
+  
+   Probability
+   Amount
+  
+  
+   89%
+   $18 - Amount ($)",Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,"Check your understanding: For the lottery shown below, please type in the probability of winning and the amount to win.
+
+
+
+Please enter only whole numbers.
+
+ 
+
+ 
+  
+   Probability
+   Amount
+  
+  
+   89%
+   $18 - Probability (%):","Check your understanding: For the lottery shown below, please type in the probability of winning and the amount to win.
+
+
+
+Please enter only whole numbers.
+
+ 
+
+ 
+  
+   Probability
+   Amount
+  
+  
+   89%
+   $18 - Amount ($):",Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,"Check your understanding: For the lottery shown below, please type in the probability of winning and the amount to win.
+
+
+
+Please enter only whole numbers.
+
+ 
+
+ 
+  
+   Probability
+   Amount
+  
+  
+   89%
+   $18 - Probability (%):","Check your understanding: For the lottery shown below, please type in the probability of winning and the amount to win.
+
+
+
+Please enter only whole numbers.
+
+ 
+
+ 
+  
+   Probability
+   Amount
+  
+  
+   89%
+   $18 - Amount ($):",Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,"Below are six lotteries. Please rank them based on how much you would like to play each one.
+
+
+
+Example: If you would like to play lottery A more than lottery B, then lottery A should be placed above lottery B. - Click to write Item 5","Below are six lotteries. Please rank them based on how much you would like to play each one.
+
+
+
+Example: If you would like to play lottery A more than lottery B, then lottery A should be placed above lottery B. - Click to write Item 6","Below are six lotteries. Please rank them based on how much you would like to play each one.
+
+
+
+Example: If you would like to play lottery A more than lottery B, then lottery A should be placed above lottery B. - Click to write Item 4","Below are six lotteries. Please rank them based on how much you would like to play each one.
+
+
+
+Example: If you would like to play lottery A more than lottery B, then lottery A should be placed above lottery B. - Click to write Item 6","Below are six lotteries. Please rank them based on how much you would like to play each one.
+
+
+
+Example: If you would like to play lottery A more than lottery B, then lottery A should be placed above lottery B. - Click to write Item 5","Below are six lotteries. Please rank them based on how much you would like to play each one.
+
+
+
+Example: If you would like to play lottery A more than lottery B, then lottery A should be placed above lottery B. - Click to write Item 6",Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,"Below are six lotteries. Please rank them based on how much you would like to play each one.
+
+
+
+Example: If you would like to play lottery A more than lottery B, then lottery A should be placed above lottery B. - Click to write Item 5","Below are six lotteries. Please rank them based on how much you would like to play each one.
+
+
+
+Example: If you would like to play lottery A more than lottery B, then lottery A should be placed above lottery B. - Click to write Item 6","Below are six lotteries. Please rank them based on how much you would like to play each one.
+
+
+
+Example: If you would like to play lottery A more than lottery B, then lottery A should be placed above lottery B. - Click to write Item 4","Below are six lotteries. Please rank them based on how much you would like to play each one.
+
+
+
+Example: If you would like to play lottery A more than lottery B, then lottery A should be placed above lottery B. - Click to write Item 6","Below are six lotteries. Please rank them based on how much you would like to play each one.
+
+
+
+Example: If you would like to play lottery A more than lottery B, then lottery A should be placed above lottery B. - Click to write Item 5","Below are six lotteries. Please rank them based on how much you would like to play each one.
+
+
+
+Example: If you would like to play lottery A more than lottery B, then lottery A should be placed above lottery B. - Click to write Item 6",Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,"Please rate the truth of the following statement:
+
+
+
+I typically work twenty-eight hours per day.",Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,"Previously, you completed a ranking task in which you ranked lotteries.
+
+
+
+Which of the following best describe how you were instructed to rank the lotteries? (Select one.)
+
+
+
+I was instructed to",Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,"Are you generally a person who is willing to take risks or do you try to avoid taking risks?
+
+
+
+Please indicate your response using the scale below, where the value 0 means not at all willing to take risks and the value 10 means very willing to take risks.",Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,What is your year of birth?,How would you describe your gender identity? - Selected Choice,How would you describe your gender identity? - Non-Binary/Other - Text,What is the highest level of school you have completed or the highest degree you have received?,What was your total household income before taxes during the past 12 months?,Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,What device did you use to drag and drop items in the ranking tasks? - Selected Choice,What device did you use to drag and drop items in the ranking tasks? - Others (please specify) - Text,Did you run into any technical issue during the survey?,Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,Please briefly describe the technical issue you ran into.,Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,Did you find this survey confusing?,Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,What did you find confusing about this survey?,Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,Did you find this survey tedious?,Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,What did you find tedious about this survey?,Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,"Did you use any external sources to answer these questions? For example, texting a friend or searching on the internet. Please answer honestly (your response will not impact your compensation or approval).",Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,What external sources did you use?,Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,"In a few sentences, please explain what you think the purpose of this study is. If you are not sure, please give your best guess.",Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,"We are currently testing this survey, and you are one of a small number of participants to complete it.
+
+
+
+Is there anything else about the survey that you would like us to know? For example, was there anything that confused you? Was there ever a time when you were not sure how to answer?",Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,"Please rank the following shapes based on how light in color they appear to you.
+
+
+
+To rank them, click and drag each shape into order of the lightest (at the top) to the darkest (at the bottom).
+
+
+
+Remember, shapes with lighter color should be placed above shapes with darker color. Please try to ensure that every shape is in the right place.
+
+
+
+Hint: For instance, most people find the color in   to be lighter than the color in  . - Click to write Item 1","Please rank the following shapes based on how light in color they appear to you.
+
+
+
+To rank them, click and drag each shape into order of the lightest (at the top) to the darkest (at the bottom).
+
+
+
+Remember, shapes with lighter color should be placed above shapes with darker color. Please try to ensure that every shape is in the right place.
+
+
+
+Hint: For instance, most people find the color in   to be lighter than the color in  . - Click to write Item 2","Please rank the following shapes based on how light in color they appear to you.
+
+
+
+To rank them, click and drag each shape into order of the lightest (at the top) to the darkest (at the bottom).
+
+
+
+Remember, shapes with lighter color should be placed above shapes with darker color. Please try to ensure that every shape is in the right place.
+
+
+
+Hint: For instance, most people find the color in   to be lighter than the color in  . - Click to write Item 3","Please rank the following shapes based on how light in color they appear to you.
+
+
+
+To rank them, click and drag each shape into order of the lightest (at the top) to the darkest (at the bottom).
+
+
+
+Remember, shapes with lighter color should be placed above shapes with darker color. Please try to ensure that every shape is in the right place.
+
+
+
+Hint: For instance, most people find the color in   to be lighter than the color in  . - Click to write Item 4","Please rank the following shapes based on how light in color they appear to you.
+
+
+
+To rank them, click and drag each shape into order of the lightest (at the top) to the darkest (at the bottom).
+
+
+
+Remember, shapes with lighter color should be placed above shapes with darker color. Please try to ensure that every shape is in the right place.
+
+
+
+Hint: For instance, most people find the color in   to be lighter than the color in  . - Click to write Item 5","Please rank the following shapes based on how light in color they appear to you.
+
+
+
+To rank them, click and drag each shape into order of the lightest (at the top) to the darkest (at the bottom).
+
+
+
+Remember, shapes with lighter color should be placed above shapes with darker color. Please try to ensure that every shape is in the right place.
+
+
+
+Hint: For instance, most people find the color in   to be lighter than the color in  . - Click to write Item 6","Please rank the following shapes based on how dark in color they appear to you.
+
+
+
+To rank them, click and drag each shape into order of the darkest (at the top) to the lightest (at the bottom).
+
+
+
+Remember, shapes with lighter color should be placed below shapes with darker color. Please try to ensure that every shape is in the right place.
+
+
+
+Hint: For instance, most people find the color in  to be darker than the color in   . - Click to write Item 1","Please rank the following shapes based on how dark in color they appear to you.
+
+
+
+To rank them, click and drag each shape into order of the darkest (at the top) to the lightest (at the bottom).
+
+
+
+Remember, shapes with lighter color should be placed below shapes with darker color. Please try to ensure that every shape is in the right place.
+
+
+
+Hint: For instance, most people find the color in  to be darker than the color in   . - Click to write Item 2","Please rank the following shapes based on how dark in color they appear to you.
+
+
+
+To rank them, click and drag each shape into order of the darkest (at the top) to the lightest (at the bottom).
+
+
+
+Remember, shapes with lighter color should be placed below shapes with darker color. Please try to ensure that every shape is in the right place.
+
+
+
+Hint: For instance, most people find the color in  to be darker than the color in   . - Click to write Item 3","Please rank the following shapes based on how dark in color they appear to you.
+
+
+
+To rank them, click and drag each shape into order of the darkest (at the top) to the lightest (at the bottom).
+
+
+
+Remember, shapes with lighter color should be placed below shapes with darker color. Please try to ensure that every shape is in the right place.
+
+
+
+Hint: For instance, most people find the color in  to be darker than the color in   . - Click to write Item 4","Please rank the following shapes based on how dark in color they appear to you.
+
+
+
+To rank them, click and drag each shape into order of the darkest (at the top) to the lightest (at the bottom).
+
+
+
+Remember, shapes with lighter color should be placed below shapes with darker color. Please try to ensure that every shape is in the right place.
+
+
+
+Hint: For instance, most people find the color in  to be darker than the color in   . - Click to write Item 5","Please rank the following shapes based on how dark in color they appear to you.
+
+
+
+To rank them, click and drag each shape into order of the darkest (at the top) to the lightest (at the bottom).
+
+
+
+Remember, shapes with lighter color should be placed below shapes with darker color. Please try to ensure that every shape is in the right place.
+
+
+
+Hint: For instance, most people find the color in  to be darker than the color in   . - Click to write Item 6",Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,"Please rank the following shapes based on how dark in color they appear to you.
+
+
+
+To rank them, click and drag each shape into order of the darkest (at the top) to the lightest (at the bottom).
+
+
+
+Remember, shapes with lighter color should be placed below shapes with darker color. Please try to ensure that every shape is in the right place.
+
+
+
+Hint: For instance, most people find the color in   to be darker than the color in   . - Click to write Item 1","Please rank the following shapes based on how dark in color they appear to you.
+
+
+
+To rank them, click and drag each shape into order of the darkest (at the top) to the lightest (at the bottom).
+
+
+
+Remember, shapes with lighter color should be placed below shapes with darker color. Please try to ensure that every shape is in the right place.
+
+
+
+Hint: For instance, most people find the color in   to be darker than the color in   . - Click to write Item 2","Please rank the following shapes based on how dark in color they appear to you.
+
+
+
+To rank them, click and drag each shape into order of the darkest (at the top) to the lightest (at the bottom).
+
+
+
+Remember, shapes with lighter color should be placed below shapes with darker color. Please try to ensure that every shape is in the right place.
+
+
+
+Hint: For instance, most people find the color in   to be darker than the color in   . - Click to write Item 3","Please rank the following shapes based on how dark in color they appear to you.
+
+
+
+To rank them, click and drag each shape into order of the darkest (at the top) to the lightest (at the bottom).
+
+
+
+Remember, shapes with lighter color should be placed below shapes with darker color. Please try to ensure that every shape is in the right place.
+
+
+
+Hint: For instance, most people find the color in   to be darker than the color in   . - Click to write Item 4","Please rank the following shapes based on how dark in color they appear to you.
+
+
+
+To rank them, click and drag each shape into order of the darkest (at the top) to the lightest (at the bottom).
+
+
+
+Remember, shapes with lighter color should be placed below shapes with darker color. Please try to ensure that every shape is in the right place.
+
+
+
+Hint: For instance, most people find the color in   to be darker than the color in   . - Click to write Item 5","Please rank the following shapes based on how dark in color they appear to you.
+
+
+
+To rank them, click and drag each shape into order of the darkest (at the top) to the lightest (at the bottom).
+
+
+
+Remember, shapes with lighter color should be placed below shapes with darker color. Please try to ensure that every shape is in the right place.
+
+
+
+Hint: For instance, most people find the color in   to be darker than the color in   . - Click to write Item 6","Please rank the following shapes based on how light in color they appear to you.
+
+
+
+To rank them, click and drag each shape into order of the lightest (at the top) to the darkest (at the bottom).
+
+
+
+Remember, shapes with lighter color should be placed above shapes with darker color. Please try to ensure that every shape is in the right place.
+
+
+
+Hint: For instance, most people find the color in   to be lighter than the color in  . - Click to write Item 1","Please rank the following shapes based on how light in color they appear to you.
+
+
+
+To rank them, click and drag each shape into order of the lightest (at the top) to the darkest (at the bottom).
+
+
+
+Remember, shapes with lighter color should be placed above shapes with darker color. Please try to ensure that every shape is in the right place.
+
+
+
+Hint: For instance, most people find the color in   to be lighter than the color in  . - Click to write Item 2","Please rank the following shapes based on how light in color they appear to you.
+
+
+
+To rank them, click and drag each shape into order of the lightest (at the top) to the darkest (at the bottom).
+
+
+
+Remember, shapes with lighter color should be placed above shapes with darker color. Please try to ensure that every shape is in the right place.
+
+
+
+Hint: For instance, most people find the color in   to be lighter than the color in  . - Click to write Item 3","Please rank the following shapes based on how light in color they appear to you.
+
+
+
+To rank them, click and drag each shape into order of the lightest (at the top) to the darkest (at the bottom).
+
+
+
+Remember, shapes with lighter color should be placed above shapes with darker color. Please try to ensure that every shape is in the right place.
+
+
+
+Hint: For instance, most people find the color in   to be lighter than the color in  . - Click to write Item 4","Please rank the following shapes based on how light in color they appear to you.
+
+
+
+To rank them, click and drag each shape into order of the lightest (at the top) to the darkest (at the bottom).
+
+
+
+Remember, shapes with lighter color should be placed above shapes with darker color. Please try to ensure that every shape is in the right place.
+
+
+
+Hint: For instance, most people find the color in   to be lighter than the color in  . - Click to write Item 5","Please rank the following shapes based on how light in color they appear to you.
+
+
+
+To rank them, click and drag each shape into order of the lightest (at the top) to the darkest (at the bottom).
+
+
+
+Remember, shapes with lighter color should be placed above shapes with darker color. Please try to ensure that every shape is in the right place.
+
+
+
+Hint: For instance, most people find the color in   to be lighter than the color in  . - Click to write Item 6",Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,"Please rank the following lotteries based on how much you would like to play each one.
+
+
+
+To rank them, click and drag each lottery into order from the one you would most like to play (at the top) to the one you would least like to play (at the bottom).
+
+
+
+Remember, lotteries you would like to play more should be placed above lotteries you would like to play less. Please try to ensure that every lottery is in the right place.
+
+
+
+Example: For instance, if you would like to play  more than , lottery A should be placed above. - Click to write Item 4","Please rank the following lotteries based on how much you would like to play each one.
+
+
+
+To rank them, click and drag each lottery into order from the one you would most like to play (at the top) to the one you would least like to play (at the bottom).
+
+
+
+Remember, lotteries you would like to play more should be placed above lotteries you would like to play less. Please try to ensure that every lottery is in the right place.
+
+
+
+Example: For instance, if you would like to play  more than , lottery A should be placed above. - Click to write Item 5","Please rank the following lotteries based on how much you would like to play each one.
+
+
+
+To rank them, click and drag each lottery into order from the one you would most like to play (at the top) to the one you would least like to play (at the bottom).
+
+
+
+Remember, lotteries you would like to play more should be placed above lotteries you would like to play less. Please try to ensure that every lottery is in the right place.
+
+
+
+Example: For instance, if you would like to play  more than , lottery A should be placed above. - Click to write Item 6","Please rank the following lotteries based on how much you would like to play each one.
+
+
+
+To rank them, click and drag each lottery into order from the one you would most like to play (at the top) to the one you would least like to play (at the bottom).
+
+
+
+Remember, lotteries you would like to play more should be placed above lotteries you would like to play less. Please try to ensure that every lottery is in the right place.
+
+
+
+Example: For instance, if you would like to play  more than , lottery A should be placed above. - Click to write Item 4","Please rank the following lotteries based on how much you would like to play each one.
+
+
+
+To rank them, click and drag each lottery into order from the one you would most like to play (at the top) to the one you would least like to play (at the bottom).
+
+
+
+Remember, lotteries you would like to play more should be placed above lotteries you would like to play less. Please try to ensure that every lottery is in the right place.
+
+
+
+Example: For instance, if you would like to play  more than , lottery A should be placed above. - Click to write Item 5","Please rank the following lotteries based on how much you would like to play each one.
+
+
+
+To rank them, click and drag each lottery into order from the one you would most like to play (at the top) to the one you would least like to play (at the bottom).
+
+
+
+Remember, lotteries you would like to play more should be placed above lotteries you would like to play less. Please try to ensure that every lottery is in the right place.
+
+
+
+Example: For instance, if you would like to play  more than , lottery A should be placed above. - Click to write Item 6",Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,Do you believe that you have the chance to win a bonus in the task you just completed?,Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,Some parts of this study can affect how much bonus compensation you receive. Which of the following could be used to determine your bonus?,Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,Consider the following two lotteries. Which one would you like to play more?,Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,Consider the following two lotteries. Which one would you like to play more?,Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,Consider the following two lotteries. Which one would you like to play more?,Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,Consider the following two lotteries. Which one would you like to play more?,Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,Consider the following two lotteries. Which one would you like to play more?,Timing - First Click,Timing - Last Click,Timing - Page Submit,Timing - Click Count,Q_RecaptchaStatus,Q_RecaptchaError,Q_DuplicateRespondentStatus,Q_OldestDuplicateResponseIDMatch,Q_PrivateBrowserDetected,STUDY_ID,SESSION_ID,PROLIFIC_PID,RankCount_Prob,Submitted_Prob,RankProcess_Prob,RankProcess_all_Prob,RankCount_Prefer1,Submitted_Prefer1,RankProcess_Prefer1,RankProcess_all_Prefer1,RankCount_Prefer2,Submitted_Prefer2,RankProcess_Prefer2,RankProcess_all_Prefer2,RankCount_WarmUp,Submitted_WarmUp,RankProcess_WarmUp,RankProcess_all_WarmUp,WarmUpAttempt_N,Set1_L1_Amt,Set1_L1_Prob,Set1_L2_Amt,Set1_L2_Prob,Set1_L3_Amt,Set1_L3_Prob,Set1_L4_Amt,Set1_L4_Prob,Set1_L5_Amt,Set1_L5_Prob,Set1_L6_Amt,Set1_L6_Prob,Set2_L1_Amt,Set2_L1_Prob,Set2_L2_Amt,Set2_L2_Prob,Set2_L3_Amt,Set2_L3_Prob,Set2_L4_Amt,Set2_L4_Prob,Set2_L5_Amt,Set2_L5_Prob,Set2_L6_Amt,Set2_L6_Prob,RankCount_Color,RankProcess_Color,RankProcess_all_Color,Submitted_Color,mobile
+"{""ImportId"":""startDate"",""timeZone"":""America/Denver""}","{""ImportId"":""endDate"",""timeZone"":""America/Denver""}","{""ImportId"":""status""}","{""ImportId"":""ipAddress""}","{""ImportId"":""progress""}","{""ImportId"":""duration""}","{""ImportId"":""finished""}","{""ImportId"":""recordedDate"",""timeZone"":""America/Denver""}","{""ImportId"":""_recordId""}","{""ImportId"":""recipientLastName""}","{""ImportId"":""recipientFirstName""}","{""ImportId"":""recipientEmail""}","{""ImportId"":""externalDataReference""}","{""ImportId"":""locationLatitude""}","{""ImportId"":""locationLongitude""}","{""ImportId"":""distributionChannel""}","{""ImportId"":""userLanguage""}","{""ImportId"":""Q_RecaptchaScore""}","{""ImportId"":""Q_RelevantIDDuplicate""}","{""ImportId"":""Q_RelevantIDDuplicateScore""}","{""ImportId"":""Q_RelevantIDFraudScore""}","{""ImportId"":""Q_RelevantIDLastStartDate"",""timeZone"":""UTC""}","{""ImportId"":""Q_DuplicateRespondent""}","{""ImportId"":""Q_BallotBoxStuffing""}","{""ImportId"":""QID372_FIRST_CLICK""}","{""ImportId"":""QID372_LAST_CLICK""}","{""ImportId"":""QID372_PAGE_SUBMIT""}","{""ImportId"":""QID372_CLICK_COUNT""}","{""ImportId"":""QID370_BROWSER""}","{""ImportId"":""QID370_VERSION""}","{""ImportId"":""QID370_OS""}","{""ImportId"":""QID370_RESOLUTION""}","{""ImportId"":""QID492_FIRST_CLICK""}","{""ImportId"":""QID492_LAST_CLICK""}","{""ImportId"":""QID492_PAGE_SUBMIT""}","{""ImportId"":""QID492_CLICK_COUNT""}","{""ImportId"":""QID504_FIRST_CLICK""}","{""ImportId"":""QID504_LAST_CLICK""}","{""ImportId"":""QID504_PAGE_SUBMIT""}","{""ImportId"":""QID504_CLICK_COUNT""}","{""ImportId"":""QID503_1""}","{""ImportId"":""QID503_2""}","{""ImportId"":""QID503_3""}","{""ImportId"":""QID503_4""}","{""ImportId"":""QID503_5""}","{""ImportId"":""QID671_FIRST_CLICK""}","{""ImportId"":""QID671_LAST_CLICK""}","{""ImportId"":""QID671_PAGE_SUBMIT""}","{""ImportId"":""QID671_CLICK_COUNT""}","{""ImportId"":""QID675_4""}","{""ImportId"":""QID676_1""}","{""ImportId"":""QID676_2""}","{""ImportId"":""QID676_3""}","{""ImportId"":""QID676_4""}","{""ImportId"":""QID548_FIRST_CLICK""}","{""ImportId"":""QID548_LAST_CLICK""}","{""ImportId"":""QID548_PAGE_SUBMIT""}","{""ImportId"":""QID548_CLICK_COUNT""}","{""ImportId"":""QID551_4""}","{""ImportId"":""QID551_5""}","{""ImportId"":""QID550_FIRST_CLICK""}","{""ImportId"":""QID550_LAST_CLICK""}","{""ImportId"":""QID550_PAGE_SUBMIT""}","{""ImportId"":""QID550_CLICK_COUNT""}","{""ImportId"":""QID562_FIRST_CLICK""}","{""ImportId"":""QID562_LAST_CLICK""}","{""ImportId"":""QID562_PAGE_SUBMIT""}","{""ImportId"":""QID562_CLICK_COUNT""}","{""ImportId"":""QID552_2""}","{""ImportId"":""QID552_4""}","{""ImportId"":""QID553_FIRST_CLICK""}","{""ImportId"":""QID553_LAST_CLICK""}","{""ImportId"":""QID553_PAGE_SUBMIT""}","{""ImportId"":""QID553_CLICK_COUNT""}","{""ImportId"":""QID563_FIRST_CLICK""}","{""ImportId"":""QID563_LAST_CLICK""}","{""ImportId"":""QID563_PAGE_SUBMIT""}","{""ImportId"":""QID563_CLICK_COUNT""}","{""ImportId"":""QID554_2""}","{""ImportId"":""QID554_4""}","{""ImportId"":""QID555_FIRST_CLICK""}","{""ImportId"":""QID555_LAST_CLICK""}","{""ImportId"":""QID555_PAGE_SUBMIT""}","{""ImportId"":""QID555_CLICK_COUNT""}","{""ImportId"":""QID689_1""}","{""ImportId"":""QID689_2""}","{""ImportId"":""QID689_3""}","{""ImportId"":""QID689_4""}","{""ImportId"":""QID689_5""}","{""ImportId"":""QID689_6""}","{""ImportId"":""QID686_FIRST_CLICK""}","{""ImportId"":""QID686_LAST_CLICK""}","{""ImportId"":""QID686_PAGE_SUBMIT""}","{""ImportId"":""QID686_CLICK_COUNT""}","{""ImportId"":""QID690_1""}","{""ImportId"":""QID690_2""}","{""ImportId"":""QID690_3""}","{""ImportId"":""QID690_4""}","{""ImportId"":""QID690_5""}","{""ImportId"":""QID690_6""}","{""ImportId"":""QID688_FIRST_CLICK""}","{""ImportId"":""QID688_LAST_CLICK""}","{""ImportId"":""QID688_PAGE_SUBMIT""}","{""ImportId"":""QID688_CLICK_COUNT""}","{""ImportId"":""QID362""}","{""ImportId"":""QID361_FIRST_CLICK""}","{""ImportId"":""QID361_LAST_CLICK""}","{""ImportId"":""QID361_PAGE_SUBMIT""}","{""ImportId"":""QID361_CLICK_COUNT""}","{""ImportId"":""QID532""}","{""ImportId"":""QID533_FIRST_CLICK""}","{""ImportId"":""QID533_LAST_CLICK""}","{""ImportId"":""QID533_PAGE_SUBMIT""}","{""ImportId"":""QID533_CLICK_COUNT""}","{""ImportId"":""QID658""}","{""ImportId"":""QID659_FIRST_CLICK""}","{""ImportId"":""QID659_LAST_CLICK""}","{""ImportId"":""QID659_PAGE_SUBMIT""}","{""ImportId"":""QID659_CLICK_COUNT""}","{""ImportId"":""QID336""}","{""ImportId"":""QID337""}","{""ImportId"":""QID337_6_TEXT""}","{""ImportId"":""QID338""}","{""ImportId"":""QID342""}","{""ImportId"":""QID369_FIRST_CLICK""}","{""ImportId"":""QID369_LAST_CLICK""}","{""ImportId"":""QID369_PAGE_SUBMIT""}","{""ImportId"":""QID369_CLICK_COUNT""}","{""ImportId"":""QID525_FIRST_CLICK""}","{""ImportId"":""QID525_LAST_CLICK""}","{""ImportId"":""QID525_PAGE_SUBMIT""}","{""ImportId"":""QID525_CLICK_COUNT""}","{""ImportId"":""QID524""}","{""ImportId"":""QID524_3_TEXT""}","{""ImportId"":""QID520""}","{""ImportId"":""QID534_FIRST_CLICK""}","{""ImportId"":""QID534_LAST_CLICK""}","{""ImportId"":""QID534_PAGE_SUBMIT""}","{""ImportId"":""QID534_CLICK_COUNT""}","{""ImportId"":""QID521_TEXT""}","{""ImportId"":""QID535_FIRST_CLICK""}","{""ImportId"":""QID535_LAST_CLICK""}","{""ImportId"":""QID535_PAGE_SUBMIT""}","{""ImportId"":""QID535_CLICK_COUNT""}","{""ImportId"":""QID322""}","{""ImportId"":""QID323_FIRST_CLICK""}","{""ImportId"":""QID323_LAST_CLICK""}","{""ImportId"":""QID323_PAGE_SUBMIT""}","{""ImportId"":""QID323_CLICK_COUNT""}","{""ImportId"":""QID324_TEXT""}","{""ImportId"":""QID325_FIRST_CLICK""}","{""ImportId"":""QID325_LAST_CLICK""}","{""ImportId"":""QID325_PAGE_SUBMIT""}","{""ImportId"":""QID325_CLICK_COUNT""}","{""ImportId"":""QID326""}","{""ImportId"":""QID327_FIRST_CLICK""}","{""ImportId"":""QID327_LAST_CLICK""}","{""ImportId"":""QID327_PAGE_SUBMIT""}","{""ImportId"":""QID327_CLICK_COUNT""}","{""ImportId"":""QID328_TEXT""}","{""ImportId"":""QID329_FIRST_CLICK""}","{""ImportId"":""QID329_LAST_CLICK""}","{""ImportId"":""QID329_PAGE_SUBMIT""}","{""ImportId"":""QID329_CLICK_COUNT""}","{""ImportId"":""QID480""}","{""ImportId"":""QID482_FIRST_CLICK""}","{""ImportId"":""QID482_LAST_CLICK""}","{""ImportId"":""QID482_PAGE_SUBMIT""}","{""ImportId"":""QID482_CLICK_COUNT""}","{""ImportId"":""QID481_TEXT""}","{""ImportId"":""QID483_FIRST_CLICK""}","{""ImportId"":""QID483_LAST_CLICK""}","{""ImportId"":""QID483_PAGE_SUBMIT""}","{""ImportId"":""QID483_CLICK_COUNT""}","{""ImportId"":""QID334_TEXT""}","{""ImportId"":""QID335_FIRST_CLICK""}","{""ImportId"":""QID335_LAST_CLICK""}","{""ImportId"":""QID335_PAGE_SUBMIT""}","{""ImportId"":""QID335_CLICK_COUNT""}","{""ImportId"":""QID682_TEXT""}","{""ImportId"":""QID662_FIRST_CLICK""}","{""ImportId"":""QID662_LAST_CLICK""}","{""ImportId"":""QID662_PAGE_SUBMIT""}","{""ImportId"":""QID662_CLICK_COUNT""}","{""ImportId"":""QID663_1""}","{""ImportId"":""QID663_2""}","{""ImportId"":""QID663_3""}","{""ImportId"":""QID663_4""}","{""ImportId"":""QID663_5""}","{""ImportId"":""QID663_6""}","{""ImportId"":""QID664_1""}","{""ImportId"":""QID664_2""}","{""ImportId"":""QID664_3""}","{""ImportId"":""QID664_4""}","{""ImportId"":""QID664_5""}","{""ImportId"":""QID664_6""}","{""ImportId"":""QID666_FIRST_CLICK""}","{""ImportId"":""QID666_LAST_CLICK""}","{""ImportId"":""QID666_PAGE_SUBMIT""}","{""ImportId"":""QID666_CLICK_COUNT""}","{""ImportId"":""QID668_1""}","{""ImportId"":""QID668_2""}","{""ImportId"":""QID668_3""}","{""ImportId"":""QID668_4""}","{""ImportId"":""QID668_5""}","{""ImportId"":""QID668_6""}","{""ImportId"":""QID667_1""}","{""ImportId"":""QID667_2""}","{""ImportId"":""QID667_3""}","{""ImportId"":""QID667_4""}","{""ImportId"":""QID667_5""}","{""ImportId"":""QID667_6""}","{""ImportId"":""QID656_FIRST_CLICK""}","{""ImportId"":""QID656_LAST_CLICK""}","{""ImportId"":""QID656_PAGE_SUBMIT""}","{""ImportId"":""QID656_CLICK_COUNT""}","{""ImportId"":""QID594_1""}","{""ImportId"":""QID594_2""}","{""ImportId"":""QID594_3""}","{""ImportId"":""QID594_4""}","{""ImportId"":""QID594_5""}","{""ImportId"":""QID594_6""}","{""ImportId"":""QID595_FIRST_CLICK""}","{""ImportId"":""QID595_LAST_CLICK""}","{""ImportId"":""QID595_PAGE_SUBMIT""}","{""ImportId"":""QID595_CLICK_COUNT""}","{""ImportId"":""QID654_FIRST_CLICK""}","{""ImportId"":""QID654_LAST_CLICK""}","{""ImportId"":""QID654_PAGE_SUBMIT""}","{""ImportId"":""QID654_CLICK_COUNT""}","{""ImportId"":""QID653""}","{""ImportId"":""QID646_FIRST_CLICK""}","{""ImportId"":""QID646_LAST_CLICK""}","{""ImportId"":""QID646_PAGE_SUBMIT""}","{""ImportId"":""QID646_CLICK_COUNT""}","{""ImportId"":""QID642""}","{""ImportId"":""QID574_FIRST_CLICK""}","{""ImportId"":""QID574_LAST_CLICK""}","{""ImportId"":""QID574_PAGE_SUBMIT""}","{""ImportId"":""QID574_CLICK_COUNT""}","{""ImportId"":""QID578""}","{""ImportId"":""QID579_FIRST_CLICK""}","{""ImportId"":""QID579_LAST_CLICK""}","{""ImportId"":""QID579_PAGE_SUBMIT""}","{""ImportId"":""QID579_CLICK_COUNT""}","{""ImportId"":""QID582""}","{""ImportId"":""QID583_FIRST_CLICK""}","{""ImportId"":""QID583_LAST_CLICK""}","{""ImportId"":""QID583_PAGE_SUBMIT""}","{""ImportId"":""QID583_CLICK_COUNT""}","{""ImportId"":""QID584""}","{""ImportId"":""QID585_FIRST_CLICK""}","{""ImportId"":""QID585_LAST_CLICK""}","{""ImportId"":""QID585_PAGE_SUBMIT""}","{""ImportId"":""QID585_CLICK_COUNT""}","{""ImportId"":""QID586""}","{""ImportId"":""QID587_FIRST_CLICK""}","{""ImportId"":""QID587_LAST_CLICK""}","{""ImportId"":""QID587_PAGE_SUBMIT""}","{""ImportId"":""QID587_CLICK_COUNT""}","{""ImportId"":""QID588""}","{""ImportId"":""QID589_FIRST_CLICK""}","{""ImportId"":""QID589_LAST_CLICK""}","{""ImportId"":""QID589_PAGE_SUBMIT""}","{""ImportId"":""QID589_CLICK_COUNT""}","{""ImportId"":""Q_RecaptchaStatus""}","{""ImportId"":""Q_RecaptchaError""}","{""ImportId"":""Q_DuplicateRespondentStatus""}","{""ImportId"":""Q_OldestDuplicateResponseIDMatch""}","{""ImportId"":""Q_PrivateBrowserDetected""}","{""ImportId"":""STUDY_ID""}","{""ImportId"":""SESSION_ID""}","{""ImportId"":""PROLIFIC_PID""}","{""ImportId"":""RankCount_Prob""}","{""ImportId"":""Submitted_Prob""}","{""ImportId"":""RankProcess_Prob""}","{""ImportId"":""RankProcess_all_Prob""}","{""ImportId"":""RankCount_Prefer1""}","{""ImportId"":""Submitted_Prefer1""}","{""ImportId"":""RankProcess_Prefer1""}","{""ImportId"":""RankProcess_all_Prefer1""}","{""ImportId"":""RankCount_Prefer2""}","{""ImportId"":""Submitted_Prefer2""}","{""ImportId"":""RankProcess_Prefer2""}","{""ImportId"":""RankProcess_all_Prefer2""}","{""ImportId"":""RankCount_WarmUp""}","{""ImportId"":""Submitted_WarmUp""}","{""ImportId"":""RankProcess_WarmUp""}","{""ImportId"":""RankProcess_all_WarmUp""}","{""ImportId"":""WarmUpAttempt_N""}","{""ImportId"":""Set1_L1_Amt""}","{""ImportId"":""Set1_L1_Prob""}","{""ImportId"":""Set1_L2_Amt""}","{""ImportId"":""Set1_L2_Prob""}","{""ImportId"":""Set1_L3_Amt""}","{""ImportId"":""Set1_L3_Prob""}","{""ImportId"":""Set1_L4_Amt""}","{""ImportId"":""Set1_L4_Prob""}","{""ImportId"":""Set1_L5_Amt""}","{""ImportId"":""Set1_L5_Prob""}","{""ImportId"":""Set1_L6_Amt""}","{""ImportId"":""Set1_L6_Prob""}","{""ImportId"":""Set2_L1_Amt""}","{""ImportId"":""Set2_L1_Prob""}","{""ImportId"":""Set2_L2_Amt""}","{""ImportId"":""Set2_L2_Prob""}","{""ImportId"":""Set2_L3_Amt""}","{""ImportId"":""Set2_L3_Prob""}","{""ImportId"":""Set2_L4_Amt""}","{""ImportId"":""Set2_L4_Prob""}","{""ImportId"":""Set2_L5_Amt""}","{""ImportId"":""Set2_L5_Prob""}","{""ImportId"":""Set2_L6_Amt""}","{""ImportId"":""Set2_L6_Prob""}","{""ImportId"":""RankCount_Color""}","{""ImportId"":""RankProcess_Color""}","{""ImportId"":""RankProcess_all_Color""}","{""ImportId"":""Submitted_Color""}","{""ImportId"":""mobile""}"
+2026-07-24 12:49:02,2026-07-24 12:51:19,1,,100,137,1,2026-07-24 12:51:20,R_7KNrSuXpFEKMvbz,,,,,40.8123,-73.9682,preview,EN,,,0,0,,,,0,0,5.983,0,Chrome,150.0.0.0,Macintosh,1280x800,0,0,0.845,0,9.652,9.652,11.661,1,4,1,3,5,2,,,,,10,1,2,3,4,0,0,1.769,0,89,18,1.06,3.555,3.561,3,,,,,,,,,,,,,,,,,,,,,1,2,3,5,6,4,2.414,18.423,19.438,2,4,6,3,5,1,2,1.851,9.032,9.801,2,2,1.802,1.802,2.827,1,1,1.202,1.587,3.132,2,9,0.824,0.824,1.951,1,10,8,,5,10,1.48,13.628,14.934,5,1.533,2.367,2.986,2,1,,2,1.687,1.687,2.391,1,,,,,,2,0.3,0.3,1.253,1,,,,,,2,0.509,0.509,1.346,1,,,,,,2,0.83,0.83,1.5,1,,,,,,hiu,0.908,0.908,3.239,1,uihk,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,error,"Error: Invalid reCAPTCHA client id: ",,,,,,,0,0,,,11,1,"{0; 6,5,2,1,3,4} {2759, 3318; 6,5,1,3,2,4} {3840, 4413; 3,6,5,1,2,4} {4990, 5444; 3,5,6,1,2,4} {6484, 6893; 3,5,6,4,1,2} {7448, 7955; 5,6,4,3,1,2} {8462, 8887; 5,4,3,6,1,2} {9421, 9852; 5,4,2,3,6,1} {10391, 10785; 4,2,3,5,6,1} {11253, 11660; 4,1,2,3,5,6} {12163, 12517; 1,2,3,4,5,6} {12951, 13340; 1,2,3,6,4,5}","{0; 6,5,2,1,3,4} {2759, 3318; 2,6,5,1,3,,4} {3840, 4413; 3,,6,5,1,2,4} {4990, 5444; 6,3,5,,1,2,4} {6484, 6893; 4,3,5,6,,1,2} {7448, 7955; 3,5,6,4,,1,2} {8462, 8887; 6,5,4,3,,1,2} {9421, 9852; 2,5,4,,3,6,1} {10391, 10785; 5,4,2,3,,6,1} {11253, 11660; 1,4,,2,3,5,6} {12163, 12517; 4,1,2,3,,5,6} {12951, 13340; 6,1,2,3,,4,5}",9,1,"{0; 4,6,1,3,5,2} {760, 1043; 6,1,3,4,5,2} {2259, 2656; 6,2,1,3,4,5} {3346, 3279; 6,,2,1,3,4,5} {3346, 3753; 2,1,3,6,4,5} {4221, 4751; 2,5,1,3,6,4} {5363, 5723; 5,1,3,2,6,4} {6142, 6427; 5,6,1,3,2,4} {6909, 7264; 5,6,1,3,4,2} {7882, 8216; 5,6,3,1,4,2}","{0; 4,6,1,3,5,2} {760, 1043; 4,6,1,3,,5,2} {2259, 2656; 2,6,,1,3,4,5} {3346, 3753; 6,2,1,3,,4,5} {4221, 4751; 5,2,,1,3,6,4} {5363, 5723; 2,5,1,3,,6,4} {6142, 6427; 6,5,,1,3,2,4} {6909, 7264; 2,5,6,1,3,4,} {7882, 8216; 3,5,6,,1,4,2}",3,1,"{0; 46,49,48,50,47} {5721, 6250; 47,46,49,48,50} {7020, 7790; 47,50,46,49,48} {8380, 9136; 47,50,48,46,49} {9978; 47,50,48,46,49 *}","{0; 46,49,48,50,47} {5721, 6250; 47,,46,49,48,50} {7020, 7790; 50,47,,46,49,48} {8380, 9136; 48,47,50,,46,49} {9978; 47,50,48,46,49 *}",0,2.08,96,4.74,64,8.6,31,18.78,23,31.66,10,48.68,4,3.51,91,4.29,72,12.18,35,17.68,17,60.48,6,95.77,4,0,,,0,0
+2026-07-24 13:52:44,2026-07-24 13:54:51,0,129.236.166.144,100,126,1,2026-07-24 13:54:52,R_3fp9SaWw07NMGPX,,,,,40.8123,-73.9682,anonymous,EN,0.10000000149011612,,0,0,,,,0,0,3.63,0,Chrome,120.0.0.0,Windows NT 10.0,1920x1080,0,0,2.777,0,6.06,6.06,8.078,1,4,1,3,5,2,,,,,10,1,2,3,4,0,0,0.933,0,89,18,0.769,4.696,4.602,3,,,,,,,,,,,,,,,,,,,,,1,5,6,3,4,2,5.697,22.998,23.714,2,2,1,4,6,3,5,0,0,15.856,0,2,1.071,1.071,1.796,1,1,1.05,2.032,2.843,3,9,0.961,1.266,1.868,2,10,8,,5,10,1.215,7.393,8.2,5,1.023,1.023,2.078,1,1,,2,1.298,1.298,1.944,1,,,,,,2,0.41,0.41,1.138,1,,,,,,2,0.452,0.452,0.95,1,,,,,,2,1.044,1.571,1.867,2,,,,,,Test1,1.169,1.169,5.903,1,NA,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,complete,,,,,,,,0,0,,,10,1,"{0; 6,4,5,2,1,3} {4060, 4615; 1,6,4,5,2,3} {6356, 6929; 1,4,5,2,6,3} {7422, 7801; 1,5,4,2,6,3} {8809, 9491; 1,5,4,6,3,2} {9922, 10601; 1,5,4,3,6,2} {13873, 14506; 1,4,3,5,6,2} {15048, 15689; 1,4,6,3,5,2} {17456, 18376; 1,6,4,3,5,2} {21763, 22357; 1,6,4,5,2,3} {23443, 23540; 6,4,1,2,5,3}","{0; 6,4,5,2,1,3} {4060, 4615; 1,,6,4,5,2,3} {6356, 6929; 6,1,4,5,2,,3} {7422, 7801; 5,1,,4,2,6,3} {8809, 9491; 2,1,5,4,6,3,} {9922, 10601; 3,1,5,4,,6,2} {13873, 14506; 5,1,4,3,,6,2} {15048, 15689; 6,1,4,,3,5,2} {17456, 18376; 6,1,,4,3,5,2} {21763, 22357; 3,1,6,4,5,2,}",6,1,"{0; 6,4,1,2,5,3} {5477, 5966; 4,1,2,6,5,3} {6700, 7479; 2,4,1,6,5,3} {7950, 8552; 2,1,6,5,4,3} {9108, 9806; 2,1,6,3,5,4} {10478, 11548; 2,1,3,5,6,4} {13660, 14101; 2,1,5,3,6,4}","{0; 6,4,1,2,5,3} {5477, 5966; 6,4,1,2,,5,3} {6700, 7479; 2,,4,1,6,5,3} {7950, 8552; 4,2,1,6,5,,3} {9108, 9806; 3,2,1,6,,5,4} {10478, 11548; 6,2,1,3,5,,4} {13660, 14101; 3,2,1,5,,6,4}",3,1,"{0; 46,49,50,48,47} {1741, 2557; 47,46,49,50,48} {3292, 4029; 47,50,46,49,48} {4637, 5422; 47,50,48,46,49} {6277; 47,50,48,46,49 *}","{0; 46,49,50,48,47} {1741, 2557; 47,,46,49,50,48} {3292, 4029; 50,47,,46,49,48} {4637, 5422; 48,47,50,,46,49} {6277; 47,50,48,46,49 *}",0,3.24,97,4.92,72,10.46,23,19.29,21,35.26,7,63.53,5,3.57,81,4.08,71,8.01,33,20.73,15,56.64,7,99.33,3,0,,,0,0
+2026-07-24 13:59:47,2026-07-24 14:01:28,0,129.236.166.144,100,101,1,2026-07-24 14:01:30,R_7OcDGCZ7s2tpbdG,,,,,40.8123,-73.9682,anonymous,EN,0.4000000059604645,,0,0,,true,,0,0,3.568,0,Chrome,120.0.0.0,Windows NT 10.0,1920x1080,0,0,0.971,0,6.578,6.578,8.585,1,4,1,3,5,2,,,,,10,1,2,3,4,0,0,1.056,0,89,18,1.128,4.759,4.768,3,,,,,,,,,,,,,,,,,,,,,6,2,5,1,4,3,0,0,7.633,0,3,6,5,2,4,1,3.438,3.438,9.299,1,2,0.823,0.823,1.292,1,1,0.7,0.7,1.985,1,6,1.135,1.856,2.602,2,10,8,,5,9,0.932,8.9,9.63,8,1.226,1.226,2.138,1,1,,2,0.946,1.296,1.904,2,,,,,,2,0.571,0.571,1.249,1,,,,,,2,0.44,0.44,1.061,1,,,,,,2,0.756,0.756,1.4,1,,,,,,test,1.051,1.051,5.705,1,NA,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,complete,,,R_3fp9SaWw07NMGPX,,,,,0,0,,,6,1,"{0; 3,5,1,6,4,2} {1224, 1911; 5,1,6,3,4,2} {2319, 2792; 5,1,4,6,3,2} {3279, 3986; 5,4,6,3,1,2} {4488, 5094; 5,4,2,6,3,1} {5583, 6024; 4,2,6,5,3,1} {7495, 7621; 3,1,2,5,6,4}","{0; 3,5,1,6,4,2} {1224, 1911; 3,5,1,6,,4,2} {2319, 2792; 4,5,1,,6,3,2} {3279, 3986; 1,5,4,6,3,,2} {4488, 5094; 2,5,4,,6,3,1} {5583, 6024; 5,4,2,6,,3,1}",7,1,"{0; 3,1,2,5,6,4} {689, 1051; 3,2,5,6,4,1} {1347, 1755; 3,6,2,5,4,1} {2153, 2597; 6,2,5,3,4,1} {3753, 4122; 6,2,4,5,3,1} {4513, 5113; 6,4,5,3,2,1} {5649, 6545; 1,6,4,5,3,2} {8009, 8450; 6,4,1,5,3,2}","{0; 3,1,2,5,6,4} {689, 1051; 1,3,2,5,6,4,} {1347, 1755; 6,3,,2,5,4,1} {2153, 2597; 3,6,2,5,,4,1} {3753, 4122; 4,6,2,,5,3,1} {4513, 5113; 2,6,4,5,3,,1} {5649, 6545; 1,,6,4,5,3,2} {8009, 8450; 1,6,4,,5,3,2}",5,1,"{0; 49,46,47,48,50} {1283, 1739; 49,47,46,48,50} {2443, 3012; 47,49,46,48,50} {3554, 4091; 47,50,49,46,48} {4666, 5236; 47,50,48,49,46} {5643, 6137; 47,50,48,46,49} {6732; 47,50,48,46,49 *}","{0; 49,46,47,48,50} {1283, 1739; 47,49,,46,48,50} {2443, 3012; 47,,49,46,48,50} {3554, 4091; 50,47,,49,46,48} {4666, 5236; 48,47,50,,49,46} {5643, 6137; 46,47,50,48,,49} {6732; 47,50,48,46,49 *}",0,3.01,91,4.45,48,11.08,35,20.23,20,32.38,9,50.66,7,3.01,83,4.78,57,11.84,27,22.85,11,27.08,6,77.52,3,0,,,0,0
+2026-07-27 08:40:59,2026-07-27 08:48:25,0,129.236.166.144,100,445,1,2026-07-27 08:48:26,R_5rer8zOOARpSOmR,,,,,40.8123,-73.9682,anonymous,EN,0,,0,0,,true,,29.54,30.171,35.189,2,Chrome,120.0.0.0,Windows NT 10.0,1920x1080,0,0,10.816,0,14.783,14.783,16.792,1,4,1,3,5,2,,,,,10,1,2,3,4,0,0,8.677,0,89,18,5.42,9.891,9.899,3,,,,,,,,,,,,,,,,,,,,,4,1,6,2,3,5,0,0,77.848,0,6,1,2,3,4,5,0,0,35.252,0,2,10.891,10.891,13.639,1,1,7.375,7.375,12.561,1,4,7.184,7.184,8.309,1,14,8,,6,5,1.22,10.179,11.794,5,2.853,2.853,5.545,1,1,,2,1.278,1.278,1.904,1,,,,,,2,1.055,1.055,1.848,1,,,,,,2,1.005,1.005,1.693,1,,,,,,2,1.932,1.932,3.416,1,,,,,,Studying how order of options presented impacts how we evaluate gambles a la prospect theory,1.982,1.982,49.924,1,"No, it was all pretty clear. Only thing maybe is the font size on the instruction for the main drag and drop exercise got really small",,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,complete,,,R_3fp9SaWw07NMGPX,,,,,0,0,,,7,1,"{0; 6,3,2,1,5,4} {7978, 8770; 3,2,1,5,4,6} {11827, 12380; 2,3,1,5,4,6} {36595, 37635; 2,1,5,4,6,3} {55923, 56874; 2,1,4,5,6,3} {63811, 64580; 2,4,1,5,6,3} {73451, 74651; 2,4,5,1,6,3} {77706, 77851; 5,4,3,2,6,1}","{0; 6,3,2,1,5,4} {7978, 8770; 6,3,2,1,5,4,} {11827, 12380; 2,,3,1,5,4,6} {36595, 37635; 3,2,1,5,4,6,} {55923, 56874; 4,2,1,,5,6,3} {63811, 64580; 1,2,4,,5,6,3} {73451, 74651; 1,2,4,5,,6,3}",3,1,"{0; 5,4,3,2,6,1} {14160, 14928; 4,5,3,2,6,1} {20672, 21889; 3,4,5,2,6,1} {26256, 27097; 2,3,4,5,6,1}","{0; 5,4,3,2,6,1} {14160, 14928; 4,,5,3,2,6,1} {20672, 21889; 3,,4,5,2,6,1} {26256, 27097; 2,,3,4,5,6,1}",3,1,"{0; 47,49,46,50,48} {8753, 9987; 47,50,49,46,48} {11184, 12016; 47,50,48,49,46} {12544, 13352; 47,50,48,46,49} {15224; 47,50,48,46,49 *}","{0; 47,49,46,50,48} {8753, 9987; 50,47,,49,46,48} {11184, 12016; 48,47,50,,49,46} {12544, 13352; 46,47,50,48,,49} {15224; 47,50,48,46,49 *}",0,2.09,94,6.38,58,12.07,32,21.72,16,38.13,9,70.65,4,3.13,81,4.24,62,12.04,35,14.14,18,66.46,7,72.48,5,0,,,0,0
+2026-07-27 10:36:25,2026-07-27 10:44:49,0,129.236.166.144,100,503,1,2026-07-27 10:44:50,R_1C0VPYvGwGZoUne,,,,,40.8123,-73.9682,anonymous,EN,0,,0,0,,true,,0,0,11.38,0,Chrome,120.0.0.0,Windows NT 10.0,1920x1080,0,0,13.222,0,21.801,21.801,23.917,1,4,1,3,5,2,,,,,10,1,2,3,4,0,0,6.805,0,89,18,5.63,20.135,20.14,4,,,,,,,,,,,,,,,,,,,,,1,2,5,6,4,3,0,0,117.95,0,1,4,3,6,5,2,0,0,76.273,0,2,2.205,2.205,3.175,1,1,6.861,6.861,11.77,1,9,7.478,7.478,8.339,1,28,4,,8,8,1.001,29.814,33.495,7,3.54,3.54,4.465,1,1,,2,1.73,1.73,2.55,1,,,,,,1,1.704,2.78,3.668,2,"the amount and probability. i tried to compute expectation, but fractions are hard to compute by heart",1.138,1.138,26.615,1,2,2.264,2.264,2.9,1,,,,,,2,2.022,2.789,3.209,2,,,,,,rank risk prefrence,1.222,1.222,7.797,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,complete,,,R_3fp9SaWw07NMGPX,,,,,0,0,,,10,1,"{0; 4,1,3,5,6,2} {25811, 27200; 4,1,3,6,2,5} {30199, 31423; 4,1,3,2,6,5} {35040, 36415; 4,1,2,6,5,3} {43095, 44456; 4,2,6,5,3,1} {51271, 53463; 2,6,5,3,1,4} {70337, 71327; 1,2,6,5,3,4} {79183, 80927; 1,2,5,3,4,6} {82457, 83808; 1,2,5,3,6,4} {86728, 87863; 1,2,5,6,3,4} {90527, 91231; 1,2,6,5,3,4}","{0; 4,1,3,5,6,2} {25811, 27200; 5,4,1,3,6,2,} {30199, 31423; 2,4,1,3,,6,5} {35040, 36415; 3,4,1,2,6,5,} {43095, 44456; 1,4,2,6,5,3,} {51271, 53463; 4,2,6,5,3,1,} {70337, 71327; 1,,2,6,5,3,4} {72288, 74520; 4,1,2,6,5,3,} {79183, 80927; 6,1,2,5,3,4,} {82457, 83808; 6,1,2,5,3,,4} {86728, 87863; 6,1,2,5,,3,4} {90527, 91231; 6,1,2,,5,3,4}",4,1,"{0; 1,3,4,6,2,5} {40263, 42216; 1,3,6,4,2,5} {45832, 46530; 1,6,3,4,2,5} {58287, 59455; 1,6,3,2,4,5} {68455, 74448; 1,6,3,2,5,4}","{0; 1,3,4,6,2,5} {40263, 42216; 6,1,3,,4,2,5} {45832, 46530; 6,1,,3,4,2,5} {58287, 59455; 2,1,6,3,,4,5} {68455, 74448; 5,1,6,3,2,,4}",4,1,"{0; 49,48,46,47,50} {14064, 15577; 47,49,48,46,50} {17065, 17784; 47,50,49,48,46} {18288, 19043; 47,50,48,49,46} {19480, 20168; 47,50,48,46,49} {22080; 47,50,48,46,49 *}","{0; 49,48,46,47,50} {14064, 15577; 47,,49,48,46,50} {17065, 17784; 50,47,,49,48,46} {18288, 19043; 48,47,50,,49,46} {19480, 20168; 46,47,50,48,,49} {22080; 47,50,48,46,49 *}",0,1.72,91,4.94,67,12.43,27,18.1,14,37.08,9,56.83,7,3.65,89,4.21,71,8.06,35,17.71,13,32.93,6,107,4,0,,,0,0
+2026-07-28 11:58:31,2026-07-28 12:08:18,0,129.236.166.144,100,586,1,2026-07-28 12:08:18,R_5lowswWwsNSjWi1,,,,,40.8123,-73.9682,anonymous,EN,0,,0,0,,true,,0,0,61.628,0,Chrome,120.0.0.0,Windows NT 10.0,1920x1080,0,0,12.642,0,16.399,16.399,18.421,1,4,1,3,5,2,,,,,10,1,2,3,4,13.423,13.854,31.121,2,89,18,3.172,9.957,9.963,4,,,,,,,,,,,,,,,,,,,,,2,1,3,6,5,4,0,0,91.45,0,1,2,6,5,3,4,66.89,66.89,85.461,1,2,2.369,2.369,5.335,1,1,10.5,25.475,31.422,5,8,7.803,7.803,8.801,1,22,4,,6,8,1.317,16.117,18.401,6,4.377,4.377,5.959,1,1,,2,1.388,1.388,2.106,1,,,,,,2,1.15,2.039,2.701,2,,,,,,2,1.923,1.923,7.823,1,,,,,,2,1.291,1.732,2.737,2,,,,,,decision making with uncertainty,10.644,56.284,59.829,2,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,complete,,,R_3fp9SaWw07NMGPX,,,,,0,0,,,7,1,"{0; 5,1,2,4,3,6} {39896, 42049; 1,5,2,4,3,6} {43191, 44217; 1,2,5,4,3,6} {48304, 49705; 2,1,5,4,3,6} {56392, 58385; 2,1,4,3,6,5} {66360, 68800; 2,1,3,4,6,5} {77816, 80072; 2,1,3,6,5,4} {91345, 91450; 3,1,5,4,6,2}","{0; 5,1,2,4,3,6} {39896, 42049; 1,,5,2,4,3,6} {43191, 44217; 2,1,,5,4,3,6} {48304, 49705; 2,,1,5,4,3,6} {56392, 58385; 5,2,1,4,3,6,} {66360, 68800; 4,2,1,3,,6,5} {77816, 80072; 4,2,1,3,6,5,}",5,1,"{0; 3,1,5,4,6,2} {13560, 14953; 1,3,5,4,6,2} {24223, 26945; 1,2,3,5,4,6} {37682, 39233; 1,2,3,5,6,4} {66268, 66388; 1,2,5,3,6,4} {72767, 75423; 1,2,5,6,4,3}","{0; 3,1,5,4,6,2} {13560, 14953; 1,,3,5,4,6,2} {24223, 26945; 2,1,,3,5,4,6} {37682, 39233; 4,1,2,3,5,6,} {57463, 58664; 1,2,3,,5,6,4} {66268, 66388; 3,1,2,5,,6,4} {67831, 70433; 1,2,5,3,,6,4} {72767, 75423; 3,1,2,5,6,4,}",2,1,"{0; 48,46,50,49,47} {11212, 12627; 47,48,46,50,49} {13492, 14741; 47,50,48,46,49} {16628; 47,50,48,46,49 *}","{0; 48,46,50,49,47} {11212, 12627; 47,,48,46,50,49} {13492, 14741; 50,47,,48,46,49} {16628; 47,50,48,46,49 *}",0,3.09,94,6.09,48,8.69,24,19.04,12,36.56,9,49.75,7,3.67,79,4.24,69,5.04,36,18.91,19,59.42,5,83.99,4,0,,,0,0
+2026-07-30 16:21:21,2026-07-30 16:29:50,0,129.236.166.144,100,509,1,2026-07-30 16:29:51,R_6X71WVGpBtPjNbP,,,,,40.8123,-73.9682,anonymous,EN,0,,0,0,,true,,11.887,26.801,48.092,4,Chrome,120.0.0.0,Windows NT 10.0,1920x1080,0,0,10.93,0,20.218,20.218,22.24,1,4,1,3,5,2,,,,,10,1,2,3,4,10.339,10.611,19.253,2,89,18,3.673,9.902,9.902,3,,,,,,,,,,,,,,,,,,,,,6,3,5,4,2,1,0,0,87.03,0,6,4,1,5,2,3,0,0,56.286,0,2,2.594,2.594,6.062,1,1,10.229,10.229,15.493,1,8,8.199,8.199,11.187,1,24,4,,6,7,1.42,10.356,12.695,5,3.096,4.3,6.092,2,1,,2,2.756,2.756,3.659,1,,,,,,2,1.549,1.549,2.34,1,,,,,,2,1.061,1.061,1.855,1,,,,,,2,2.645,2.645,3.486,1,,,,,,I think the purpose of the study is to understand how people will decide what to buy whether it's a lottery ticket or something else with a delayed reward based on their risk tolerance,2.558,2.558,56.405,1,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,complete,,,R_3fp9SaWw07NMGPX,,,,,0,0,,,15,1,"{0; 3,5,6,2,1,4} {3634, 5587; 3,1,5,6,2,4} {9426, 10346; 3,2,1,5,6,4} {14169, 15330; 3,2,1,6,5,4} {16521, 17322; 3,2,1,5,6,4} {22329, 27266; 2,1,5,3,6,4} {27747, 28666; 2,5,3,6,1,4} {33185, 35418; 2,5,4,3,6,1} {40665, 42061; 5,4,2,3,6,1} {50298, 54050; 5,4,2,6,3,1} {56018, 57249; 5,2,4,6,3,1} {62857, 64906; 2,4,6,5,3,1} {70202, 70899; 2,6,4,5,3,1} {72474, 73588; 2,6,5,4,3,1} {80626, 82491; 6,5,2,4,3,1} {86901, 87026; 1,2,6,5,3,4}","{0; 3,5,6,2,1,4} {3634, 5587; 1,3,,5,6,2,4} {9426, 10346; 2,3,,1,5,6,4} {14169, 15330; 5,3,2,1,6,,4} {16521, 17322; 5,3,2,1,,6,4} {22329, 27266; 3,2,1,5,,6,4} {27747, 28666; 1,2,5,3,6,,4} {33185, 35418; 4,2,5,,3,6,1} {40665, 42061; 2,5,4,,3,6,1} {50298, 54050; 6,5,4,2,,3,1} {56018, 57249; 4,5,2,,6,3,1} {60061, 62355; 6,5,2,4,,3,1} {62857, 64906; 5,2,4,6,,3,1} {70202, 70899; 4,2,6,,5,3,1} {72474, 73588; 5,2,6,,4,3,1} {80626, 82491; 2,6,5,,4,3,1} {84794, 86067; 6,5,,2,4,3,1}",11,1,"{0; 1,2,6,5,3,4} {4683, 5579; 2,6,5,3,4,1} {10636, 11803; 2,5,6,3,4,1} {12853, 13764; 3,2,5,6,4,1} {16531, 17659; 3,2,5,4,6,1} {20419, 21251; 3,2,6,5,4,1} {21765, 22468; 3,2,6,4,5,1} {27419, 29473; 3,6,4,2,5,1} {43275, 44236; 3,6,2,4,5,1} {45238, 46652; 3,6,2,5,4,1} {49555, 50532; 3,6,5,2,4,1} {52507, 53317; 3,5,6,2,4,1}","{0; 1,2,6,5,3,4} {4683, 5579; 1,2,6,5,3,4,} {10636, 11803; 5,2,,6,3,4,1} {12853, 13764; 3,,2,5,6,4,1} {16531, 17659; 4,3,2,5,,6,1} {20419, 21251; 6,3,2,,5,4,1} {21765, 22468; 5,3,2,6,4,,1} {27419, 29473; 2,3,6,4,,5,1} {43275, 44236; 4,3,6,2,,5,1} {45238, 46652; 5,3,6,2,,4,1} {49555, 50532; 5,3,6,,2,4,1} {52507, 53317; 6,3,5,,2,4,1}",3,1,"{0; 50,49,46,48,47} {8460, 9508; 47,50,49,46,48} {10779, 11596; 47,50,46,48,49} {12194, 13290; 47,50,48,46,49} {20450; 47,50,48,46,49 *}","{0; 50,49,46,48,47} {8460, 9508; 47,,50,49,46,48} {10779, 11596; 49,47,50,46,48,} {12194, 13290; 46,47,50,48,,49} {20450; 47,50,48,46,49 *}",0,1.81,95,5.82,63,10.74,31,14.45,14,38.24,9,59.64,5,3.52,88,4.22,71,13.2,37,16.65,10,26.69,7,88.45,4,0,,,0,0
