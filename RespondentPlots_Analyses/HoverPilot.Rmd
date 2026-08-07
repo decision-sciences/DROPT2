@@ -20,10 +20,11 @@ library(jsonlite)
 library(purrr)
 ```
 
+# Hover 6-items
 
-Loading in the data
 ```{r}
-dat <- read.csv("~/Documents/GitHub/DROPT2/Drag and Drop Lottery Study 2 FINAL- Hover/Blur_June 22, 2026_11.14.csv")
+# Loading in data
+dat <- read.csv("~/Documents/GitHub/DROPT2/RespondentPlots_Analyses/Blur_June 22, 2026_11.14.csv")
 
 dat <- dat[-c(1, 2), ] %>%
   filter(!is.na(PROLIFIC_PID),
@@ -36,7 +37,7 @@ dat$PROLIFIC_PID
 ```
 
 
-# Look at open-ended responses
+## Open-ended responses
 * Most consistent complaint is just about the amount of information. Could think about condensing the instructions. 
 ```{r}
 dat$confuse_open
@@ -44,8 +45,9 @@ dat$tedious_open
 dat$pilot_debrief
 ```
 
- # Cleaning the hover data
+
 ```{r}
+# Data cleaning
 hover_raw <- dat %>%
   dplyr::select(ResponseId, HoverProcess_Prefer1) %>%
   filter(HoverProcess_Prefer1 != "")
@@ -119,7 +121,7 @@ Hover.df
 ```
 
 
-# Transitions
+## Transitions
 * The data frame records the percent of transitions within and across items. For across item transitions, the table summarizes the percentage of those transitions per participant that across each possible attribute comparison(i.e. probability -> probability or probability -> amount). The same metric was not computed within items as the only possible transition is across attributes. 
 * In this data, there don't appear to be strong integrators vs. comparators.
 ```{r}
@@ -165,44 +167,45 @@ transitions <- Hover.df %>%
 transitions
 
 #More detailed transition summary:
-transition_summary <- Hover.df  %>%
-  
-  # Ensure chronological tracking per participant
+transition_summary <- Hover.df %>%
+  filter(!is.na(item.f), !is.na(attribute)) %>%
   group_by(ResponseId) %>%
   arrange(t_enter, .by_group = TRUE) %>%
-  
-  # Look ahead to the next row's values
+  # collapse consecutive fixations on the same item AND attribute
+  filter(row_number() == 1 |
+           !(item.f == lag(item.f) & attribute == lag(attribute))) %>%
   mutate(
     next_item = lead(item.f),
-    next_attr = lead(attribute)
-  ) %>%
-  # Remove the last row of each respondent because it has no "next" transition
-  filter(!is.na(next_item)) %>% 
-  
-  # 2. Mechanistically classify the transition
-  mutate(
+    next_attr = lead(attribute),
+    gap_ms    = lead(t_enter) - t_exit,
     transition_type = case_when(
-      item.f == next_item & attribute != next_attr ~ "Intra-Item (Within Same Item)",
-      item.f != next_item & attribute == next_attr ~ "Inter-Item (Cross-Item Comparison of Same Attribute)",
-      item.f != next_item & attribute != next_attr ~ "Gaze Reset (Cross-Item Comparison of Diff Atrtribute)",
-      TRUE ~ "No Change/Duplicate"
+      is.na(next_item)                                    ~ NA_character_,
+      item.f == next_item                           ~ "Intra-item (same item, switch attribute)",
+      attribute == next_attr & attribute == "amount"      ~ "Inter-item: Amount comparison",
+      attribute == next_attr & attribute == "probability" ~ "Inter-item: Probability comparison",
+      TRUE                                                ~ "Inter-item: Diagonal (diff item & attribute)"
     )
   ) %>%
-  
-  # Aggregate totals per respondent
-  group_by(ResponseId, transition_type) %>%
-  summarise(count = n(), .groups = "drop_last") %>%
-  
-  # Calculate proportions out of total structural transitions
-  mutate(proportion = count / sum(count))
+  ungroup() %>%
+  filter(!is.na(transition_type)) %>%
+  count(ResponseId, transition_type, name = "count") %>%
+  tidyr::complete(ResponseId, transition_type, fill = list(count = 0)) %>%
+  group_by(ResponseId) %>%
+  mutate(proportion = count / sum(count)) %>%
+  ungroup()
 
-# Print the results
-print(transition_summary)
+
+transition_summary %>%
+  select(-count) %>%
+  tidyr::pivot_wider(names_from = transition_type, values_from = proportion)
+
+
 ```
 
-# Parsing through the ranking data
-* this is copy and pasted code from the osf materials
+
 ```{r}
+# Parsing through the ranking data
+##this is copy and pasted code from the osf materials
 RankProcess.df <- dat %>%
   dplyr::select(ResponseId, RankProcess_Prefer1) %>%
   separate_rows(RankProcess_Prefer1, sep = "}") %>% # separate data into long format 
@@ -586,8 +589,8 @@ DROPT.df <- Count.df %>%
 
 ```
 
-# add probability and amount to DROPT.df
 ```{r}
+# add probability and amount values
 # had same value lotteries for L2 and L3 as a dominance check
 dat <- dat %>%
   mutate(
@@ -683,7 +686,8 @@ ggplot(df_plot,
   scale_fill_gradient(low = "red", high = "green", guide = "none") +
   scale_x_discrete(labels = setNames(df_plot$label, df_plot$item.f))
 ```
-# Combine hover and drag events into one table
+
+## Combine hover and drag events into one table
 * Drags are dispersed between hover events. Respondents make a lot of hovers. Would simplifying the stimuli / reducing the size of the set reduce this problem? I think with this many hovers the data right now is a bit dense to try to make sense of. 
 ```{r}
 # Standardize Hover Events
@@ -791,9 +795,9 @@ timeline.df <- bind_rows(hover_events, drag_events) %>%
 timeline.df
 ```
 
-Loading in the data
+# Non-hover (Rank Only) 
 ```{r}
-dat2 <- read.csv("~/Documents/GitHub/DROPT2/Drag and Drop Lottery Study 2 Final - No Hover/Drag and Drop Lottery Study 2 - FINAL_June 23, 2026_09.45.csv")
+dat2 <- read.csv("~/Documents/GitHub/DROPT2/RespondentPlots_Analyses/Drag and Drop Lottery Study 2 - FINAL_June 23, 2026_09.45.csv")
 
 dat2 <- dat2[-c(1, 2), ] %>%
   filter(!is.na(PROLIFIC_PID),
@@ -806,7 +810,7 @@ dat2$PROLIFIC_PID
 ```
 
 
-# Look at open-ended responses
+## Open-ended responses
 * One comment about the amount of information. Could think about condensing the instructions. 
 ```{r}
 dat2$confuse_open
@@ -814,9 +818,10 @@ dat2$tedious_open
 dat2$Q348
 ```
 
-# Parsing through the ranking dat2a
-* this is copy and pasted code from the osf materials
+
 ```{r}
+# Parsing through the ranking data
+## this is copy and pasted code from the osf materials
 RankProcess.df2 <- dat2 %>%
   dplyr::select(ResponseId, RankProcess_Prefer1) %>%
   separate_rows(RankProcess_Prefer1, sep = "}") %>% # separate dat2a into long format 
@@ -1060,8 +1065,8 @@ Distance.df <-RankProcess.df2 %>%
 
 items <- c("49", "50", "64", "65", "67", "68") # important: double-check these numbers using the 
 # 'inspect' elements in your browser. Sometimes, Qualtrics assigns other numbers to
-# these items. You can also have a glimpse at the first few entries of "RankProcess.df2"
-# in the original dat2a; this will give you an item of the way the items are numbered
+# these items. You can also have a glimpse at the first few entries of "RankProcess.df6870"
+# in the original dat6870a; this will give you an item of the way the items are numbered
 
 for (item in items) {
   Distance.df[[paste0("current_", item)]] <- NA_integer_
@@ -1076,12 +1081,12 @@ Distance.df <- Distance.df %>%
         item_id <- str_remove(cur_column(), "current_")
 
         case_when(
-          Rank1 == item_id ~ 1,
-          Rank2 == item_id ~ 2,
-          Rank3 == item_id ~ 3,
-          Rank4 == item_id ~ 4,
-          Rank5 == item_id ~ 5,
-          Rank6 == item_id ~ 6,
+          Rank1 == item_id ~ 49,
+          Rank2 == item_id ~ 50,
+          Rank3 == item_id ~ 64,
+          Rank4 == item_id ~ 65,
+          Rank5 == item_id ~ 67,
+          Rank6 == item_id ~ 68,
           TRUE ~ NA_real_
         )
       }
@@ -1136,14 +1141,14 @@ Distance_clean.df <- Distance.df %>%
   filter(!duplicated(item.f)) %>%
   ungroup()
 
-# Create full grid (5 items per ResponseId)
+# Create full grid (687 items per ResponseId)
 unique_ResponseIds <- Distance_clean.df %>%
   distinct(ResponseId) %>%
   pull(ResponseId)
 
 Distance_exp.df <- expand.grid(
   ResponseId = unique_ResponseIds,
-  item.f = paste0("Item_", 1:6),
+  item.f = paste0("Item_", 49:68),
   stringsAsFactors = FALSE
 )
 
@@ -1161,30 +1166,30 @@ Distance_joined.df <- Distance_exp.df %>%
 Distance.df <- Distance_joined.df %>%
   mutate(
     distance = case_when(
-      item.f == "Item_1" ~ distance_49,
-      item.f == "Item_2" ~ distance_50,
-      item.f == "Item_3" ~ distance_64,
+      item.f == "Item_49" ~ distance_49,
+      item.f == "Item_6870" ~ distance_50,
+      item.f == "Item_684" ~ distance_64,
       item.f == "Item_4" ~ distance_65,
-      item.f == "Item_5" ~ distance_67,
-      item.f == "Item_6" ~ distance_68,
+      item.f == "Item_687" ~ distance_67,
+      item.f == "Item_68" ~ distance_68,
       TRUE ~ NA_real_
     ),
     distance = ifelse(is.na(distance), 0, distance),
-    distance.r = -1 * distance # creating a reverse-coded version of variable 'distance', 
+    distance.r = -49 * distance # creating a reverse-coded version of variable 'distance', 
     # which seems more intuitive: Items that are moved UP receive a POSITIVE number
   )
 
 
-### STEP 5: MERGING dat2A FRAMES ###
+### STEP 687: MERGING dat6870A FRAMES ###
 
-# In the final step, we merge the outputs from Steps 2 to 4 into a single, 
-# long-format dat2aset (“DROPT.df2”). This table combines, for each 
+# In the final step, we merge the outputs from Steps 6870 to 4 into a single, 
+# long-format dat6870aset (“DROPT.df6870”). This table combines, for each 
 # respondent × item, the per-item drag count (“drag_count”), drag order 
 # (“order”), drag distance (“distance”, “distance.r”), and drag time 
 # (“drag_time_ms”). This is the final output, which can be used 
 # for further analysis.
 
-DROPT.df2 <- Count.df %>%
+DROPT.df2<- Count.df %>%
   dplyr::select(ResponseId, item.f, drag_count) %>%
   left_join(
     Order.df %>% dplyr::select(ResponseId, item.f, order),
@@ -1202,8 +1207,9 @@ DROPT.df2 <- Count.df %>%
 
 ```
 
-# add probability and amount to DROPT.df2
+
 ```{r}
+# add probability and amount to DROPT.df2
 # had same value lotteries for L2 and L3 as a dominance check
 dat2 <- dat2 %>%
   mutate(
@@ -1292,7 +1298,7 @@ DROPT.df2 <- DROPT.df2 %>%
   left_join(final_true__rank.df, by = c("ResponseId", "item.f"))
 ```
 
-## dat2a visualizations
+## Data visualizations
 * Respondents either ranked the highest probability item on the top or the second highest probability item at the top. 
 The second highest probability item (probability of 72%) had the same amount ($6.65) as the third highest (23%). Because attributes weren't blurred and it was thus easier to notice this dominance, it seems plausible that the dominance of the second item therefore led participants to rate this lottery as their most preferred. 
 ```{r}
@@ -1301,16 +1307,16 @@ df_plot2 <- DROPT.df2 %>%
   count(item.f)
 
 # # % denotes the higher probability items, $ denotes higher amount itemss
-# df_plot$label <- ""
+# df_plot2$label <- ""
 # df_plot$label[1] <- "%"
-# df_plot$label[nrow(df_plot)] <- "$"
+# df_plot2$label[nrow(df_plot2)] <- "$"
 
-ggplot(df_plot, aes(x = item.f, y = n)) + 
+ggplot(df_plot2, aes(x = item.f, y = n)) + 
   geom_col() 
 ```
 
 
-# Comparisons between the two
+# Comparisons between Hover and Non-Hover (6 item)
 ```{r}
 timeline.df <- timeline.df %>% 
   group_by(ResponseId) %>%
@@ -1397,7 +1403,8 @@ ggplot(final_choice.df, aes(x = item.f, y = n, fill = condition)) +
 
 
 ```
-# Timeline of Events Respondent Plots
+
+# Hover (6-item): Timeline of Events Respondent Plots
 * The plots show when participants were hovering vs. dragging different items during the ranking task. 
 ```{r}
 # Create an output directory so your workspace stays clean
@@ -1445,7 +1452,8 @@ unique_ids <- unique(df_prepped$ResponseId)
 # Loop through all IDs and run the function
 walk(unique_ids, ~timeline_plot(.x, df_prepped))
 ```
-# Dominance Check
+
+## Dominance Check
 * How many participants noticed that Lottery 2 dominated Lottery 3 in each condition? Assuming a respondent noticed, they should rank lottery 2 (Item_2) above lottery 3 (Item_3). 
 + ~ 54% noticed in the blur condition, while 100% noticed in the non blur condition
 ```{r}
@@ -1477,26 +1485,29 @@ DROPT.df2 %>%
     pct_item2_above = mean(Item_2 < Item_3) * 100
   )
 ```
-# 2nd pilot: Reduce number of lotteries to 4. 
+
+
+# Hover (4-item)
 * 6 lottery items might have been too overwhelming for participants, so in a separate mini wave we tested with 4. 
 
 ```{r}
-four.df <- read.csv("~/Documents/GitHub/DROPT2/Drag and Drop Lottery Study 2 FINAL- Hover/Blur_June 30, 2026_08.56.csv")
+four.df <- read.csv("~/Documents/GitHub/DROPT2/RespondentPlots_Analyses/Blur_June 30, 2026_08.56.csv")
 
 four.df <- four.df[-c(1, 2),]
 
 four.df <- four.df %>% filter(StartDate > as.POSIXct("2026-06-30 00:00:00"))
 ```
 
-# Look at open-ended responses
+## Open-ended responses
 * Most consistent complaint is just about the amount of information. Could think about condensing the instructions. 
 ```{r}
 four.df$confuse_open
 four.df$tedious_open
 four.df$pilot_debrief
 ```
- ## Cleaning the four_Hover data
+
 ```{r}
+ # Cleaning the four_Hover data
 four_Hover_raw <- four.df %>%
   dplyr::select(ResponseId, HoverProcess_Prefer1) %>%
   filter(HoverProcess_Prefer1 != "")
@@ -1648,11 +1659,44 @@ transition_summary <- four_Hover.df  %>%
   mutate(proportion = count / sum(count))
 
 # Print the results
-print(transition_summary)
+
+transition_summary <- four_Hover.df %>%
+  filter(!is.na(item.f), !is.na(attribute)) %>%
+  group_by(ResponseId) %>%
+  arrange(t_enter, .by_group = TRUE) %>%
+  # collapse consecutive fixations on the same item AND attribute
+  filter(row_number() == 1 |
+           !(item.f == lag(item.f) & attribute == lag(attribute))) %>%
+  mutate(
+    next_item = lead(item.f),
+    next_attr = lead(attribute),
+    gap_ms    = lead(t_enter) - t_exit,
+    transition_type = case_when(
+      is.na(next_item)                                    ~ NA_character_,
+      item.f == next_item                           ~ "Intra-item (same item, switch attribute)",
+      attribute == next_attr & attribute == "amount"      ~ "Inter-item: Amount comparison",
+      attribute == next_attr & attribute == "probability" ~ "Inter-item: Probability comparison",
+      TRUE                                                ~ "Inter-item: Diagonal (diff item & attribute)"
+    )
+  ) %>%
+  ungroup() %>%
+  filter(!is.na(transition_type)) %>%
+  count(ResponseId, transition_type, name = "count") %>%
+  tidyr::complete(ResponseId, transition_type, fill = list(count = 0)) %>%
+  group_by(ResponseId) %>%
+  mutate(proportion = count / sum(count)) %>%
+  ungroup()
+
+
+transition_summary %>%
+  select(-count) %>%
+  tidyr::pivot_wider(names_from = transition_type, values_from = proportion)
+
 ```
-## Parsing through the ranking data
-* this is copy and pasted code from the osf materials
+
 ```{r}
+# Parsing through the ranking data
+## this is copy and pasted code from the osf materials
 RankProcess_four.df <- four.df %>%
   dplyr::select(ResponseId, RankProcess_Prefer1) %>%
   separate_rows(RankProcess_Prefer1, sep = "}") %>% # separate dat2a into long format 
@@ -2028,8 +2072,9 @@ DROPT_four.df <- Count.df %>%
 
 ```
 
-## add probability and amount to DROPT_four.df
+
 ```{r}
+# add probability and amount to DROPT_four.df
 # had same value lotteries for L2 and L3 as a dominance check
 four.df <- four.df%>%
   mutate(
@@ -2110,7 +2155,7 @@ DROPT_four.df <- DROPT_four.df %>%
   left_join(final_true__rank.df, by = c("ResponseId", "item.f"))
 ```
 
-## data visualizations
+## Data visualizations
 * Respondents either ranked the highest probability item on the top or the second highest probability item at the top. 
 The second highest probability item (probability of 72%) had the same amount ($6.65) as the third highest (23%). Because attributes weren't blurred and it was thus easier to notice this dominance, it seems plausible that the dominance of the second item therefore led participants to rate this lottery as their most preferred. 
 ```{r}
@@ -2127,7 +2172,6 @@ ggplot(df_plot.four, aes(x = item.f, y = n)) +
   geom_col() 
 ```
 ## Combine and organize hover and drag events 
-
 ```{r}
 # Standardize Hover Events
 four_hover_events <- four_Hover.df %>%

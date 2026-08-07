@@ -1,10 +1,17 @@
 ---
-title: "Eyetracking Pipeline Notebook"
-output:
-  pdf_document: default
+title: "Hover/Blur Pilot Exploratory Analyses"
+date: "`r format(Sys.time(), '%d %B, %Y')`"
+output: 
   html_document:
-    df_print: paged
-  html_notebook: default
+    df_print: paged 
+    toc: true
+    toc_depth: 4
+    toc_float: 
+      collapsed: true
+    code_folding: hide
+  html_notebook: 
+    toc: yes
+    toc_depth: '4'
 ---
 
 # Intro
@@ -20,7 +27,9 @@ library(readr)
 library(purrr)
 ```
 
-# Settings
+# Cleaning up dataframe 
+
+##Settings
 
 ```{r settings}
 # Recording -> ResponseId.
@@ -47,7 +56,7 @@ marker_task2_end <- "LotteryTask2End"
 manual_map
 ```
 
-# Read the eyetracking data
+## Read the eyetracking data
 
 ```{r read-data}
 tsv_files <- list.files(pattern = "\\.tsv$")
@@ -84,7 +93,7 @@ raw %>%
   print()
 ```
 
-# Keep the two recordings in scope
+## Keep the two recordings in scope
 
 ```{r subset}
 # Build the recording -> ResponseId table.
@@ -115,7 +124,7 @@ count(raw, recording, ResponseId)
 
 Recording timestamp comes in microseconds, so it is divided by 1000.
 
-# Trial
+## Trial
 
 The markers cut each recording into the two lottery questions. Everything outside those windows (calibration, instructions, and the rest of the survey) is left as NA.
 
@@ -157,7 +166,7 @@ trials.df %>%
 ```
 
 
-# Find AOI columns
+## Find AOI columns
 
 Each item now has two AOIs, one per attribute: `probability_AOIk` and `amount_AOIk`.
 
@@ -174,7 +183,7 @@ aoi_lookup <- tibble(
 aoi_lookup
 ```
 
-# Collapse samples into gaze events
+## Collapse samples into gaze events
 
 ```{r collapse-events}
 samples.df <- raw %>%
@@ -219,7 +228,7 @@ events.df <- samples.df %>%
 cat("Gaze events:", nrow(events.df), "\n")
 ```
 
-# Build eyetracking.df
+## Build eyetracking.df
 
 `time_start` is 0 at the moment the task's start marker fires.
 
@@ -264,7 +273,7 @@ eyetracking.df %>%
   pivot_wider(names_from = attribute, values_from = n, values_fill = 0)
 ```
 
-# RankProcess.df
+## RankProcess.df
 
 ```{r source-dropt}
 source("DROPT_Cleaning.R")
@@ -274,7 +283,7 @@ RankProcess.df %>%
   select(trial, ResponseId, step, drag_start, drag_end, order, item_moved)
 ```
 
-# Edit RankProcess.df before merging
+## Edit RankProcess.df before merging
 
 ```{r rankprocess-edit}
 # Helper function to find the 1-based index of an item in a comma-separated order string
@@ -329,7 +338,7 @@ occupancy.df <- rank_full.df %>%
 occupancy.df
 ```
 
-# Merge
+## Merge
 
 ```{r merge}
 combined.df <- bind_rows(eyetracking.df, rank_edit.df) %>%
@@ -338,7 +347,7 @@ combined.df <- bind_rows(eyetracking.df, rank_edit.df) %>%
 glimpse(combined.df)
 ```
 
-# Which lottery was being looked at
+## Which lottery was being looked at
 
 ```{r item-fixated}
 fixations.df <- combined.df %>%
@@ -390,7 +399,7 @@ combined.df %>%
   )
 ```
 
-# Check against the recording
+## Check against the recording
 
 ```{r verification-table}
 screen_order.df <- occupancy.df %>%
@@ -414,7 +423,7 @@ verification.df <- combined.df %>%
 verification.df %>% print(width = Inf)
 ```
 
-# Final data frame output
+## Final data frame output
 
 ```{r final}
 combined.df
@@ -527,23 +536,145 @@ swapped in.
 ```{r explore-histograms, fig.width=7, fig.height=3.2}
 # Histogram versions, ready for when there are more participants.
 ggplot(explore.df, aes(x = time_spent_s)) +
+  facet_wrap(~ trial) + 
   geom_histogram(binwidth = 5, boundary = 0, fill = "#065A82", color = "white") +
-  labs(title = "Distribution of time spent per trial",
-       x = "Time (seconds)", y = "Count of trials") +
-  theme_minimal()
+  labs(title = "Distribution of time spent per participant",
+       x = "Time (seconds)", y = "Number of Participants") +
+  theme_bw()
 
 ggplot(explore.df, aes(x = n_fixations)) +
+  facet_wrap(~trial) + 
   geom_histogram(binwidth = 10, boundary = 0, fill = "#1C7293", color = "white") +
-  labs(title = "Distribution of fixations per trial",
-       x = "Fixations", y = "Count of trials") +
-  theme_minimal()
+  labs(title = "Distribution of fixations per participant",
+       x = "Fixations", y = "Number of Participants") +
+  theme_bw()
 ```
 
-# Respondent plots for trial 1
+# Which items did participants rank highest?
 ```{r}
-plots.df <- combined.df |> 
-  filter(event %in% c("fixation", "drag")) |> 
-  filter(event == "drag" | !is.na(item_fixated)) |> 
+# Finak ranks for lottery task 1
+lot1_finalrank.df <- combined.df %>%
+  filter(trial == "LotteryTask1" & event == "drag") %>%
+  group_by(ResponseId) %>%
+  slice_max(step, n = 1, with_ties = FALSE) %>%   # final state of the drag sequence
+  ungroup() %>%
+  select(ResponseId, order) %>%
+  mutate(ranks = map(str_split(order, ","), as.integer)) %>%
+  transmute(
+    ResponseId,
+    item.f  = map(ranks, ~ paste0("Item_", .x)),  # item ID
+    final_rank = map(ranks, ~ seq_along(.x))         # finishing position
+  ) %>%
+  unnest(c(item.f, final_rank)) %>%
+  mutate(item.f = recode(item.f,
+    Item_1 = "Pr1_Amt6", 
+    Item_2 = "Pr2_Amt5", 
+    Item_3 = "Pr3_Amt4",
+    Item_4 = "Pr4_Amt3",
+    Item_5 = "Pr5_Amt2", 
+    Item_6 = "Pr6_Amt1"
+  )) %>% 
+  mutate(trial = "LotteryTask1") # Add back trial in case we want to merge with combined.df in the future
+
+lot1_finalrank.df
+
+# Final ranks for lottery task 2
+lot2_finalrank.df <- combined.df %>%
+  filter(trial == "LotteryTask2" & event == "drag") %>%
+  group_by(ResponseId) %>%
+  slice_max(step, n = 1, with_ties = FALSE) %>%   # final state of the drag sequence
+  ungroup() %>%
+  select(ResponseId, order) %>%
+  mutate(ranks = map(str_split(order, ","), as.integer)) %>%
+  transmute(
+    ResponseId,
+    item.f     = map(ranks, ~ paste0("Item_", .x)),  # item ID
+    final_rank = map(ranks, ~ seq_along(.x))         # finishing position
+  ) %>%
+  unnest(c(item.f, final_rank)) %>%
+  mutate(item.f = recode(item.f,
+    Item_1 = "Pr1_Amt6", 
+    Item_2 = "Pr2_Amt5", 
+    Item_3 = "Pr3_Amt4",
+    Item_4 = "Pr4_Amt3",
+    Item_5 = "Pr5_Amt2", 
+    Item_6 = "Pr6_Amt1"
+  )) %>% 
+  mutate(trial = "LotteryTask2")# Add back trial in case we want to merge with combined.df in the future
+
+lot1_plot.df <- lot1_finalrank.df %>% 
+  filter(final_rank == 1) %>% 
+  count(item.f)
+
+p1 <- ggplot(lot1_plot.df, aes(x = item.f, y = n)) + 
+  geom_col()
+
+lot2_plot.df <- lot2_finalrank.df %>% 
+  filter(final_rank == 1) %>% 
+  count(item.f)
+
+p2 <- ggplot(lot2_plot.df, aes(x = item.f, y = n)) + 
+  geom_col()
+
+library(patchwork)
+
+p1 + p2 
+
+```
+## Dominance check
+* 2 out of 4 participants did not rank the dominant lottery 2 above the dominated lottery 3 
+```{r}
+# Non blur condition
+lot1_finalrank.df %>%
+  filter(item.f %in% c("Pr2_Amt5", "Pr3_Amt4")) %>%
+  select(ResponseId, item.f, final_rank) %>%
+  tidyr::pivot_wider(
+    names_from = item.f,
+    values_from = final_rank
+  ) %>%
+  summarize(
+    n = n(),
+    n_dominated_above = sum(Pr2_Amt5 < Pr3_Amt4),
+    pct_dominated_above = mean(Pr2_Amt5 < Pr3_Amt4) * 100
+  )
+```
+
+# Primary Exploratory Analyses
+## Data Cleaning for primary analyses
+```{r}
+# remove fixations occuring during a drag: AOI/Item_fixation matching is most likely innacurrate when a respondent is actively dragging an item
+# Also filter out fixations that are less than 150ms
+tmp <- combined.df %>%  
+  filter(event != "fixation" | duration > 150) %>%  
+  mutate(.row = row_number())
+
+# Record drag_intervals only:
+drag_intervals <- combined.df %>% 
+  filter(event == "drag") %>% 
+  select(ResponseId, trial, time_start, time_end) %>% 
+  rename( drag_start = time_start, drag_end = time_end)
+
+# This creates a df where fixations overlap with the drags.
+overlapping <- tmp %>%  
+  filter(event == "fixation") %>%  
+  inner_join(
+    drag_intervals,
+    by = join_by(ResponseId, trial,
+                 time_start < drag_end,
+                 time_end   > drag_start)
+  ) %>%  
+  distinct(.row)
+
+clean.df <- tmp %>%  
+  anti_join(overlapping, by = ".row") %>%  
+  select(-.row)
+```
+
+## Respondent plots for trial 1
+```{r}
+plots.df <- clean.df %>%   
+  filter(event %in% c("fixation", "drag")) %>%   
+  filter(event == "drag" | !is.na(item_fixated)) %>%   
   filter(trial == "LotteryTask1")
 
 
@@ -588,12 +719,12 @@ df_prepped <- df_prepped  %>%
                          paste0("Drag: ", direction))
   )
 
-df_prepped <- df_prepped |> filter(interaction != "Drag: NA")
+df_prepped <- df_prepped %>%   filter(interaction != "Drag: NA")
 
 df_prepped <- df_prepped %>%
   mutate(item.f = coalesce(item.f, item_fixated))
 
-df_prepped <- df_prepped |> mutate(
+df_prepped <- df_prepped %>%   mutate(
   item.f = case_when(item.f == "Item_1" ~ "1", 
                      item.f == "Item_2" ~ "2",
                      item.f == "Item_3" ~ "3",
@@ -639,12 +770,12 @@ walk(unique_ids, ~timeline_plot(.x, df_prepped))
 ```
 
 
-# Respondent plots for trial 2 
+## Respondent plots for trial 2 
 
 ```{r}
-plots.df2 <- combined.df |> 
-  filter(event %in% c("fixation", "drag")) |> 
-  filter(event == "drag" | !is.na(item_fixated)) |> 
+plots.df2 <- clean.df %>%   
+  filter(event %in% c("fixation", "drag")) %>%   
+  filter(event == "drag" | !is.na(item_fixated))  %>%  
   filter(trial == "LotteryTask2")
 
 
@@ -689,12 +820,12 @@ df2_prepped <- df2_prepped  %>%
                          paste0("Drag: ", direction))
   )
 
-df2_prepped <- df2_prepped |> filter(interaction != "Drag: NA")
+df2_prepped <- df2_prepped %>%   filter(interaction != "Drag: NA")
 
 df2_prepped <- df2_prepped %>%
   mutate(item.f = coalesce(item.f, item_fixated))
 
-df2_prepped <- df2_prepped |> mutate(
+df2_prepped <- df2_prepped %>%   mutate(
   item.f = case_when(item.f == "Item_1" ~ "1", 
                      item.f == "Item_2" ~ "2",
                      item.f == "Item_3" ~ "3",
@@ -739,3 +870,95 @@ unique_ids <- unique(df2_prepped$ResponseId)
 walk(unique_ids, ~timeline_plot(.x, df2_prepped))
 ```
 
+## Transitions 
+```{r}
+transitions_trial1 <- clean.df %>%
+  filter(trial == "LotteryTask1" & event == "fixation") %>% 
+  arrange(ResponseId, time_start) %>%
+  group_by(ResponseId) %>%
+
+  # remove consecutive duplicate
+  filter(
+    row_number() == 1 |
+      !(item_fixated == lag(item_fixated) & attribute == lag(attribute))
+  ) %>%
+
+  mutate(
+    gap_ms  = time_start - lag(time_end),
+    bridged = gap_ms > 100,          # tune: saccades are ~15-60ms in your data
+    transition_type = case_when(
+      row_number() == 1 ~ NA_character_,
+      item_fixated == lag(item_fixated) ~ "within_item",
+      TRUE ~ "across_item"
+    ),
+
+    across_item_type = case_when(
+      transition_type != "across_item" ~ NA_character_,
+
+      lag(attribute) == "probability" & attribute == "probability" ~ "Prob-Prob",
+      lag(attribute) == "amount"  & attribute == "amount"  ~ "Amt-Amt",
+      lag(attribute) == "probability" & attribute == "amount"  ~ "Prob-Amt",
+      lag(attribute) == "amount"  & attribute == "probability" ~ "Amt-Prob"
+    )
+  )
+
+transitions_trial1 %>%
+  ungroup() %>%
+  filter(!is.na(gap_ms)) %>%
+  mutate(type = coalesce(across_item_type, transition_type)) %>%
+  ggplot(aes(x = type, y = gap_ms)) +
+  geom_violin(scale = "width") +
+  geom_jitter(width = 0.15, alpha = 0.3, size = 0.8) +
+  scale_y_log10(breaks = c(20, 50, 100, 200, 400, 800, 1600)) +
+  labs(y = "gap between consecutive AOI fixations (ms), log scale", x = NULL)
+
+# Clearly some assymettry, fixations between probability and amount take longer. 
+transitions_trial1 %>%
+
+    summarize(
+    n_transitions = sum(!is.na(transition_type)),
+
+    pct_within_item = mean(transition_type == "within_item", na.rm = TRUE),
+    pct_across_item = mean(transition_type == "across_item", na.rm = TRUE),
+
+    pct_prob_prob = mean(across_item_type == "Prob-Prob", na.rm = TRUE),
+    pct_amt_amt   = mean(across_item_type == "Amt-Amt", na.rm = TRUE),
+    pct_prob_amt  = mean(across_item_type == "Prob-Amt", na.rm = TRUE),
+    pct_amt_prob  = mean(across_item_type == "Amt-Prob", na.rm = TRUE)
+  )
+
+
+#More detailed transition summary:
+transition_trial1_summary <- clean.df %>%
+  filter(trial == "LotteryTask1", event == "fixation",
+         !is.na(item_fixated), !is.na(attribute)) %>%
+  group_by(ResponseId) %>%
+  arrange(time_start, .by_group = TRUE) %>%
+  # collapse consecutive fixations on the same item AND attribute
+  filter(row_number() == 1 |
+           !(item_fixated == lag(item_fixated) & attribute == lag(attribute))) %>%
+  mutate(
+    next_item = lead(item_fixated),
+    next_attr = lead(attribute),
+    gap_ms    = lead(time_start) - time_end,
+    transition_type = case_when(
+      is.na(next_item)                                    ~ NA_character_,
+      item_fixated == next_item                           ~ "Intra-item (same item, switch attribute)",
+      attribute == next_attr & attribute == "amount"      ~ "Inter-item: Amount comparison",
+      attribute == next_attr & attribute == "probability" ~ "Inter-item: Probability comparison",
+      TRUE                                                ~ "Inter-item: Diagonal (diff item & attribute)"
+    )
+  ) %>%
+  ungroup() %>%
+  filter(!is.na(transition_type)) %>%
+  count(ResponseId, transition_type, name = "count") %>%
+  tidyr::complete(ResponseId, transition_type, fill = list(count = 0)) %>%
+  group_by(ResponseId) %>%
+  mutate(proportion = count / sum(count)) %>%
+  ungroup()
+
+
+transition_trial1_summary %>%
+  select(-count) %>%
+  tidyr::pivot_wider(names_from = transition_type, values_from = proportion)
+```
