@@ -1,5 +1,5 @@
 ---
-title: "Hover/Blur Pilot Exploratory Analyses"
+title: "Eyetracking Pilot Exploratory Analyses"
 date: "`r format(Sys.time(), '%d %B, %Y')`"
 output: 
   html_document:
@@ -725,12 +725,18 @@ df_prepped <- df_prepped %>%
   mutate(item.f = coalesce(item.f, item_fixated))
 
 df_prepped <- df_prepped %>%   mutate(
-  item.f = case_when(item.f == "Item_1" ~ "1", 
-                     item.f == "Item_2" ~ "2",
-                     item.f == "Item_3" ~ "3",
-                     item.f == "Item_4" ~ "4",
-                     item.f == "Item_5" ~ "5",
-                     item.f == "Item_6" ~ "6",
+  item.f = case_when(item.f == "Item_1" ~ "Pr1_Amt6", 
+                     item.f == "Item_2" ~ "Pr2_Amt5",
+                     item.f == "Item_3" ~ "Pr3_Amt4",
+                     item.f == "Item_4" ~ "Pr4_Amt3",
+                     item.f == "Item_5" ~ "Pr5_Amt2",
+                     item.f == "Item_6" ~ "Pr6_Amt1",
+                     item.f == 1 ~ "Pr1_Amt6", 
+                     item.f == 2 ~ "Pr2_Amt5",
+                     item.f == 3 ~ "Pr3_Amt4",
+                     item.f == 4 ~ "Pr4_Amt3",
+                     item.f == 5 ~ "Pr5_Amt2",
+                     item.f == 6 ~ "Pr6_Amt1",
                      TRUE ~ item.f)
 )
 
@@ -826,12 +832,18 @@ df2_prepped <- df2_prepped %>%
   mutate(item.f = coalesce(item.f, item_fixated))
 
 df2_prepped <- df2_prepped %>%   mutate(
-  item.f = case_when(item.f == "Item_1" ~ "1", 
-                     item.f == "Item_2" ~ "2",
-                     item.f == "Item_3" ~ "3",
-                     item.f == "Item_4" ~ "4",
-                     item.f == "Item_5" ~ "5",
-                     item.f == "Item_6" ~ "6",
+  item.f = case_when(item.f == "Item_1" ~ "Pr1_Amt6", 
+                     item.f == "Item_2" ~ "Pr2_Amt5",
+                     item.f == "Item_3" ~ "Pr3_Amt4",
+                     item.f == "Item_4" ~ "Pr4_Amt3",
+                     item.f == "Item_5" ~ "Pr5_Amt2",
+                     item.f == "Item_6" ~ "Pr6_Amt1",
+                     item.f == 1 ~ "Pr1_Amt6", 
+                     item.f == 2 ~ "Pr2_Amt5",
+                     item.f == 3 ~ "Pr3_Amt4",
+                     item.f == 4 ~ "Pr4_Amt3",
+                     item.f == 5 ~ "Pr5_Amt2",
+                     item.f == 6 ~ "Pr6_Amt1",
                      TRUE ~ item.f)
 )
 
@@ -871,6 +883,8 @@ walk(unique_ids, ~timeline_plot(.x, df2_prepped))
 ```
 
 ## Transitions 
+
+### Trial 1
 ```{r}
 transitions_trial1 <- clean.df %>%
   filter(trial == "LotteryTask1" & event == "fixation") %>% 
@@ -904,13 +918,14 @@ transitions_trial1 <- clean.df %>%
 
 transitions_trial1 %>%
   ungroup() %>%
-  filter(!is.na(gap_ms)) %>%
+  filter(!is.na(gap_ms) & !is.na(across_item_type)) %>%
   mutate(type = coalesce(across_item_type, transition_type)) %>%
   ggplot(aes(x = type, y = gap_ms)) +
   geom_violin(scale = "width") +
+  geom_boxplot(width = 0.2) + 
   geom_jitter(width = 0.15, alpha = 0.3, size = 0.8) +
   scale_y_log10(breaks = c(20, 50, 100, 200, 400, 800, 1600)) +
-  labs(y = "gap between consecutive AOI fixations (ms), log scale", x = NULL)
+  labs(y = "Time gap (ms) between consecutive AOI fixations", x = NULL)
 
 # Clearly some assymettry, fixations between probability and amount take longer. 
 transitions_trial1 %>%
@@ -962,3 +977,139 @@ transition_trial1_summary %>%
   select(-count) %>%
   tidyr::pivot_wider(names_from = transition_type, values_from = proportion)
 ```
+
+
+### Trial 2
+```{r}
+transitions_trial2 <- clean.df %>%
+  filter(trial == "LotteryTask2" & event == "fixation") %>% 
+  arrange(ResponseId, time_start) %>%
+  group_by(ResponseId) %>%
+
+  # remove consecutive duplicate
+  filter(
+    row_number() == 1 |
+      !(item_fixated == lag(item_fixated) & attribute == lag(attribute))
+  ) %>%
+
+  mutate(
+    gap_ms  = time_start - lag(time_end),
+    bridged = gap_ms > 100,          # tune: saccades are ~15-60ms in your data
+    transition_type = case_when(
+      row_number() == 1 ~ NA_character_,
+      item_fixated == lag(item_fixated) ~ "within_item",
+      TRUE ~ "across_item"
+    ),
+
+    across_item_type = case_when(
+      transition_type != "across_item" ~ NA_character_,
+
+      lag(attribute) == "probability" & attribute == "probability" ~ "Prob-Prob",
+      lag(attribute) == "amount"  & attribute == "amount"  ~ "Amt-Amt",
+      lag(attribute) == "probability" & attribute == "amount"  ~ "Prob-Amt",
+      lag(attribute) == "amount"  & attribute == "probability" ~ "Amt-Prob"
+    )
+  )
+
+transitions_trial2 %>%
+  ungroup() %>%
+  filter(!is.na(gap_ms) & !is.na(across_item_type)) %>%
+  mutate(type = coalesce(across_item_type, transition_type)) %>%
+  ggplot(aes(x = type, y = gap_ms)) +
+  geom_violin(scale = "width") +
+  geom_boxplot(width = 0.2) + 
+  geom_jitter(width = 0.15, alpha = 0.3, size = 0.8) +
+  scale_y_log10(breaks = c(20, 50, 100, 200, 400, 800, 1600)) +
+  labs(y = "Time gap (ms) between consecutive AOI fixations", x = NULL)
+
+# Clearly some assymettry, fixations between probability and amount take longer. 
+transitions_trial2 %>%
+
+    summarize(
+    n_transitions = sum(!is.na(transition_type)),
+
+    pct_within_item = mean(transition_type == "within_item", na.rm = TRUE),
+    pct_across_item = mean(transition_type == "across_item", na.rm = TRUE),
+
+    pct_prob_prob = mean(across_item_type == "Prob-Prob", na.rm = TRUE),
+    pct_amt_amt   = mean(across_item_type == "Amt-Amt", na.rm = TRUE),
+    pct_prob_amt  = mean(across_item_type == "Prob-Amt", na.rm = TRUE),
+    pct_amt_prob  = mean(across_item_type == "Amt-Prob", na.rm = TRUE)
+  )
+
+
+#More detailed transition summary:
+transition_trial2_summary <- clean.df %>%
+  filter(trial == "LotteryTask2", event == "fixation",
+         !is.na(item_fixated), !is.na(attribute)) %>%
+  group_by(ResponseId) %>%
+  arrange(time_start, .by_group = TRUE) %>%
+  # collapse consecutive fixations on the same item AND attribute
+  filter(row_number() == 1 |
+           !(item_fixated == lag(item_fixated) & attribute == lag(attribute))) %>%
+  mutate(
+    next_item = lead(item_fixated),
+    next_attr = lead(attribute),
+    gap_ms    = lead(time_start) - time_end,
+    transition_type = case_when(
+      is.na(next_item)                                    ~ NA_character_,
+      item_fixated == next_item                           ~ "Intra-item (same item, switch attribute)",
+      attribute == next_attr & attribute == "amount"      ~ "Inter-item: Amount comparison",
+      attribute == next_attr & attribute == "probability" ~ "Inter-item: Probability comparison",
+      TRUE                                                ~ "Inter-item: Diagonal (diff item & attribute)"
+    )
+  ) %>%
+  ungroup() %>%
+  filter(!is.na(transition_type)) %>%
+  count(ResponseId, transition_type, name = "count") %>%
+  tidyr::complete(ResponseId, transition_type, fill = list(count = 0)) %>%
+  group_by(ResponseId) %>%
+  mutate(proportion = count / sum(count)) %>%
+  ungroup()
+
+
+transition_trial2_summary %>%
+  select(-count) %>%
+  tidyr::pivot_wider(names_from = transition_type, values_from = proportion)
+```
+
+## Proportion of fixation time towards each attribute
+```{r}
+# Trial 1
+clean.df %>% 
+  filter(trial == "LotteryTask1" & event == "fixation" & !is.na(attribute)) %>% 
+  group_by(ResponseId, attribute) %>% 
+  summarize(
+    attribute_duration = sum(duration, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  group_by(ResponseId) %>%
+  mutate(
+    total_duration = sum(attribute_duration),
+    proportion = attribute_duration / total_duration
+  ) %>%
+  ungroup() %>% 
+  select(-attribute_duration, -total_duration) %>% 
+  pivot_wider(names_from = attribute, values_from = proportion)
+
+# Trial 2
+clean.df %>% 
+  filter(trial == "LotteryTask2" & event == "fixation" & !is.na(attribute)) %>% 
+  group_by(ResponseId, attribute) %>% 
+  summarize(
+    attribute_duration = sum(duration, na.rm = TRUE),
+    .groups = "drop"
+  ) %>%
+  group_by(ResponseId) %>%
+  mutate(
+    total_duration = sum(attribute_duration),
+    proportion = attribute_duration / total_duration
+  ) %>%
+  ungroup() %>% 
+  select(-attribute_duration, -total_duration) %>% 
+  pivot_wider(names_from = attribute, values_from = proportion)
+  
+  
+```
+ 
+ 
