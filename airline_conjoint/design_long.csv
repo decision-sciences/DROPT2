@@ -1,0 +1,37 @@
+task,alt,price,stops,departure,airline,pitch,baggage
+1,1,$250,Nonstop,6:00 am,JetBlue,30 in. seat pitch,1 bag included
+1,2,$350,1 stop,1:00 pm,United,34 in. seat pitch,$35 bag fee
+1,3,$450,Nonstop,7:00 pm,Delta,32 in. seat pitch,$35 bag fee
+2,1,$350,Nonstop,7:00 pm,Delta,34 in. seat pitch,1 bag included
+2,2,$250,1 stop,6:00 am,United,30 in. seat pitch,$35 bag fee
+2,3,$450,Nonstop,1:00 pm,JetBlue,32 in. seat pitch,1 bag included
+3,1,$350,1 stop,6:00 am,JetBlue,32 in. seat pitch,$35 bag fee
+3,2,$450,Nonstop,1:00 pm,Delta,30 in. seat pitch,$35 bag fee
+3,3,$250,Nonstop,7:00 pm,United,34 in. seat pitch,1 bag included
+4,1,$450,1 stop,6:00 am,United,34 in. seat pitch,1 bag included
+4,2,$350,Nonstop,7:00 pm,Delta,30 in. seat pitch,1 bag included
+4,3,$250,Nonstop,1:00 pm,JetBlue,32 in. seat pitch,$35 bag fee
+5,1,$250,1 stop,6:00 am,Delta,34 in. seat pitch,1 bag included
+5,2,$350,Nonstop,1:00 pm,United,30 in. seat pitch,1 bag included
+5,3,$450,1 stop,7:00 pm,JetBlue,32 in. seat pitch,$35 bag fee
+6,1,$250,Nonstop,7:00 pm,United,32 in. seat pitch,1 bag included
+6,2,$450,Nonstop,6:00 am,JetBlue,30 in. seat pitch,1 bag included
+6,3,$350,1 stop,1:00 pm,Delta,34 in. seat pitch,$35 bag fee
+7,1,$450,1 stop,1:00 pm,United,30 in. seat pitch,$35 bag fee
+7,2,$250,Nonstop,7:00 pm,Delta,34 in. seat pitch,$35 bag fee
+7,3,$350,Nonstop,6:00 am,JetBlue,32 in. seat pitch,1 bag included
+8,1,$350,Nonstop,7:00 pm,United,30 in. seat pitch,$35 bag fee
+8,2,$250,Nonstop,6:00 am,JetBlue,34 in. seat pitch,$35 bag fee
+8,3,$450,1 stop,1:00 pm,Delta,32 in. seat pitch,1 bag included
+9,1,$250,1 stop,7:00 pm,United,32 in. seat pitch,1 bag included
+9,2,$350,Nonstop,1:00 pm,JetBlue,34 in. seat pitch,$35 bag fee
+9,3,$450,Nonstop,6:00 am,Delta,30 in. seat pitch,$35 bag fee
+10,1,$450,1 stop,7:00 pm,JetBlue,34 in. seat pitch,1 bag included
+10,2,$350,Nonstop,6:00 am,United,32 in. seat pitch,$35 bag fee
+10,3,$250,1 stop,1:00 pm,Delta,30 in. seat pitch,1 bag included
+11,1,$450,Nonstop,1:00 pm,United,34 in. seat pitch,1 bag included
+11,2,$250,1 stop,7:00 pm,JetBlue,30 in. seat pitch,$35 bag fee
+11,3,$350,1 stop,6:00 am,Delta,32 in. seat pitch,1 bag included
+12,1,$250,Nonstop,1:00 pm,Delta,32 in. seat pitch,$35 bag fee
+12,2,$350,1 stop,7:00 pm,JetBlue,30 in. seat pitch,1 bag included
+12,3,$450,Nonstop,6:00 am,United,34 in. seat pitch,$35 bag fee

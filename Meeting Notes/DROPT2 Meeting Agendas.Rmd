@@ -1,0 +1,23 @@
+---
+title: "DROPT2 Meeting (s)"
+date: "`r format(Sys.time(), '%d %B, %Y')`"
+output: 
+  html_document:
+    df_print: paged 
+    toc: true
+    toc_depth: 4
+    toc_float: 
+      collapsed: true
+    code_folding: hide
+  html_notebook: 
+    toc: yes
+    toc_depth: '4'
+---
+# Meeting Dec 3, 2026
+
+## Microwave results
+* Take a look at the notebook
+
+## Future data collection
+* Collect more data and iterate on experimental design with priors?
+  + remove clear dominance in trials

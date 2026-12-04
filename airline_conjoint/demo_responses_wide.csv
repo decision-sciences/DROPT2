@@ -1,0 +1,401 @@
+ResponseId,Purpose,T1,T2,T3,T4,T5,T6,T7,T8,T9,T10,T11,T12
+R0001,Mostly for personal or leisure travel,1,1,3,3,2,1,4,4,3,4,2,1
+R0002,Mostly for personal or leisure travel,1,4,3,3,1,4,2,2,4,4,4,2
+R0003,Mostly for personal or leisure travel,2,4,4,4,4,4,4,4,4,4,4,4
+R0004,Mostly for business,4,1,2,2,4,1,2,4,2,3,1,1
+R0005,Mostly for business,1,4,3,3,1,3,2,2,2,2,1,3
+R0006,Mostly for personal or leisure travel,4,4,3,4,1,1,2,2,1,4,4,1
+R0007,Mostly for business,4,1,3,2,1,1,4,2,2,3,1,1
+R0008,Mostly for personal or leisure travel,4,4,4,4,4,4,4,2,1,4,4,4
+R0009,Mostly for personal or leisure travel,1,1,3,3,1,1,2,3,1,2,4,1
+R0010,Mostly for personal or leisure travel,1,1,3,3,4,1,4,4,1,4,4,1
+R0011,Mostly for personal or leisure travel,4,4,3,2,4,1,3,4,2,3,3,4
+R0012,Mostly for business,1,1,3,3,1,1,3,1,1,1,1,3
+R0013,Mostly for business,4,4,4,3,2,1,2,4,2,2,3,4
+R0014,Mostly for personal or leisure travel,3,4,3,4,4,4,2,2,2,2,4,1
+R0015,Mostly for personal or leisure travel,1,4,4,4,1,1,4,2,1,4,3,4
+R0016,Mostly for business,1,1,4,3,4,1,2,2,2,1,1,1
+R0017,Mostly for business,2,1,3,4,1,1,2,4,4,2,4,1
+R0018,Mostly for personal or leisure travel,4,4,4,4,4,4,4,4,4,4,4,4
+R0019,Mostly for personal or leisure travel,4,4,4,4,4,4,4,4,4,4,4,4
+R0020,Mostly for personal or leisure travel,1,4,4,4,1,3,4,4,1,4,4,1
+R0021,Mostly for personal or leisure travel,3,3,3,3,2,3,2,2,3,3,2,4
+R0022,Mostly for personal or leisure travel,4,4,4,3,4,4,4,4,4,4,4,4
+R0023,Mostly for personal or leisure travel,1,4,4,3,4,1,2,2,1,3,4,4
+R0024,Mostly for business,1,1,3,3,1,4,2,2,2,1,1,3
+R0025,Mostly for personal or leisure travel,4,1,3,3,2,1,2,4,1,2,1,1
+R0026,Mostly for personal or leisure travel,4,4,4,4,1,4,4,4,1,4,4,4
+R0027,Mostly for business,2,2,3,3,2,1,2,1,3,3,1,3
+R0028,Mostly for personal or leisure travel,4,4,3,1,4,1,2,4,3,2,1,4
+R0029,Mostly for business,2,4,3,3,3,2,4,2,4,4,4,1
+R0030,Mostly for personal or leisure travel,4,4,3,3,1,1,2,2,1,4,4,4
+R0031,Mostly for personal or leisure travel,4,1,4,4,4,1,3,4,4,4,4,4
+R0032,Mostly for business,3,1,3,3,1,2,2,2,2,4,1,1
+R0033,Mostly for personal or leisure travel,1,1,3,4,4,1,2,2,4,4,1,1
+R0034,Mostly for personal or leisure travel,2,4,1,4,1,4,4,4,1,3,3,1
+R0035,Mostly for business,1,1,3,3,2,1,2,2,2,2,1,3
+R0036,Mostly for business,1,3,2,3,2,1,2,2,2,3,1,4
+R0037,Mostly for business,1,4,3,3,2,1,2,2,2,2,1,3
+R0038,Mostly for personal or leisure travel,4,1,3,4,4,1,4,1,4,4,3,1
+R0039,Mostly for personal or leisure travel,2,4,4,4,1,4,4,4,2,3,1,1
+R0040,Mostly for personal or leisure travel,1,2,4,4,4,1,3,1,1,2,2,4
+R0041,Mostly for business,1,1,3,4,2,2,3,1,4,2,1,3
+R0042,Mostly for personal or leisure travel,2,3,1,3,1,4,2,4,4,3,3,4
+R0043,Mostly for personal or leisure travel,4,1,3,3,4,2,4,3,1,4,1,3
+R0044,Mostly for business,1,1,3,2,2,1,3,3,2,2,2,1
+R0045,Mostly for personal or leisure travel,3,1,3,4,1,4,4,4,4,4,1,4
+R0046,Mostly for business,4,1,1,3,1,1,3,2,2,2,4,1
+R0047,Mostly for personal or leisure travel,3,1,3,4,1,1,4,1,1,1,1,1
+R0048,Mostly for personal or leisure travel,4,4,4,2,4,4,4,3,4,4,4,4
+R0049,Mostly for personal or leisure travel,1,4,4,4,4,1,4,4,1,4,2,4
+R0050,Mostly for business,3,1,3,3,2,2,2,3,1,1,1,1
+R0051,Mostly for business,3,1,3,2,2,3,3,1,2,2,1,1
+R0052,Mostly for personal or leisure travel,4,1,3,3,4,4,2,4,2,4,4,4
+R0053,Mostly for business,1,4,3,4,2,1,2,4,1,4,4,1
+R0054,Mostly for business,1,4,2,3,2,1,2,2,2,3,1,1
+R0055,Mostly for business,3,1,3,4,4,2,3,3,2,2,4,1
+R0056,Mostly for personal or leisure travel,1,1,4,4,4,4,2,1,2,1,4,4
+R0057,Mostly for personal or leisure travel,4,4,4,4,4,4,2,4,4,2,4,1
+R0058,Mostly for personal or leisure travel,2,1,3,2,1,1,4,4,1,3,4,1
+R0059,Mostly for personal or leisure travel,3,4,3,4,4,1,2,4,4,4,4,4
+R0060,Mostly for business,1,1,3,3,2,1,3,2,2,2,1,1
+R0061,Mostly for personal or leisure travel,1,4,3,4,1,4,4,4,1,4,4,4
+R0062,Mostly for business,1,1,3,2,2,2,2,2,3,4,1,3
+R0063,Mostly for personal or leisure travel,4,4,4,3,4,4,4,4,4,4,4,1
+R0064,Mostly for personal or leisure travel,4,4,4,3,4,4,2,4,1,4,4,4
+R0065,Mostly for personal or leisure travel,4,4,3,4,1,1,2,2,2,3,4,1
+R0066,Mostly for business,2,1,4,3,4,4,2,2,2,1,4,1
+R0067,Mostly for business,1,3,4,3,1,1,2,1,1,2,4,2
+R0068,Mostly for personal or leisure travel,4,4,4,4,1,1,2,2,4,4,4,1
+R0069,Mostly for business,1,1,3,3,4,1,2,2,2,1,1,2
+R0070,Mostly for personal or leisure travel,1,1,3,2,1,3,1,1,2,2,1,1
+R0071,Mostly for personal or leisure travel,4,4,3,4,4,1,2,2,4,4,2,1
+R0072,Mostly for personal or leisure travel,4,1,3,3,2,4,1,2,4,4,4,2
+R0073,Mostly for business,1,1,3,3,2,1,2,2,2,2,3,3
+R0074,Mostly for personal or leisure travel,1,3,3,4,1,3,4,1,1,2,2,1
+R0075,Mostly for personal or leisure travel,4,1,3,2,2,1,2,2,1,3,2,1
+R0076,Mostly for personal or leisure travel,1,4,3,3,4,4,4,4,1,3,4,4
+R0077,Mostly for personal or leisure travel,4,1,4,2,4,1,4,2,4,4,2,1
+R0078,Mostly for personal or leisure travel,1,1,3,3,1,1,2,1,1,2,2,2
+R0079,Mostly for personal or leisure travel,4,4,4,4,4,1,4,2,4,4,4,4
+R0080,Mostly for personal or leisure travel,4,1,4,4,4,4,4,4,4,4,4,4
+R0081,Mostly for personal or leisure travel,4,1,3,4,4,1,2,4,1,4,4,1
+R0082,Mostly for personal or leisure travel,2,4,4,4,4,4,2,4,4,4,4,4
+R0083,Mostly for business,2,1,2,3,3,4,2,4,1,2,4,4
+R0084,Mostly for personal or leisure travel,4,4,3,4,4,1,2,4,4,2,4,3
+R0085,Mostly for business,1,3,4,3,2,1,1,2,2,2,4,1
+R0086,Mostly for personal or leisure travel,2,4,3,4,2,1,4,4,4,4,1,1
+R0087,Mostly for personal or leisure travel,4,1,4,4,4,4,4,4,1,4,4,4
+R0088,Mostly for business,2,1,3,3,2,3,2,1,3,2,1,1
+R0089,Mostly for business,1,1,3,2,1,1,2,2,2,3,4,3
+R0090,Mostly for personal or leisure travel,2,4,1,3,1,1,4,1,2,4,4,4
+R0091,Mostly for personal or leisure travel,1,3,3,3,1,1,3,2,3,1,4,1
+R0092,Mostly for personal or leisure travel,1,1,2,3,1,1,4,1,2,2,1,1
+R0093,Mostly for personal or leisure travel,1,4,3,1,1,4,2,2,4,3,3,1
+R0094,Mostly for personal or leisure travel,1,1,3,2,1,1,3,2,1,2,2,1
+R0095,Mostly for personal or leisure travel,4,1,3,1,4,4,2,4,4,3,4,4
+R0096,Mostly for business,2,1,3,3,1,1,2,2,1,1,1,1
+R0097,Mostly for personal or leisure travel,4,4,3,4,4,4,2,4,4,4,4,4
+R0098,Mostly for personal or leisure travel,1,4,3,2,1,2,3,1,4,3,4,3
+R0099,Mostly for personal or leisure travel,4,3,3,3,2,1,3,2,2,2,3,3
+R0100,Mostly for business,3,1,3,3,1,1,3,4,3,1,1,1
+R0101,Mostly for business,4,4,3,3,1,1,2,2,4,1,4,4
+R0102,Mostly for personal or leisure travel,4,1,4,4,4,1,4,1,4,3,2,4
+R0103,Mostly for business,1,3,3,3,2,1,2,2,2,2,1,1
+R0104,Mostly for business,4,3,2,3,2,3,2,4,1,3,1,1
+R0105,Mostly for personal or leisure travel,4,4,4,4,1,1,4,2,1,4,4,1
+R0106,Mostly for business,2,1,3,1,1,2,2,2,2,3,2,3
+R0107,Mostly for personal or leisure travel,1,4,4,4,4,1,2,4,4,3,4,4
+R0108,Mostly for personal or leisure travel,4,4,4,4,4,4,4,4,4,4,4,4
+R0109,Mostly for business,1,3,4,4,4,1,2,4,4,4,2,1
+R0110,Mostly for business,1,2,2,3,1,1,3,2,2,3,2,4
+R0111,Mostly for personal or leisure travel,1,4,4,4,4,1,4,4,4,4,4,1
+R0112,Mostly for personal or leisure travel,1,1,3,3,2,2,3,2,1,4,4,1
+R0113,Mostly for personal or leisure travel,1,1,3,3,2,2,3,2,2,3,4,1
+R0114,Mostly for business,1,3,2,3,2,1,3,2,3,1,1,3
+R0115,Mostly for personal or leisure travel,4,1,1,3,4,1,2,2,4,4,4,4
+R0116,Mostly for personal or leisure travel,1,4,4,4,1,1,4,4,4,4,4,1
+R0117,Mostly for personal or leisure travel,4,4,4,4,1,1,4,3,4,4,2,1
+R0118,Mostly for business,2,4,3,4,1,1,3,2,2,4,1,4
+R0119,Mostly for personal or leisure travel,4,1,3,3,1,1,4,2,4,3,1,1
+R0120,Mostly for business,3,1,3,3,1,1,4,2,1,1,4,1
+R0121,Mostly for business,1,3,4,3,1,1,2,2,3,4,3,1
+R0122,Mostly for personal or leisure travel,1,4,4,4,4,4,4,4,1,3,4,1
+R0123,Mostly for personal or leisure travel,4,4,4,4,4,4,4,4,1,4,4,1
+R0124,Mostly for personal or leisure travel,1,1,3,4,4,1,2,1,4,1,4,1
+R0125,Mostly for business,1,1,3,3,2,2,3,2,2,2,1,3
+R0126,Mostly for business,1,4,3,1,1,1,3,4,1,1,3,1
+R0127,Mostly for personal or leisure travel,4,2,3,3,1,1,2,4,2,4,4,4
+R0128,Mostly for business,1,1,3,4,4,1,2,2,2,2,3,3
+R0129,Mostly for personal or leisure travel,4,1,3,2,1,1,2,4,1,4,4,1
+R0130,Mostly for personal or leisure travel,4,4,3,3,2,4,2,4,1,4,4,1
+R0131,Mostly for personal or leisure travel,4,4,3,4,4,4,4,4,4,4,2,4
+R0132,Mostly for personal or leisure travel,4,4,4,4,4,4,4,4,4,4,4,1
+R0133,Mostly for business,1,4,1,1,2,1,2,2,1,4,3,1
+R0134,Mostly for personal or leisure travel,4,1,4,3,4,1,4,4,1,3,2,2
+R0135,Mostly for business,1,2,3,2,2,3,3,2,2,1,1,1
+R0136,Mostly for personal or leisure travel,3,4,3,3,1,1,2,2,1,4,3,3
+R0137,Mostly for business,2,1,3,1,1,1,2,2,2,1,1,3
+R0138,Mostly for business,4,4,3,1,1,4,4,3,2,4,3,1
+R0139,Mostly for personal or leisure travel,4,4,3,3,4,1,4,4,4,4,4,4
+R0140,Mostly for personal or leisure travel,1,1,3,4,1,1,2,4,2,3,3,1
+R0141,Mostly for personal or leisure travel,1,4,3,1,2,4,2,4,4,4,4,1
+R0142,Mostly for business,1,1,3,2,1,3,2,3,2,2,1,3
+R0143,Mostly for business,1,1,3,3,4,3,3,2,2,3,3,1
+R0144,Mostly for business,1,3,3,2,2,4,3,2,2,2,1,3
+R0145,Mostly for personal or leisure travel,3,3,3,2,3,1,3,1,4,3,1,3
+R0146,Mostly for personal or leisure travel,1,1,3,3,1,4,4,4,4,4,4,4
+R0147,Mostly for business,3,1,2,1,2,1,2,2,2,2,1,3
+R0148,Mostly for business,4,1,1,3,2,1,2,2,4,4,1,1
+R0149,Mostly for personal or leisure travel,4,4,3,4,4,1,4,4,4,4,4,4
+R0150,Mostly for personal or leisure travel,1,4,4,3,1,1,2,4,1,4,3,4
+R0151,Mostly for personal or leisure travel,1,1,3,4,2,4,4,4,4,4,4,1
+R0152,Mostly for personal or leisure travel,4,4,3,3,4,4,4,4,4,4,4,4
+R0153,Mostly for personal or leisure travel,4,4,4,2,1,4,4,4,4,4,4,1
+R0154,Mostly for business,4,4,4,1,2,2,3,2,1,3,1,1
+R0155,Mostly for business,2,1,3,3,1,3,2,2,2,2,1,1
+R0156,Mostly for business,1,1,3,3,2,3,2,2,2,2,1,1
+R0157,Mostly for personal or leisure travel,4,1,4,2,1,3,4,2,2,2,4,4
+R0158,Mostly for business,2,1,1,3,1,1,3,4,3,2,1,3
+R0159,Mostly for business,1,1,2,4,1,3,2,3,3,2,1,1
+R0160,Mostly for personal or leisure travel,4,4,3,4,2,1,4,2,4,3,4,2
+R0161,Mostly for business,1,4,3,2,1,3,4,4,4,3,4,4
+R0162,Mostly for personal or leisure travel,1,1,3,3,1,1,2,4,1,3,2,1
+R0163,Mostly for personal or leisure travel,1,4,3,3,2,4,2,2,4,4,4,1
+R0164,Mostly for business,4,1,3,4,2,1,2,2,3,4,1,1
+R0165,Mostly for personal or leisure travel,1,1,2,2,2,1,3,4,2,1,4,1
+R0166,Mostly for business,1,2,3,3,2,2,2,2,3,2,1,1
+R0167,Mostly for personal or leisure travel,4,4,3,4,4,3,4,4,4,4,2,1
+R0168,Mostly for personal or leisure travel,4,4,4,4,4,4,4,4,1,4,4,4
+R0169,Mostly for business,1,3,2,4,1,1,3,2,2,2,1,1
+R0170,Mostly for business,1,1,3,3,2,2,3,2,2,2,1,1
+R0171,Mostly for personal or leisure travel,1,2,3,4,2,4,2,1,1,3,1,1
+R0172,Mostly for business,1,1,3,1,2,1,3,2,1,2,1,1
+R0173,Mostly for personal or leisure travel,4,4,3,3,4,4,4,4,4,4,4,1
+R0174,Mostly for personal or leisure travel,1,4,4,2,4,1,4,2,4,4,4,1
+R0175,Mostly for business,3,1,1,3,1,1,2,2,1,4,1,2
+R0176,Mostly for personal or leisure travel,1,4,3,3,2,4,3,4,1,4,4,4
+R0177,Mostly for personal or leisure travel,1,4,4,1,4,1,4,2,4,4,1,4
+R0178,Mostly for business,1,3,3,1,2,3,3,2,2,1,1,3
+R0179,Mostly for personal or leisure travel,2,4,4,4,1,1,2,4,4,2,4,1
+R0180,Mostly for personal or leisure travel,1,1,3,3,3,4,2,2,2,1,1,1
+R0181,Mostly for personal or leisure travel,4,2,3,2,1,3,2,4,1,3,4,1
+R0182,Mostly for business,3,1,3,1,1,1,3,2,1,3,1,2
+R0183,Mostly for business,1,4,1,3,2,1,4,2,1,2,3,1
+R0184,Mostly for personal or leisure travel,4,4,4,4,4,4,2,4,4,4,4,4
+R0185,Mostly for business,1,1,3,1,2,3,2,2,2,2,1,4
+R0186,Mostly for business,3,1,4,2,2,2,2,3,1,3,4,1
+R0187,Mostly for personal or leisure travel,1,4,3,4,4,4,4,4,4,4,1,1
+R0188,Mostly for personal or leisure travel,2,1,3,3,2,4,4,2,2,2,1,1
+R0189,Mostly for business,3,1,3,3,1,1,2,1,1,3,1,3
+R0190,Mostly for personal or leisure travel,1,2,3,3,1,1,2,2,2,4,1,4
+R0191,Mostly for business,3,1,3,1,2,1,3,2,1,2,1,1
+R0192,Mostly for business,3,1,3,3,2,1,2,2,1,3,1,2
+R0193,Mostly for personal or leisure travel,4,1,3,2,2,1,3,4,2,3,1,1
+R0194,Mostly for business,1,3,2,3,1,1,2,2,2,3,1,1
+R0195,Mostly for personal or leisure travel,1,4,3,3,4,4,3,4,4,4,2,1
+R0196,Mostly for business,4,3,3,3,1,1,2,2,2,2,1,1
+R0197,Mostly for personal or leisure travel,1,4,4,4,1,4,4,2,1,2,3,4
+R0198,Mostly for business,4,1,3,1,1,1,3,1,1,3,3,4
+R0199,Mostly for personal or leisure travel,3,3,3,2,2,1,2,2,2,3,2,4
+R0200,Mostly for personal or leisure travel,1,4,4,3,4,4,2,2,2,3,3,1
+R0201,Mostly for personal or leisure travel,4,4,4,3,1,4,4,4,3,3,2,1
+R0202,Mostly for business,1,1,3,2,1,1,3,1,2,2,3,1
+R0203,Mostly for business,1,1,4,3,2,1,2,3,2,2,1,1
+R0204,Mostly for business,4,1,3,3,1,3,2,2,2,4,4,1
+R0205,Mostly for personal or leisure travel,4,4,3,4,1,1,2,4,2,4,4,4
+R0206,Mostly for personal or leisure travel,4,4,4,3,4,4,4,4,4,4,4,4
+R0207,Mostly for personal or leisure travel,1,1,4,4,4,4,4,4,4,4,4,4
+R0208,Mostly for personal or leisure travel,4,4,4,2,4,4,2,4,1,4,4,4
+R0209,Mostly for personal or leisure travel,3,4,3,4,1,1,2,2,4,4,1,1
+R0210,Mostly for personal or leisure travel,1,1,3,2,4,3,2,1,1,3,2,1
+R0211,Mostly for personal or leisure travel,4,1,3,4,4,3,4,4,4,3,3,4
+R0212,Mostly for personal or leisure travel,4,1,4,2,2,1,4,4,1,4,3,3
+R0213,Mostly for business,1,1,4,2,1,1,2,4,2,2,1,1
+R0214,Mostly for business,1,3,2,2,4,1,3,2,2,2,1,4
+R0215,Mostly for personal or leisure travel,1,1,4,3,2,4,4,4,2,2,4,1
+R0216,Mostly for personal or leisure travel,4,4,3,4,4,4,4,4,4,4,4,1
+R0217,Mostly for personal or leisure travel,3,4,3,4,4,1,4,2,4,4,4,1
+R0218,Mostly for personal or leisure travel,1,2,3,4,1,1,3,2,1,4,1,4
+R0219,Mostly for business,3,3,3,1,2,2,3,2,4,2,4,1
+R0220,Mostly for personal or leisure travel,1,1,3,3,1,1,2,2,2,3,3,1
+R0221,Mostly for business,3,1,3,2,2,1,3,2,2,3,4,1
+R0222,Mostly for business,1,1,3,3,1,1,3,2,2,4,4,3
+R0223,Mostly for personal or leisure travel,1,2,4,3,2,1,4,4,4,3,2,1
+R0224,Mostly for personal or leisure travel,1,3,3,1,2,4,2,4,1,2,4,4
+R0225,Mostly for business,2,3,3,2,1,1,2,4,4,2,1,1
+R0226,Mostly for personal or leisure travel,1,3,3,3,1,2,3,2,2,1,4,3
+R0227,Mostly for personal or leisure travel,4,4,3,4,4,1,2,4,4,1,4,1
+R0228,Mostly for personal or leisure travel,1,4,3,2,2,1,4,2,2,4,4,4
+R0229,Mostly for personal or leisure travel,2,1,4,3,4,1,2,2,2,3,3,4
+R0230,Mostly for business,3,1,3,3,1,4,2,1,3,2,1,1
+R0231,Mostly for business,3,1,2,2,1,1,2,2,2,3,1,1
+R0232,Mostly for business,3,1,3,3,2,2,2,3,1,2,1,3
+R0233,Mostly for business,1,1,3,4,4,1,3,2,2,3,1,1
+R0234,Mostly for personal or leisure travel,4,4,4,4,4,1,4,4,4,4,4,4
+R0235,Mostly for business,1,2,3,3,2,2,2,1,2,1,3,1
+R0236,Mostly for business,1,1,2,3,2,3,2,2,2,1,4,4
+R0237,Mostly for personal or leisure travel,2,1,4,3,4,1,4,3,4,4,4,1
+R0238,Mostly for business,4,1,3,3,4,1,3,4,3,2,4,1
+R0239,Mostly for business,1,1,3,3,1,1,4,2,2,4,1,1
+R0240,Mostly for business,4,3,3,3,2,2,3,2,2,2,4,3
+R0241,Mostly for personal or leisure travel,4,1,3,4,2,4,2,4,1,1,1,1
+R0242,Mostly for personal or leisure travel,4,2,3,3,2,3,4,4,4,4,4,1
+R0243,Mostly for personal or leisure travel,1,4,3,2,3,4,2,2,1,3,4,1
+R0244,Mostly for business,1,1,2,2,4,2,2,2,1,2,4,3
+R0245,Mostly for personal or leisure travel,2,4,4,4,1,1,2,2,4,3,4,1
+R0246,Mostly for personal or leisure travel,4,4,4,4,4,4,2,4,1,4,4,4
+R0247,Mostly for personal or leisure travel,4,1,4,3,1,4,2,2,4,4,2,1
+R0248,Mostly for personal or leisure travel,4,4,4,4,4,4,4,4,4,4,4,4
+R0249,Mostly for business,1,1,3,2,1,1,2,1,2,4,3,2
+R0250,Mostly for personal or leisure travel,4,4,3,4,4,4,4,4,1,4,4,1
+R0251,Mostly for personal or leisure travel,2,1,3,3,1,4,2,2,2,1,1,1
+R0252,Mostly for personal or leisure travel,1,4,3,3,4,1,4,4,4,2,2,1
+R0253,Mostly for business,4,1,3,2,1,1,3,4,1,2,1,1
+R0254,Mostly for personal or leisure travel,2,1,3,4,1,1,2,1,1,4,4,1
+R0255,Mostly for personal or leisure travel,1,4,3,2,1,4,2,2,4,3,4,4
+R0256,Mostly for personal or leisure travel,1,1,3,3,4,1,2,4,2,4,3,1
+R0257,Mostly for personal or leisure travel,4,4,3,4,1,4,4,3,4,4,4,1
+R0258,Mostly for business,3,1,3,2,1,3,3,3,2,2,3,1
+R0259,Mostly for business,3,4,4,1,2,1,3,1,4,3,1,1
+R0260,Mostly for personal or leisure travel,4,1,1,3,1,4,2,3,1,2,1,4
+R0261,Mostly for personal or leisure travel,3,1,4,2,4,4,2,4,4,3,2,2
+R0262,Mostly for business,1,3,3,2,2,1,2,2,2,3,1,1
+R0263,Mostly for business,1,1,3,3,4,3,4,4,1,3,4,1
+R0264,Mostly for business,4,1,3,3,1,1,1,1,2,3,1,1
+R0265,Mostly for business,3,1,3,2,1,1,2,2,2,1,1,1
+R0266,Mostly for personal or leisure travel,1,4,3,4,4,4,2,4,2,4,4,4
+R0267,Mostly for personal or leisure travel,1,3,1,2,2,1,3,1,2,2,1,3
+R0268,Mostly for personal or leisure travel,1,1,4,4,4,4,4,1,2,3,3,1
+R0269,Mostly for personal or leisure travel,4,4,4,4,1,4,4,2,1,3,2,1
+R0270,Mostly for personal or leisure travel,3,2,3,3,4,1,3,2,2,3,1,1
+R0271,Mostly for business,1,4,3,4,1,1,3,4,2,4,2,4
+R0272,Mostly for personal or leisure travel,2,3,3,3,1,1,2,4,4,4,4,1
+R0273,Mostly for business,3,3,4,3,2,1,2,3,4,4,3,3
+R0274,Mostly for personal or leisure travel,4,4,3,3,4,2,2,2,4,2,4,1
+R0275,Mostly for personal or leisure travel,4,4,4,3,1,4,2,4,4,4,4,1
+R0276,Mostly for personal or leisure travel,4,4,4,4,4,4,2,4,4,4,4,4
+R0277,Mostly for personal or leisure travel,2,2,3,3,4,1,2,2,4,4,1,1
+R0278,Mostly for personal or leisure travel,4,1,3,4,2,1,2,4,4,4,1,1
+R0279,Mostly for personal or leisure travel,4,4,3,2,4,1,2,2,1,4,2,1
+R0280,Mostly for personal or leisure travel,1,1,3,3,1,1,2,4,2,3,2,1
+R0281,Mostly for personal or leisure travel,4,2,3,4,4,2,2,4,3,2,3,4
+R0282,Mostly for personal or leisure travel,2,2,4,3,4,4,4,2,3,3,4,1
+R0283,Mostly for business,3,1,3,3,1,1,3,1,2,4,1,1
+R0284,Mostly for business,1,3,3,3,2,3,2,1,3,2,1,2
+R0285,Mostly for personal or leisure travel,1,4,4,2,4,4,2,4,2,3,4,1
+R0286,Mostly for personal or leisure travel,4,4,3,4,4,4,4,4,4,4,4,4
+R0287,Mostly for business,1,4,3,2,1,1,3,2,2,2,3,1
+R0288,Mostly for personal or leisure travel,4,3,1,4,4,4,4,1,1,2,4,4
+R0289,Mostly for personal or leisure travel,2,4,4,2,4,2,2,4,2,1,1,1
+R0290,Mostly for personal or leisure travel,4,4,3,4,1,1,2,4,2,4,4,1
+R0291,Mostly for business,3,4,3,4,2,1,2,1,2,2,3,1
+R0292,Mostly for personal or leisure travel,4,1,4,3,4,3,4,3,4,3,1,4
+R0293,Mostly for personal or leisure travel,2,1,2,4,2,4,2,3,1,1,1,1
+R0294,Mostly for personal or leisure travel,4,4,4,4,4,4,4,4,1,4,4,4
+R0295,Mostly for personal or leisure travel,3,4,3,3,2,3,2,1,2,3,3,3
+R0296,Mostly for business,3,1,3,3,1,3,2,1,2,2,3,1
+R0297,Mostly for personal or leisure travel,1,1,2,2,2,1,2,2,4,4,1,1
+R0298,Mostly for personal or leisure travel,1,4,3,4,4,1,2,2,1,4,4,2
+R0299,Mostly for business,4,1,2,3,1,4,2,2,1,2,1,3
+R0300,Mostly for business,2,1,4,2,1,1,3,4,2,2,1,3
+R0301,Mostly for business,2,3,3,3,2,4,2,4,2,3,1,2
+R0302,Mostly for personal or leisure travel,2,4,3,3,1,4,3,1,2,4,3,4
+R0303,Mostly for business,4,3,3,2,2,1,4,2,4,4,4,3
+R0304,Mostly for personal or leisure travel,4,4,4,2,4,4,4,4,4,4,4,4
+R0305,Mostly for personal or leisure travel,4,2,3,4,2,1,4,4,4,4,4,1
+R0306,Mostly for business,3,3,3,3,1,1,3,1,4,2,3,1
+R0307,Mostly for personal or leisure travel,1,4,4,4,4,2,4,4,4,4,4,4
+R0308,Mostly for personal or leisure travel,1,1,4,4,4,4,4,4,4,4,4,1
+R0309,Mostly for personal or leisure travel,1,1,3,2,1,3,2,2,3,3,3,1
+R0310,Mostly for business,1,4,3,3,4,2,4,2,4,4,2,1
+R0311,Mostly for business,1,1,3,4,4,1,2,2,2,4,4,3
+R0312,Mostly for personal or leisure travel,4,1,3,4,4,1,2,2,2,4,4,2
+R0313,Mostly for business,1,1,3,3,1,2,3,2,2,3,2,1
+R0314,Mostly for personal or leisure travel,4,1,4,4,4,1,4,4,4,3,3,4
+R0315,Mostly for personal or leisure travel,1,2,4,4,4,4,2,1,4,4,4,4
+R0316,Mostly for business,3,3,3,3,2,1,2,4,2,2,1,1
+R0317,Mostly for personal or leisure travel,4,1,4,3,1,3,4,4,4,2,4,2
+R0318,Mostly for personal or leisure travel,4,1,4,3,4,4,4,3,2,4,4,4
+R0319,Mostly for business,3,1,3,3,3,1,2,2,2,1,4,3
+R0320,Mostly for business,2,1,3,4,2,1,4,2,2,4,2,1
+R0321,Mostly for personal or leisure travel,4,4,4,4,4,4,4,4,4,4,4,4
+R0322,Mostly for personal or leisure travel,1,2,3,2,2,4,4,4,1,3,4,4
+R0323,Mostly for personal or leisure travel,4,1,3,3,1,1,4,4,2,4,1,1
+R0324,Mostly for personal or leisure travel,2,4,4,4,4,4,2,2,4,3,4,4
+R0325,Mostly for business,1,3,2,3,1,1,2,2,2,2,1,3
+R0326,Mostly for personal or leisure travel,3,4,3,3,1,4,4,4,1,4,3,4
+R0327,Mostly for personal or leisure travel,4,4,3,4,4,4,4,4,4,4,4,4
+R0328,Mostly for personal or leisure travel,4,2,3,3,1,4,2,4,4,4,4,1
+R0329,Mostly for business,3,1,3,4,2,3,2,2,2,4,3,1
+R0330,Mostly for personal or leisure travel,3,1,3,4,2,4,2,4,2,4,4,1
+R0331,Mostly for business,3,2,3,2,4,4,3,2,2,4,3,1
+R0332,Mostly for personal or leisure travel,4,1,3,4,1,4,2,2,4,2,4,1
+R0333,Mostly for business,1,1,3,4,4,1,2,3,1,4,1,1
+R0334,Mostly for business,1,1,3,3,1,3,3,2,4,4,4,3
+R0335,Mostly for business,1,1,3,3,2,1,3,2,2,4,4,1
+R0336,Mostly for personal or leisure travel,4,1,3,4,2,1,4,3,1,4,2,1
+R0337,Mostly for personal or leisure travel,4,4,3,4,4,4,2,2,4,4,4,2
+R0338,Mostly for personal or leisure travel,4,4,4,3,2,4,2,4,4,2,4,1
+R0339,Mostly for business,2,3,4,3,3,1,2,2,2,4,1,1
+R0340,Mostly for personal or leisure travel,4,1,4,3,4,4,4,4,4,4,4,4
+R0341,Mostly for personal or leisure travel,4,1,3,3,1,1,3,4,4,2,4,1
+R0342,Mostly for personal or leisure travel,1,4,3,4,1,1,4,4,4,4,4,4
+R0343,Mostly for business,1,1,3,3,1,1,2,2,4,3,4,1
+R0344,Mostly for business,2,3,3,3,2,1,2,2,2,2,1,1
+R0345,Mostly for business,2,3,3,3,2,3,2,4,2,2,1,1
+R0346,Mostly for business,1,1,3,3,2,2,4,4,2,2,1,1
+R0347,Mostly for personal or leisure travel,4,4,3,4,4,4,4,4,1,4,2,4
+R0348,Mostly for personal or leisure travel,3,1,3,2,4,4,2,4,2,2,4,1
+R0349,Mostly for personal or leisure travel,1,1,2,2,2,2,3,2,3,3,1,1
+R0350,Mostly for personal or leisure travel,1,4,3,4,1,1,2,2,1,3,4,1
+R0351,Mostly for business,4,1,4,2,4,3,4,2,3,4,3,1
+R0352,Mostly for personal or leisure travel,4,1,3,2,4,2,2,1,1,2,4,4
+R0353,Mostly for personal or leisure travel,1,4,3,2,2,1,4,2,4,4,4,1
+R0354,Mostly for personal or leisure travel,4,4,3,3,4,1,2,4,4,4,4,1
+R0355,Mostly for personal or leisure travel,1,1,3,3,1,1,4,4,1,3,1,4
+R0356,Mostly for business,4,1,3,3,1,1,2,1,4,4,4,2
+R0357,Mostly for personal or leisure travel,3,3,3,3,2,1,3,2,3,3,3,2
+R0358,Mostly for personal or leisure travel,4,1,2,4,4,1,4,4,1,4,2,1
+R0359,Mostly for business,3,1,3,2,2,1,2,2,2,2,1,1
+R0360,Mostly for business,1,1,3,3,2,4,3,2,3,2,4,2
+R0361,Mostly for business,2,1,3,3,2,1,2,2,2,2,1,1
+R0362,Mostly for business,2,1,4,2,3,2,3,2,3,2,1,1
+R0363,Mostly for business,3,1,3,1,4,1,3,2,2,4,1,1
+R0364,Mostly for business,1,1,2,3,2,1,3,2,3,2,1,1
+R0365,Mostly for personal or leisure travel,3,1,3,2,1,3,2,1,1,2,1,1
+R0366,Mostly for personal or leisure travel,1,3,3,3,2,1,2,3,2,4,1,3
+R0367,Mostly for personal or leisure travel,4,1,3,2,2,1,3,3,1,4,4,1
+R0368,Mostly for personal or leisure travel,4,1,3,3,3,1,2,1,1,2,1,4
+R0369,Mostly for personal or leisure travel,4,1,3,3,4,1,4,1,4,3,4,1
+R0370,Mostly for personal or leisure travel,4,4,3,4,1,2,4,2,1,4,4,1
+R0371,Mostly for business,4,2,3,3,2,1,3,3,3,2,3,1
+R0372,Mostly for personal or leisure travel,1,3,2,3,3,1,3,2,2,4,3,1
+R0373,Mostly for personal or leisure travel,4,4,3,4,4,1,4,4,4,4,4,1
+R0374,Mostly for personal or leisure travel,4,4,3,3,2,2,2,4,2,1,1,4
+R0375,Mostly for business,3,1,3,3,2,3,3,2,2,2,3,1
+R0376,Mostly for personal or leisure travel,4,4,3,4,4,4,4,1,4,4,4,1
+R0377,Mostly for business,2,1,3,2,1,3,1,2,2,1,3,1
+R0378,Mostly for business,2,1,3,3,2,4,2,3,1,1,1,3
+R0379,Mostly for personal or leisure travel,1,1,3,1,4,1,3,2,2,3,3,1
+R0380,Mostly for business,3,1,3,3,4,1,2,2,2,1,3,3
+R0381,Mostly for personal or leisure travel,1,4,3,3,4,1,2,4,4,4,1,4
+R0382,Mostly for business,1,3,3,3,2,1,2,1,2,3,1,4
+R0383,Mostly for business,1,4,4,2,2,1,2,2,2,3,4,1
+R0384,Mostly for personal or leisure travel,3,3,4,3,4,4,2,4,4,2,3,1
+R0385,Mostly for personal or leisure travel,4,1,3,3,1,4,4,1,2,4,2,1
+R0386,Mostly for personal or leisure travel,4,1,4,3,1,1,2,2,2,3,1,4
+R0387,Mostly for business,1,1,2,2,1,1,2,4,1,4,1,1
+R0388,Mostly for personal or leisure travel,4,4,3,4,1,1,2,2,1,4,4,1
+R0389,Mostly for personal or leisure travel,4,4,3,4,3,1,2,4,2,4,4,4
+R0390,Mostly for business,1,1,3,3,1,1,3,1,2,1,1,1
+R0391,Mostly for business,1,1,3,3,3,1,2,1,3,3,4,1
+R0392,Mostly for personal or leisure travel,4,4,4,4,4,4,2,4,4,4,4,4
+R0393,Mostly for business,1,3,2,3,2,1,3,2,2,2,1,3
+R0394,Mostly for personal or leisure travel,4,4,4,4,4,1,4,4,1,4,4,1
+R0395,Mostly for personal or leisure travel,4,4,4,3,4,1,3,2,4,1,2,1
+R0396,Mostly for business,2,3,3,3,2,1,2,2,2,2,1,1
+R0397,Mostly for business,3,1,3,1,2,1,2,2,2,2,3,3
+R0398,Mostly for business,2,3,3,4,3,1,2,2,2,3,1,1
+R0399,Mostly for personal or leisure travel,4,4,4,4,1,4,2,4,4,3,4,1
+R0400,Mostly for personal or leisure travel,2,1,3,1,1,1,4,4,4,1,4,4

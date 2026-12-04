@@ -1,0 +1,961 @@
+---
+title: "Phone Conjoint Microwave"
+author:  
+output:
+  html_document:
+    df_print: paged
+    toc: true
+    toc_float: true
+    code_folding: hide
+---
+```{r}
+library(tidyverse)
+# library(GGally)
+library(patchwork)
+```
+
+```{r}
+dat <- read_csv("~/Documents/GitHub/DROPT2/Phone Conjoint - Revised (11/17)_December 4, 2026_10.20.csv")
+
+dat <- dat %>% filter(!is.na(PROLIFIC_PID))
+dat <- dat[-(1:2), ]
+```
+
+
+# Timing
+
+Prolific's reported median time is 14 minutes. It does appear that a couple respondents take close to our estimated time of 20 minutes (~4/10 take 15 minutes or more). But some respondents are faster than the others. 
+
+```{r}
+# Time across entire survey
+dat <- dat %>% mutate(duration_min = as.numeric(`Duration (in seconds)`) / 60) 
+
+ggplot(dat, aes(x = duration_min)) + 
+  geom_histogram(bins = 10, fill = "steelblue", color = "black") + 
+  theme_minimal()
+
+dat %>% summarize(median_time = median(duration_min, na.rm = TRUE))
+dat %>% summarize(mean_time = mean(duration_min, na.rm = TRUE))
+
+#  Long format: one row per respondent x trial
+trials_long <- dat %>%
+  select(PROLIFIC_PID, matches("^RankProcess_all_(RK|CH)_[AB]\\d+$")) %>%
+  mutate(across(-PROLIFIC_PID, as.character)) %>%
+  pivot_longer(
+    -PROLIFIC_PID,
+    names_to      = c("condition", "set", "trial"),
+    names_pattern = "RankProcess_all_(RK|CH)_([AB])(\\d+)",
+    values_to     = "raw"
+  ) %>%
+  filter(!is.na(raw), str_trim(raw) != "") %>%   # drops sets the person didn't see
+  mutate(trial = as.integer(trial))
+
+# One row per {...} event
+events <- trials_long %>%
+  mutate(event = str_extract_all(raw, "\\{[^}]*\\}")) %>%
+  unnest_longer(event, indices_to = "step") %>%
+  mutate(
+    event = str_remove_all(event, "[{}]"),
+    times = str_trim(str_extract(event, "^[^;]*")),       # part before ;
+    order = str_remove_all(str_remove(event, "^[^;]*;"), "\\s")  # part after ;
+  ) %>%
+  separate_wider_delim(times, delim = ",", names = c("start", "end"),
+                       too_few = "align_start") %>%
+  mutate(
+    start   = as.numeric(start),
+    end     = as.numeric(end),
+    is_drag = !is.na(end),               # {0; ...} = starting order, not a drag
+    # order with the empty slot removed, e.g. "4,,2,3,1" -> "4,2,3,1"
+    order_clean = order %>% str_replace_all(",+", ",") %>% str_remove_all("^,|,$")
+  ) %>%
+  group_by(PROLIFIC_PID, condition, set, trial) %>%
+  mutate(changed = is_drag & order_clean != lag(order_clean)) %>%  # drag actually changed the ranking
+  ungroup()
+
+# Per respondent x trial 
+trial_summary <- events %>%
+  group_by(PROLIFIC_PID, condition, set, trial) %>%
+  summarise(
+    n_drags        = sum(is_drag),
+    n_drags_change = sum(changed, na.rm = TRUE),
+    drag_time_ms   = sum(end - start, na.rm = TRUE),   # time spent holding items
+    last_drop_ms   = if (any(is_drag)) max(end, na.rm = TRUE) else NA_real_,
+    final_order    = last(order_clean),
+    .groups = "drop"
+  )
+
+# Per respondent x condition (summed over trials 1-8) 
+cond_summary <- trial_summary %>%
+  group_by(PROLIFIC_PID, condition) %>%
+  summarise(
+    set                = first(set),
+    n_trials           = n(),
+    total_drags        = sum(n_drags),
+    mean_drags_trial   = mean(n_drags),
+    total_drags_change = sum(n_drags_change),
+    total_drag_time_ms = sum(drag_time_ms),
+    total_last_drop_ms = sum(last_drop_ms, na.rm = TRUE),
+    mean_last_drop_ms  = mean(last_drop_ms, na.rm = TRUE),
+    .groups = "drop"
+  )
+
+cond_summary <- cond_summary %>% 
+  mutate(condition = case_when(
+    condition == "CH" ~ "Choice", 
+    condition == "RK" ~ "Rank"
+  ))
+
+means <- cond_summary %>%
+  group_by(condition) %>%
+  summarise(mean_s = mean(total_last_drop_ms/1000, na.rm = TRUE), 
+            mean_drag = mean(mean_drags_trial, na.rm = TRUE), 
+            median_drag = median(mean_drags_trial, na.rm = TRUE), 
+            mean_per_trial_s = mean(mean_last_drop_ms/1000, na.rm = TRUE))
+
+n_bins <- 10
+bw <- diff(range(cond_summary$total_last_drop_s, na.rm = TRUE)) / n_bins
+
+
+cond_summary <- cond_summary %>% mutate(total_last_drop_s = total_last_drop_ms/1000, 
+                                        mean_last_drop_s = mean_last_drop_ms/1000)
+
+# Total time across trials per participant and by condition
+ggplot(cond_summary, aes(x = total_last_drop_s, fill = condition)) +
+  geom_histogram(binwidth = 21.336, alpha = 0.6, colour = "white") +
+  # smooth line: density rescaled to histogram counts
+  geom_density(aes(y = after_stat(count) * 21.336), fill = NA, colour = "black", linewidth = 0.8) +
+  # mean line + label per facet
+  geom_vline(data = means, aes(xintercept = mean_s), linetype = "dashed") +
+  geom_text(data = means,
+            aes(x = mean_s, y = Inf,
+                label = paste0("Mean = ", format(round(mean_s), big.mark = ","), " s")),
+            inherit.aes = FALSE, hjust = -0.05, vjust = 1.5, size = 3.5) +
+  facet_wrap(~ condition) +
+  labs(x = "Total time to last drop (s, summed over trials)", y = "Number of Respondents") +
+  theme_minimal() +
+  theme(legend.position = "none")
+
+# Mean time spent on a trial per participant, by condiition
+
+n_bins <- 10
+bw <- diff(range(cond_summary$mean_last_drop_s, na.rm = TRUE)) / n_bins
+
+ggplot(cond_summary, aes(x = mean_last_drop_s, fill = condition)) +
+  geom_histogram(binwidth = bw, alpha = 0.6, colour = "white") +
+  # smooth line: density rescaled to histogram counts
+  geom_density(aes(y = after_stat(count) * bw), fill = NA, colour = "black", linewidth = 0.8) +
+  # mean line + label per facet
+  geom_vline(data = means, aes(xintercept = mean_per_trial_s), linetype = "dashed") +
+  geom_text(data = means,
+            aes(x = mean_per_trial_s, y = Inf,
+                label = paste0("Mean = ", format(round(mean_per_trial_s), big.mark = ","), " s")),
+            inherit.aes = FALSE, hjust = -0.05, vjust = 1.5, size = 3.5) +
+  facet_wrap(~ condition) +
+  labs(x = "Per-participant mean time for a trial (s)", y = "Number of Respondents") +
+  theme_minimal() +
+  theme(legend.position = "none")
+
+# Mean time spent per trial
+
+# Mean drags per trial per respondent, by condition
+ggplot(cond_summary, aes(mean_drags_trial, fill = condition)) + 
+  geom_histogram() + 
+  geom_vline(data = means, aes(xintercept = mean_drag), linetype = "dashed") +
+  geom_vline(data = means, aes(xintercept = median_drag), linetype = "dotted") +
+  geom_text(data = means,
+            aes(x = mean_drag, y = Inf,
+                label = paste0("Mean = ", round(mean_drag, 1), " drags\n",
+                               "Median = ", round(median_drag, 1), " drags")),
+            inherit.aes = FALSE, hjust = -0.05, vjust = 1.5, size = 3.5, lineheight = 1.1) +
+  facet_wrap(~ condition) +
+  labs(x = "Per-participant mean number of drags", y = "Number of Respondents") +
+  theme_minimal() +
+  theme(legend.position = "none")
+  
+```
+Overall, it seems that respondents spend a fair amount of time on the task (about 10 seconds for trial), and the data imply that they understood the difference between the choice and ranking conditions 
+
+# Order data 
+```{r}
+# Presentation position of each trial 
+order_long <- dat %>%
+  select(PROLIFIC_PID, ends_with("_DO")) %>%          # grabs setA/setB, CH/RK display-order columns
+  mutate(across(-PROLIFIC_PID, as.character)) %>%
+  pivot_longer(-PROLIFIC_PID, names_to = "do_var", values_to = "do") %>%
+  filter(!is.na(do)) %>%
+  mutate(item = str_split(do, "\\|")) %>%
+  unnest_longer(item) %>%
+  filter(str_detect(item, "^(CH|RK)_[AB]\\d+$")) %>%  # drops warmUp, Instr_, Q51
+  group_by(PROLIFIC_PID, do_var) %>%
+  mutate(position = row_number()) %>%                 # 1 = first trial shown
+  ungroup() %>%
+  extract(item, into = c("condition", "set", "trial"),
+          regex = "^(CH|RK)_([AB])(\\d+)$", convert = TRUE) %>%
+  select(PROLIFIC_PID, condition, set, trial, position)
+
+# Attach to trial-level timing 
+trial_summary <- trial_summary %>%
+  left_join(order_long, by = c("PROLIFIC_PID", "condition", "set", "trial"))
+
+#  Mean (± SE) by position within condition
+by_position <- trial_summary %>%
+  group_by(condition, position) %>%
+  summarise(
+    n       = sum(!is.na(last_drop_ms)),
+    mean_s = mean(last_drop_ms / 1000, na.rm = TRUE),
+    se_s   = sd(last_drop_ms / 1000, na.rm = TRUE) / sqrt(n),
+    .groups = "drop"
+  )
+
+by_position <- by_position %>% mutate(condition = 
+                                  case_when(condition == "CH" ~ "Choice", 
+                                            condition == "RK" ~ "Ranking"))
+
+ggplot(by_position, aes(x = position, y = mean_s, color = condition)) +
+  geom_line() +
+  geom_point() +
+  geom_errorbar(aes(ymin = mean_s - se_s, ymax = mean_s + se_s), width = 0.2) +
+  scale_x_continuous(breaks = 1:8) +
+  facet_wrap(~ condition) +
+  labs(x = "Trial position (order shown)", y = "Mean time to last drop (ms)") +
+  theme_minimal() +
+  theme(legend.position = "none")
+```
+```{r}
+# Item lookup: one row per condition x set x trial x item (item = Qualtrics choice ID 1-4)
+items <- read_csv("~/Documents/GitHub/DROPT2/Phone Conjoint - Revised (11/phone_item_lookup.csv",
+                  col_types = cols(trial = "i", item = "i"))
+
+# Final ranking per participant x trial (one row per item)
+# Uses RankProcess_* (logged 200 ms after each drop). RankProcess_all_* is logged
+# before the drop finishes and puts the last-dragged phone on top.
+final_ranks <- dat %>%
+  select(PROLIFIC_PID, matches("^RankProcess_(RK|CH)_[AB]\\d+$")) %>%
+  mutate(across(-PROLIFIC_PID, as.character)) %>%
+  pivot_longer(
+    -PROLIFIC_PID,
+    names_to      = c("condition", "set", "trial"),
+    names_pattern = "RankProcess_(RK|CH)_([AB])(\\d+)",
+    values_to     = "raw"
+  ) %>%
+  filter(!is.na(raw), str_trim(raw) != "") %>%
+  mutate(
+    trial       = as.integer(trial),
+    trial_label = paste0(condition, "_", set, trial),
+    final_order = raw %>%
+      str_extract_all("\\{[^}]*\\}") %>% sapply(last) %>%   # last {...} = final state
+      str_remove_all("[{}\\s]") %>% str_remove("^[^;]*;") %>%
+      str_replace_all(",+", ",") %>% str_remove_all("^,|,$"),
+    item = str_split(final_order, ",")
+  ) %>%
+  unnest_longer(item, indices_to = "rank") %>%              # rank 1 = top position
+  mutate(item = as.integer(item)) %>%
+  left_join(items %>% select(condition, set, trial, item, item_label, price,
+                             battery_h, camera, storage_gb, best_on, is_cheapest, dominated),
+            by = c("condition", "set", "trial", "item"))
+
+# checks: every participant x trial should have 4 items, and every item a label
+final_ranks %>% count(PROLIFIC_PID, trial_label, name = "n_items") %>% count(n_items)
+sum(is.na(final_ranks$item_label))   # should be 0
+
+# Per trial label x item: choice share + mean rank
+item_summary <- final_ranks %>%
+  group_by(condition, set, trial, trial_label, item, item_label, best_on, dominated) %>%
+  summarise(
+    n_resp    = n(),
+    top_share = mean(rank == 1),       # % who put it on top
+    mean_rank = mean(rank),
+    .groups = "drop"
+  ) %>%
+  arrange(condition, set, trial, mean_rank)
+
+# Visualizations
+plot_df <- final_ranks %>%
+  group_by(condition, set, trial, item, item_label, price, dominated) %>%
+  summarise(
+    n         = n(),
+    mean_rank = mean(rank),
+    se_rank   = sd(rank) / sqrt(n),
+    top_share = mean(rank == 1),
+    se_share  = sqrt(top_share * (1 - top_share) / n),
+    .groups = "drop"
+  ) %>%
+  mutate(
+    condition = recode(condition, CH = "Choice", RK = "Ranking"),
+    x_lab = str_replace_all(item_label, " \\| ", "\n"),           # one attribute per line
+    x_lab = if_else(dominated, paste0(x_lab, "\n(dominated)"), x_lab),
+    x_lab = fct_reorder(x_lab, price)                              # cheapest phone on the left
+  )
+
+dodge <- position_dodge(width = 0.5)
+
+#  Mean rank (1 = top, shown at top of axis)
+ggplot(plot_df, aes(x = x_lab, y = mean_rank, colour = condition)) +
+  geom_point(position = dodge, size = 2) +
+  geom_errorbar(aes(ymin = mean_rank - se_rank, ymax = mean_rank + se_rank),
+                position = dodge, width = 0.2) +
+  scale_y_reverse(breaks = 1:4, limits = c(4.3, 0.7)) +
+  facet_wrap(~ set + trial, nrow = 2, scales = "free_x", labeller = label_both) +
+  labs(x = NULL, y = "Mean rank (1 = top)", colour = "Condition",
+       caption = "Cam- / Cam= / Cam+ = below standard / standard / above standard rear camera") +
+  theme_bw(base_size = 9) +
+  theme(legend.position = "bottom")
+
+# Top-choice share
+ggplot(plot_df, aes(x = x_lab, y = top_share, fill = condition)) +
+  geom_col(position = dodge, width = 0.5) +
+  geom_errorbar(aes(ymin = pmax(top_share - se_share, 0),
+                    ymax = top_share + se_share),
+                position = dodge, width = 0.2) +
+  geom_hline(yintercept = 0.25, linetype = "dashed", colour = "grey50") +
+  scale_y_continuous(labels = scales::percent) +
+  facet_wrap(~ set + trial, nrow = 2, scales = "free_x", labeller = label_both) +
+  labs(x = NULL, y = "% ranked on top", fill = "Condition",
+       caption = "Cam- / Cam= / Cam+ = below standard / standard / above standard rear camera") +
+  theme_bw(base_size = 9) +
+  theme(legend.position = "bottom")
+```
+
+# Debrief Questions
+```{r}
+# On a scale of 1-7, how much effort did you put into the Choosing|Ranking condition, compared to other surveys?
+# Choosing condition
+as.numeric(dat$Q68_1)
+mean(as.numeric(dat$Q68_1))
+# Ranking condition
+as.numeric(dat$Q68_2)
+mean(as.numeric(dat$Q68_2)) # people report putting slightly more effort into ranking vs. choosing.
+
+# What did you find confusing about the survey?
+dat$open_confuse # no one reported finding anything confusing
+
+# What did you find tedious about the survey?
+dat$Q64 # only one respondent mentioned the repetitiveness of the screens
+
+# Is there anything else we should no?
+dat$Q70 # no comments suggesting any difficulties understanding the survey, technical hiccups, etc.
+
+# What do you think the purpose of the study is?
+dat$Q69 # most feel the purpose is to see what features of a smartphone people care about. Some mentioned effort across different formats.
+```
+
+There are no big red flags from the open ended responses -- no major complaints. 
+In this larger sample, some participants seem to even report enjoying this study and/or finding it helpful in informing their preferences...
+
+# Reported importance of each attribute (each attribute's importance summed to 100)
+```{r}
+dat %>%
+  select(starts_with("attribute_sum_")) %>%
+  mutate(across(everything(), as.numeric)) %>%   # Qualtrics columns come in as character
+  pivot_longer(everything(), names_to = "attribute", values_to = "value") %>%
+  group_by(attribute) %>%
+  summarise(mean = mean(value, na.rm = TRUE),
+            se   = sd(value, na.rm = TRUE) / sqrt(sum(!is.na(value)))) %>% 
+  mutate(attribute = case_when(
+    attribute == "attribute_sum_4" ~ "Price", 
+    attribute == "attribute_sum_5" ~ "Battery Life", 
+    attribute == "attribute_sum_6" ~ "Rear Camera Quality", 
+    attribute == "attribute_sum_7" ~ "Storage"
+  )) %>%
+  ggplot(aes(x = attribute, y = mean, fill = attribute)) +
+  geom_col() +
+  geom_errorbar(aes(ymin = mean - se, ymax = mean + se), width = 0.2) +
+  labs(x = NULL, y = "Mean Reported Importance (out of 100)") +
+  theme_minimal()
+```
+On average, price is reported to matter significantly more than the other features. The importance of the other features is relatively equal. Consider narrowing gap between price's attribute levels?  
+
+# Ranking & Timing Data: Exploratory Analysis
+```{r}
+# Parsing through the ranking data
+##this is copy and pasted code from the osf materials
+### DROPT Function Script ###
+
+# Standalone script for processing DROPT data from one or more rank-order questions.
+# Users can source this file directly and call process_dropt_sequence().
+#
+# Find more detailed documentation and the main DROPT manuscript on the OSF:
+# https://osf.io/vaycw/overview?view_only=f7fe74ff872546cf8fc6841c94ed93c4
+#
+# This script processes DROPT data recorded by the JavaScript. The 
+# JavaScript writes all DROPT rank-order tasks into one shared
+# embedded-data field, with chronological task ids: DROPT1, DROPT2, DROPT3, etc.
+#
+# Required Qualtrics Embedded Data fields:
+#   DROPT_RankProcess
+#   DROPT_TaskMetadata
+#   DROPT_TaskCount
+#   DROPT_Submitted
+#
+# Main log entry format:
+#   {DROPT1|0|NA|1,2,3,4,5}
+#   {DROPT1|423,890|3|1,2,4,3,5}
+#
+# Entry fields are:
+#   {task_id|timing|item_moved|current_order}
+#
+# Metadata entry format:
+#   {DROPT1|QID12|1,2,3,4,5}
+#
+# The script does not assume five options. The item ids and number of options
+# are inferred separately for each respondent and DROPT task from the initial
+# recorded order. This also allows a survey to contain multiple DROPT rank-order
+# questions, including questions with different numbers of options.
+#
+# Important for randomized answer options:
+#   item_id is the actual Qualtrics choice id captured by JavaScript.
+#   item.f is a stable label derived from item_id, e.g., item_id == 4 -> Item_4.
+#   item_initial_position records where that item appeared in the respondent's
+#   randomized initial order. Thus, if item_id 5 appeared first, item_initial_position
+#   is 1 and item.f is Item_5.
+#
+# Output:
+#   DROPT.df: one row per respondent x DROPT task x item
+#   Columns include task_id, question_id, item_id, item.f, item_initial_position,
+#   n_options, drag_count, order, drag_time_ms, distance, and distance.r.
+
+# library(tidyverse)
+# 
+# ### Optional: read data exported from Qualtrics ###
+# 
+# read_dropt_csv <- function(path, remove_qualtrics_header_rows = TRUE) {
+#   dat <- read.csv(path, check.names = FALSE, stringsAsFactors = FALSE)
+# 
+#   # Qualtrics .csv exports often include two non-data rows after the column names.
+#   # Set remove_qualtrics_header_rows = FALSE if your file has already been cleaned.
+#   if (remove_qualtrics_header_rows && nrow(dat) >= 3) {
+#     dat <- dat %>% dplyr::slice(3:n())
+#   }
+# 
+#   dat
+# }
+
+### Helper functions ###
+
+split_order_vec <- function(x) {
+  x <- stringr::str_trim(as.character(x))
+  x[x == ""] <- NA_character_
+  stringr::str_split(x, "\\s*,\\s*")
+}
+
+valid_order_vector <- function(x) {
+  if (is.null(x)) return(FALSE)
+  x <- as.character(x)
+  if (length(x) < 2) return(FALSE)
+  if (any(is.na(x)) || any(x == "")) return(FALSE)
+  length(unique(x)) == length(x)
+}
+
+same_item_set <- function(x, y) {
+  x <- as.character(x)
+  y <- as.character(y)
+  length(x) == length(y) && setequal(x, y)
+}
+
+parse_timing_start <- function(timing) {
+  timing <- stringr::str_trim(as.character(timing))
+  parts <- stringr::str_split_fixed(timing, "\\s*,\\s*", 2)
+  out <- parts[, 1]
+  out[timing == "0" | out == ""] <- NA_character_
+  suppressWarnings(as.numeric(out))
+}
+
+parse_timing_end <- function(timing) {
+  timing <- stringr::str_trim(as.character(timing))
+  parts <- stringr::str_split_fixed(timing, "\\s*,\\s*", 2)
+  out <- parts[, 2]
+  out[timing == "0" | out == ""] <- NA_character_
+  suppressWarnings(as.numeric(out))
+}
+
+parse_task_number <- function(task_id) {
+  suppressWarnings(as.integer(stringr::str_extract(as.character(task_id), "\\d+")))
+}
+
+sort_item_id_numeric_first <- function(item_id) {
+  suppressWarnings(as.numeric(as.character(item_id)))
+}
+
+### Parse the cumulative DROPT process log ###
+
+parse_dropt_log <- function(data,
+                            log_col = "DROPT_RankProcess",
+                            response_id_col = "ResponseId",
+                            malformed_action = c("drop_task", "error"),
+                            verbose = TRUE) {
+  malformed_action <- match.arg(malformed_action)
+
+  if (!response_id_col %in% names(data)) {
+    stop("Could not find response id column: ", response_id_col)
+  }
+  if (!log_col %in% names(data)) {
+    stop("Could not find DROPT log column: ", log_col)
+  }
+
+  parsed <- data %>%
+    dplyr::transmute(
+      ResponseId = .data[[response_id_col]],
+      raw_log_full = as.character(.data[[log_col]])
+    ) %>%
+    dplyr::filter(!is.na(raw_log_full), stringr::str_trim(raw_log_full) != "") %>%
+    # This keeps the original script's simple braced-entry format but avoids
+    # assuming a fixed number of options or a fixed number of DROPT questions.
+    tidyr::separate_rows(raw_log_full, sep = "\\}") %>%
+    dplyr::mutate(
+      raw_log = stringr::str_remove_all(raw_log_full, "[{}]"),
+      raw_log = stringr::str_trim(raw_log)
+    ) %>%
+    dplyr::filter(raw_log != "") %>%
+    dplyr::group_by(ResponseId) %>%
+    dplyr::mutate(entry_index = dplyr::row_number()) %>%
+    dplyr::ungroup() %>%
+    dplyr::mutate(parts = stringr::str_split(raw_log, "\\|", simplify = FALSE)) %>%
+    dplyr::mutate(
+      n_parts = purrr::map_int(parts, length),
+      task_id = purrr::map_chr(parts, ~ if (length(.x) >= 1) stringr::str_trim(.x[[1]]) else NA_character_),
+      timing = purrr::map_chr(parts, ~ if (length(.x) >= 2) stringr::str_trim(.x[[2]]) else NA_character_),
+      item_moved = purrr::map_chr(parts, ~ if (length(.x) >= 3) stringr::str_trim(.x[[3]]) else NA_character_),
+      order = purrr::map_chr(parts, ~ if (length(.x) >= 4) stringr::str_trim(paste(.x[4:length(.x)], collapse = "|")) else NA_character_)
+    ) %>%
+    dplyr::select(-parts, -raw_log_full) %>%
+    dplyr::mutate(
+      task_id = stringr::str_trim(task_id),
+      task_num = parse_task_number(task_id),
+      timing = stringr::str_trim(timing),
+      item_moved = stringr::str_trim(item_moved),
+      item_moved = dplyr::na_if(item_moved, "NA"),
+      item_moved = dplyr::na_if(item_moved, ""),
+      order = stringr::str_trim(order),
+      order_clean = stringr::str_replace_all(order, "\\s+", ""),
+      order_list = split_order_vec(order),
+      valid_entry_format = !is.na(task_id) & task_id != "" & n_parts >= 4,
+      valid_order = purrr::map_lgl(order_list, valid_order_vector),
+      drag_start = parse_timing_start(timing),
+      drag_end = parse_timing_end(timing),
+      valid_timing = timing == "0" | (!is.na(drag_start) & !is.na(drag_end) & drag_end >= drag_start)
+    ) %>%
+    dplyr::arrange(ResponseId, task_num, task_id, entry_index)
+
+  if (nrow(parsed) == 0) {
+    empty_diag <- tibble::tibble(
+      ResponseId = character(),
+      task_id = character(),
+      problem = character(),
+      n_bad_entries = integer()
+    )
+    attr(parsed, "malformed_entries") <- empty_diag
+    attr(parsed, "malformed_tasks") <- empty_diag
+    return(parsed)
+  }
+
+  parsed <- parsed %>%
+    dplyr::group_by(ResponseId, task_id) %>%
+    dplyr::mutate(
+      # Store the initial item set as a list-column so it is repeated once per
+      # row in the respondent-task group. This is deliberately separate from
+      # item order: randomized display order is preserved in step 0, but later
+      # process entries should contain the same set of items.
+      initial_order_list = list(order_list[[1]]),
+      order_matches_initial_item_set = purrr::map2_lgl(order_list, initial_order_list, same_item_set),
+      moved_item_valid = purrr::map2_lgl(
+        item_moved,
+        initial_order_list,
+        ~ if (is.na(.x)) FALSE else .x %in% .y
+      ),
+      moved_item_valid = dplyr::if_else(timing == "0" & is.na(item_moved), TRUE, moved_item_valid),
+      valid_entry = valid_entry_format & valid_order & valid_timing &
+        order_matches_initial_item_set & moved_item_valid
+    ) %>%
+    dplyr::ungroup()
+
+  malformed_entries <- parsed %>%
+    dplyr::filter(!valid_entry) %>%
+    dplyr::mutate(problem = dplyr::case_when(
+      !valid_entry_format ~ "entry does not have four fields: task_id|timing|item_moved|order",
+      !valid_order ~ "order is missing, duplicated, or has fewer than two items",
+      !valid_timing ~ "timing is malformed or drag_end is earlier than drag_start",
+      !order_matches_initial_item_set ~ "item set changed within the same respondent-task",
+      !moved_item_valid ~ "moved item is missing or not present in the task's initial item set",
+      TRUE ~ "unknown parsing problem"
+    )) %>%
+    dplyr::select(ResponseId, task_id, task_num, entry_index, raw_log, problem)
+
+  malformed_tasks <- malformed_entries %>%
+    dplyr::count(ResponseId, task_id, problem, name = "n_bad_entries")
+
+  if (nrow(malformed_tasks) > 0) {
+    msg <- paste0(
+      "Found ", nrow(malformed_tasks),
+      " respondent-task/problem combination(s) with malformed DROPT logs."
+    )
+
+    if (malformed_action == "error") {
+      print(utils::head(malformed_entries, 20))
+      stop(msg, " Set malformed_action = 'drop_task' to drop affected respondent-task logs.")
+    }
+
+    if (verbose) {
+      warning(msg, " Affected respondent-task logs were dropped. Use return_intermediate = TRUE to inspect DroppedTasks.df and MalformedEntries.df.", call. = FALSE)
+    }
+  }
+
+  bad_response_tasks <- malformed_entries %>%
+    dplyr::distinct(ResponseId, task_id)
+
+  parsed_clean <- parsed %>%
+    dplyr::anti_join(bad_response_tasks, by = c("ResponseId", "task_id")) %>%
+    dplyr::arrange(ResponseId, task_num, task_id, entry_index) %>%
+    dplyr::group_by(ResponseId, task_id) %>%
+    dplyr::mutate(
+      previous_order_clean = dplyr::lag(order_clean),
+      order_changed_from_previous = is.na(previous_order_clean) | order_clean != previous_order_clean
+    ) %>%
+    # Keep the first state for each task, then keep only real order changes.
+    # This protects against accidental duplicate initial states and no-change
+    # touches if they appear in test logs.
+    dplyr::filter(dplyr::row_number() == 1L | order_changed_from_previous) %>%
+    dplyr::mutate(step = dplyr::row_number() - 1L) %>%
+    dplyr::ungroup() %>%
+    dplyr::select(ResponseId, task_id, task_num, step, entry_index, timing,
+                  drag_start, drag_end, item_moved, order, order_clean,
+                  order_list, valid_entry, dplyr::everything(),
+                  -previous_order_clean, -order_changed_from_previous,
+                  -valid_entry_format, -valid_order, -valid_timing,
+                  -order_matches_initial_item_set, -moved_item_valid,
+                  -initial_order_list)
+
+  attr(parsed_clean, "malformed_entries") <- malformed_entries
+  attr(parsed_clean, "malformed_tasks") <- malformed_tasks
+
+  parsed_clean
+}
+
+### Parse task metadata ###
+
+parse_dropt_metadata <- function(data,
+                                 metadata_col = "DROPT_TaskMetadata",
+                                 response_id_col = "ResponseId") {
+  if (!response_id_col %in% names(data) || !metadata_col %in% names(data)) {
+    return(tibble::tibble(
+      ResponseId = character(),
+      task_id = character(),
+      task_num = integer(),
+      question_id = character(),
+      metadata_item_ids = character()
+    ))
+  }
+
+  data %>%
+    dplyr::transmute(
+      ResponseId = .data[[response_id_col]],
+      raw_metadata = as.character(.data[[metadata_col]])
+    ) %>%
+    dplyr::filter(!is.na(raw_metadata), stringr::str_trim(raw_metadata) != "") %>%
+    tidyr::separate_rows(raw_metadata, sep = "\\}") %>%
+    dplyr::mutate(
+      raw_metadata = stringr::str_remove_all(raw_metadata, "[{}]"),
+      raw_metadata = stringr::str_trim(raw_metadata)
+    ) %>%
+    dplyr::filter(raw_metadata != "") %>%
+    tidyr::separate(raw_metadata,
+                    into = c("task_id", "question_id", "metadata_item_ids"),
+                    sep = "\\|",
+                    fill = "right",
+                    extra = "merge") %>%
+    dplyr::mutate(
+      dplyr::across(c(task_id, question_id, metadata_item_ids), stringr::str_trim),
+      task_num = parse_task_number(task_id)
+    ) %>%
+    dplyr::arrange(ResponseId, task_num, task_id) %>%
+    dplyr::distinct(ResponseId, task_id, .keep_all = TRUE)
+}
+
+### Build a respondent x task x item grid ###
+
+make_item_grid <- function(process_log) {
+  process_log %>%
+    dplyr::filter(step == 0) %>%
+    dplyr::group_by(ResponseId, task_id) %>%
+    dplyr::slice(1) %>%
+    dplyr::ungroup() %>%
+    dplyr::select(ResponseId, task_id, task_num, order_list) %>%
+    tidyr::unnest_longer(order_list, values_to = "item_id") %>%
+    dplyr::mutate(
+      item_id = as.character(item_id),
+      item_sort_numeric = sort_item_id_numeric_first(item_id)
+    ) %>%
+    dplyr::group_by(ResponseId, task_id) %>%
+    dplyr::mutate(
+      # Displayed starting position for this respondent and task. This is the
+      # randomized initial position if Qualtrics randomizes answer options.
+      # Example: if the initial order is 5,1,2, then item_id 5 gets
+      # item_initial_position = 1.
+      item_initial_position = dplyr::row_number(),
+      n_options = dplyr::n(),
+
+      # Stable item label: this tracks the actual Qualtrics item id, not the
+      # randomized display position. Example: item_id 5 is Item_5 even if it
+      # was displayed first.
+      item.f = paste0("Item_", item_id)
+    ) %>%
+    dplyr::ungroup()
+}
+
+### Compute DROPT measures ###
+
+compute_drag_count <- function(process_log, item_grid) {
+  counts <- process_log %>%
+    dplyr::filter(step != 0, !is.na(item_moved)) %>%
+    dplyr::count(ResponseId, task_id, item_id = item_moved, name = "drag_count")
+
+  item_grid %>%
+    dplyr::left_join(counts, by = c("ResponseId", "task_id", "item_id")) %>%
+    dplyr::mutate(drag_count = tidyr::replace_na(drag_count, 0L)) %>%
+    dplyr::select(ResponseId, task_id, item_id, item.f, item_initial_position,
+                  n_options, drag_count, item_sort_numeric)
+}
+
+compute_drag_order <- function(process_log,
+                               item_grid,
+                               untouched_order = c("max_observed_plus_one", "max_possible", "NA")) {
+  untouched_order <- match.arg(untouched_order)
+
+  first_touches <- process_log %>%
+    dplyr::filter(step != 0, !is.na(item_moved)) %>%
+    dplyr::arrange(ResponseId, task_num, task_id, step) %>%
+    dplyr::group_by(ResponseId, task_id, item_id = item_moved) %>%
+    dplyr::slice(1) %>%
+    dplyr::ungroup() %>%
+    dplyr::group_by(ResponseId, task_id) %>%
+    dplyr::arrange(step, .by_group = TRUE) %>%
+    dplyr::mutate(order = dplyr::row_number()) %>%
+    dplyr::ungroup() %>%
+    dplyr::select(ResponseId, task_id, item_id, order)
+
+  max_touches <- first_touches %>%
+    dplyr::group_by(ResponseId, task_id) %>%
+    dplyr::summarise(max_order = max(order, na.rm = TRUE), .groups = "drop")
+
+  out <- item_grid %>%
+    dplyr::left_join(first_touches, by = c("ResponseId", "task_id", "item_id")) %>%
+    dplyr::left_join(max_touches, by = c("ResponseId", "task_id")) %>%
+    dplyr::mutate(max_order = tidyr::replace_na(max_order, 0L))
+
+  if (untouched_order == "max_observed_plus_one") {
+    out <- out %>%
+      dplyr::mutate(order = dplyr::if_else(is.na(order), max_order + 1L, order))
+  } else if (untouched_order == "max_possible") {
+    out <- out %>%
+      dplyr::mutate(order = dplyr::if_else(is.na(order), as.integer(n_options), order))
+  } else {
+    out <- out %>%
+      dplyr::mutate(order = as.integer(order))
+  }
+
+  out %>%
+    dplyr::select(ResponseId, task_id, item_id, order)
+}
+
+compute_drag_distance <- function(process_log, item_grid) {
+  positions <- process_log %>%
+    dplyr::select(ResponseId, task_id, task_num, step, drag_start, drag_end,
+                  item_moved, order_list) %>%
+    tidyr::unnest_longer(order_list, values_to = "item_id") %>%
+    dplyr::mutate(item_id = as.character(item_id)) %>%
+    dplyr::group_by(ResponseId, task_id, step) %>%
+    dplyr::mutate(current_position = dplyr::row_number()) %>%
+    dplyr::ungroup() %>%
+    dplyr::arrange(ResponseId, task_num, task_id, item_id, step) %>%
+    dplyr::group_by(ResponseId, task_id, item_id) %>%
+    dplyr::mutate(last_position = dplyr::lag(current_position)) %>%
+    dplyr::ungroup()
+
+  first_distances <- positions %>%
+    dplyr::filter(step != 0, !is.na(item_moved), item_id == item_moved) %>%
+    dplyr::mutate(
+      distance = current_position - last_position,
+      distance.r = -1 * distance,
+      drag_time_ms = drag_end - drag_start
+    ) %>%
+    dplyr::arrange(ResponseId, task_num, task_id, step) %>%
+    dplyr::group_by(ResponseId, task_id, item_id) %>%
+    dplyr::slice(1) %>%
+    dplyr::ungroup() %>%
+    dplyr::select(ResponseId, task_id, item_id, drag_time_ms, distance, distance.r)
+
+  item_grid %>%
+    dplyr::left_join(first_distances, by = c("ResponseId", "task_id", "item_id")) %>%
+    dplyr::mutate(
+      distance = tidyr::replace_na(distance, 0L),
+      distance.r = tidyr::replace_na(distance.r, 0L)
+    ) %>%
+    dplyr::select(ResponseId, task_id, item_id, drag_time_ms, distance, distance.r)
+}
+
+### Main function ###
+
+process_dropt_sequence <- function(data,
+                                   response_id_col = "ResponseId",
+                                   process_col = "DROPT_RankProcess",
+                                   metadata_col = "DROPT_TaskMetadata",
+                                   untouched_order = c("max_observed_plus_one", "max_possible", "NA"),
+                                   malformed_action = c("drop_task", "error"),
+                                   return_intermediate = FALSE,
+                                   verbose = TRUE) {
+  untouched_order <- match.arg(untouched_order)
+  malformed_action <- match.arg(malformed_action)
+
+  process_log <- parse_dropt_log(
+    data = data,
+    log_col = process_col,
+    response_id_col = response_id_col,
+    malformed_action = malformed_action,
+    verbose = verbose
+  )
+
+  malformed_entries <- attr(process_log, "malformed_entries")
+  malformed_tasks <- attr(process_log, "malformed_tasks")
+
+  metadata <- parse_dropt_metadata(
+    data = data,
+    metadata_col = metadata_col,
+    response_id_col = response_id_col
+  )
+
+  item_grid <- make_item_grid(process_log)
+
+  Count.df <- compute_drag_count(process_log, item_grid)
+  Order.df <- compute_drag_order(process_log, item_grid, untouched_order = untouched_order)
+  Distance.df <- compute_drag_distance(process_log, item_grid)
+
+  DROPT.df <- Count.df %>%
+    dplyr::left_join(Order.df, by = c("ResponseId", "task_id", "item_id")) %>%
+    dplyr::left_join(Distance.df, by = c("ResponseId", "task_id", "item_id")) %>%
+    dplyr::left_join(
+      metadata %>% dplyr::select(ResponseId, task_id, question_id),
+      by = c("ResponseId", "task_id")
+    ) %>%
+    dplyr::mutate(
+      task_num = parse_task_number(task_id),
+      item_sort_numeric = sort_item_id_numeric_first(item_id)
+    ) %>%
+    dplyr::select(ResponseId, task_id, question_id, item_id, item.f,
+                  item_initial_position, n_options, drag_count, order,
+                  drag_time_ms, distance, distance.r,
+                  task_num, item_sort_numeric) %>%
+    # Sort by actual item id within each respondent-task, not by randomized
+    # initial display position. This gives Item_1, Item_2, Item_3, etc.
+    dplyr::arrange(ResponseId, task_num, task_id,
+                   is.na(item_sort_numeric), item_sort_numeric, item_id) %>%
+    dplyr::select(-task_num, -item_sort_numeric)
+
+  if (return_intermediate) {
+    return(list(
+      DROPT.df = DROPT.df,
+      RankProcess.df = process_log,
+      TaskMetadata.df = metadata,
+      ItemGrid.df = item_grid,
+      Count.df = Count.df,
+      Order.df = Order.df,
+      Distance.df = Distance.df,
+      MalformedEntries.df = malformed_entries,
+      DroppedTasks.df = malformed_tasks
+    ))
+  }
+
+  DROPT.df
+}
+```
+
+```{r}
+## Reformatting dat to fit what the function expects
+### Convert Qualtrics per-trial DROPT columns into the format process_dropt_sequence() expects ###
+# Input columns:  RankProcess_<trial>      e.g. "{0; 3,1,2,4} {10360, 11459; 4,3,1,2}"
+#                 RankProcess_all_<trial>  (optional; first element of each entry = dragged item)
+# Output column:  DROPT_RankProcess        e.g. "{CH_A1|0|NA|3,1,2,4}{CH_A1|10360,11459|4|4,3,1,2}"
+
+parse_qx_entries <- function(x) {
+  m <- str_match_all(x, "\\{([^;{}]*);([^{}]*)\\}")[[1]]
+  tibble(timing = str_remove_all(m[, 2], "\\s"),
+         order  = str_remove_all(m[, 3], "\\s"))
+}
+
+# Which item, if taken out of both orders, leaves them identical?
+# Unique answer for any move of 2+ positions; two answers for an adjacent swap.
+infer_moved_item <- function(prev, cur) {
+  p <- str_split_1(prev, ",")
+  c <- str_split_1(cur, ",")
+  if (!setequal(p, c) || length(p) != length(c)) return(NA_character_)
+  cand <- p[map_lgl(p, ~ which(p == .x) != which(c == .x) &&
+                          identical(p[p != .x], c[c != .x]))]
+  if (length(cand) == 1) cand else NA_character_
+}
+
+qualtrics_to_dropt <- function(dat,
+                               response_id_col = "ResponseId",
+                               trial_pattern = "^RankProcess_(CH|RK)_") {
+  # Formatting only. If the moved item of a drag step cannot be identified,
+  # it is written as NA, and process_dropt_sequence() drops that trial.
+  trial_cols <- str_subset(names(dat), trial_pattern)
+  all_cols   <- str_subset(names(dat), "^RankProcess_all_")
+
+  steps <- dat %>%
+    select(ResponseId = all_of(response_id_col), all_of(trial_cols)) %>%
+    mutate(across(-ResponseId, as.character)) %>%
+    pivot_longer(-ResponseId, names_to = "trial",
+                 names_prefix = "RankProcess_", values_to = "log") %>%
+    filter(!is.na(log), str_trim(log) != "") %>%
+    mutate(entries = map(log, parse_qx_entries)) %>%
+    select(-log) %>%
+    unnest(entries) %>%
+    filter(!str_detect(order, "\\*")) %>%          # drop the "{time; order *}" submit marker
+    group_by(ResponseId, trial) %>%
+    mutate(item_inferred = map2_chr(lag(order), order,
+                                    ~ if (is.na(.x)) NA_character_ else infer_moved_item(.x, .y))) %>%
+    ungroup()
+
+  # Dragged item recorded in RankProcess_all_ (first element), matched on timing
+  if (length(all_cols) > 0) {
+    from_all <- dat %>%
+      select(ResponseId = all_of(response_id_col), all_of(all_cols)) %>%
+      mutate(across(-ResponseId, as.character)) %>%
+      pivot_longer(-ResponseId, names_to = "trial",
+                   names_prefix = "RankProcess_all_", values_to = "log") %>%
+      filter(!is.na(log), str_trim(log) != "") %>%
+      mutate(entries = map(log, parse_qx_entries)) %>%
+      select(-log) %>%
+      unnest(entries) %>%
+      filter(timing != "0", !str_detect(order, "\\*")) %>%
+      transmute(ResponseId, trial, timing,
+                item_all = str_extract(order, "^[^,]+")) %>%
+      distinct(ResponseId, trial, timing, .keep_all = TRUE)
+    steps <- steps %>% left_join(from_all, by = c("ResponseId", "trial", "timing"))
+  } else {
+    steps <- steps %>% mutate(item_all = NA_character_)
+  }
+
+  steps <- steps %>%
+    mutate(item_moved = case_when(timing == "0" ~ NA_character_,
+                                  !is.na(item_all) ~ item_all,
+                                  TRUE ~ item_inferred))
+
+  out <- steps %>%
+    mutate(entry = paste0("{", trial, "|", timing, "|",
+                          coalesce(item_moved, "NA"), "|", order, "}")) %>%
+    group_by(ResponseId) %>%
+    summarise(DROPT_RankProcess = paste0(entry, collapse = ""), .groups = "drop")
+
+  out
+}
+
+dat_dropt <- qualtrics_to_dropt(dat)
+
+rank_df <- process_dropt_sequence(dat_dropt, return_intermediate = TRUE)
+```
+
+## Individual drag trajectories
+Drag trajectories for single respondents for one ranking trial and one choice trial
+```{r}
+
+```
+

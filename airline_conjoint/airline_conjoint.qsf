@@ -1,0 +1,1032 @@
+{
+ "SurveyEntry": {
+  "SurveyID": "SV_airlineConjoint",
+  "SurveyName": "Airline Ticket Conjoint (12 tasks, 3 alts + none)",
+  "SurveyDescription": null,
+  "SurveyOwnerID": "UR_airlineConjoint",
+  "SurveyBrandID": "brand",
+  "DivisionID": null,
+  "SurveyLanguage": "EN",
+  "SurveyActiveResponseSet": "RS_sLjQnGy9MbKV3r",
+  "SurveyStatus": "Inactive",
+  "SurveyStartDate": "0000-00-00 00:00:00",
+  "SurveyExpirationDate": "0000-00-00 00:00:00",
+  "SurveyCreationDate": "2026-08-26 00:00:00",
+  "CreatorID": "UR_airlineConjoint",
+  "LastModified": "2026-08-26 00:00:00",
+  "LastAccessed": "0000-00-00 00:00:00",
+  "LastActivated": "0000-00-00 00:00:00",
+  "Deleted": null
+ },
+ "SurveyElements": [
+  {
+   "SurveyID": "SV_airlineConjoint",
+   "Element": "BL",
+   "PrimaryAttribute": "Survey Blocks",
+   "SecondaryAttribute": null,
+   "TertiaryAttribute": null,
+   "Payload": {
+    "1": {
+     "Type": "Default",
+     "SubType": "",
+     "Description": "Introduction",
+     "ID": "BL_intro",
+     "BlockElements": [
+      {
+       "Type": "Question",
+       "QuestionID": "QID1"
+      },
+      {
+       "Type": "Page Break"
+      },
+      {
+       "Type": "Question",
+       "QuestionID": "QID2"
+      }
+     ],
+     "Options": {
+      "BlockLocking": "false",
+      "RandomizeQuestions": "false",
+      "BlockVisibility": "Expanded"
+     }
+    },
+    "2": {
+     "Type": "Standard",
+     "SubType": "",
+     "Description": "Choice Tasks",
+     "ID": "BL_tasks",
+     "BlockElements": [
+      {
+       "Type": "Question",
+       "QuestionID": "QID101"
+      },
+      {
+       "Type": "Page Break"
+      },
+      {
+       "Type": "Question",
+       "QuestionID": "QID102"
+      },
+      {
+       "Type": "Page Break"
+      },
+      {
+       "Type": "Question",
+       "QuestionID": "QID103"
+      },
+      {
+       "Type": "Page Break"
+      },
+      {
+       "Type": "Question",
+       "QuestionID": "QID104"
+      },
+      {
+       "Type": "Page Break"
+      },
+      {
+       "Type": "Question",
+       "QuestionID": "QID105"
+      },
+      {
+       "Type": "Page Break"
+      },
+      {
+       "Type": "Question",
+       "QuestionID": "QID106"
+      },
+      {
+       "Type": "Page Break"
+      },
+      {
+       "Type": "Question",
+       "QuestionID": "QID107"
+      },
+      {
+       "Type": "Page Break"
+      },
+      {
+       "Type": "Question",
+       "QuestionID": "QID108"
+      },
+      {
+       "Type": "Page Break"
+      },
+      {
+       "Type": "Question",
+       "QuestionID": "QID109"
+      },
+      {
+       "Type": "Page Break"
+      },
+      {
+       "Type": "Question",
+       "QuestionID": "QID110"
+      },
+      {
+       "Type": "Page Break"
+      },
+      {
+       "Type": "Question",
+       "QuestionID": "QID111"
+      },
+      {
+       "Type": "Page Break"
+      },
+      {
+       "Type": "Question",
+       "QuestionID": "QID112"
+      }
+     ],
+     "Options": {
+      "BlockLocking": "false",
+      "RandomizeQuestions": "false",
+      "BlockVisibility": "Expanded"
+     }
+    }
+   }
+  },
+  {
+   "SurveyID": "SV_airlineConjoint",
+   "Element": "FL",
+   "PrimaryAttribute": "Survey Flow",
+   "SecondaryAttribute": null,
+   "TertiaryAttribute": null,
+   "Payload": {
+    "Type": "Root",
+    "FlowID": "FL_1",
+    "Properties": {
+     "Count": 3
+    },
+    "Flow": [
+     {
+      "Type": "Block",
+      "ID": "BL_intro",
+      "FlowID": "FL_2",
+      "Autofill": []
+     },
+     {
+      "Type": "Block",
+      "ID": "BL_tasks",
+      "FlowID": "FL_3",
+      "Autofill": []
+     }
+    ]
+   }
+  },
+  {
+   "SurveyID": "SV_airlineConjoint",
+   "Element": "SO",
+   "PrimaryAttribute": "Survey Options",
+   "SecondaryAttribute": null,
+   "TertiaryAttribute": null,
+   "Payload": {
+    "BackButton": "true",
+    "SaveAndContinue": "true",
+    "SurveyProtection": "PublicSurvey",
+    "BallotBoxStuffingPrevention": "false",
+    "NoIndex": "Yes",
+    "SecureResponseFiles": "true",
+    "SurveyExpiration": "None",
+    "SurveyTermination": "DefaultMessage",
+    "Header": "",
+    "Footer": "",
+    "ProgressBarDisplay": "VerboseText",
+    "PartialData": "+1 week",
+    "ValidationMessage": null,
+    "PreviousButton": " &larr; ",
+    "NextButton": " &rarr; ",
+    "SurveyTitle": "Airline Ticket Conjoint",
+    "SkinLibrary": "qualtrics",
+    "SkinType": "templated",
+    "Skin": {
+     "brandingId": null,
+     "templateId": "*base",
+     "overrides": null
+    },
+    "NewScoring": 1,
+    "EmailThankYou": "false",
+    "ThankYouEmailMessageLibrary": null,
+    "InactiveSurvey": "DefaultMessage",
+    "PartialDeletion": null,
+    "AnonymizeResponse": "No",
+    "RecaptchaV3": "false",
+    "SurveyMetaDescription": "Airline ticket conjoint"
+   }
+  },
+  {
+   "SurveyID": "SV_airlineConjoint",
+   "Element": "QC",
+   "PrimaryAttribute": "Survey Question Count",
+   "SecondaryAttribute": "14",
+   "TertiaryAttribute": null,
+   "Payload": null
+  },
+  {
+   "SurveyID": "SV_airlineConjoint",
+   "Element": "SQ",
+   "PrimaryAttribute": "QID1",
+   "SecondaryAttribute": "<h3>Choosing a flight</h3><p>On the next pages you will see <strong>12 sets of three flight options<",
+   "TertiaryAttribute": null,
+   "Payload": {
+    "QuestionText": "<h3>Choosing a flight</h3><p>On the next pages you will see <strong>12 sets of three flight options</strong>. Every set describes a round trip on the same route, on dates that work for you.</p><p>The flights differ only on the features shown. Assume they are identical in every other respect.</p><p>For each set, please pick the flight you would actually book. If you would not book any of the three, choose <em>None of these</em>.</p><p>There are no right answers &mdash; we are only interested in your preferences.</p>",
+    "QuestionText_Unsafe": "<h3>Choosing a flight</h3><p>On the next pages you will see <strong>12 sets of three flight options</strong>. Every set describes a round trip on the same route, on dates that work for you.</p><p>The flights differ only on the features shown. Assume they are identical in every other respect.</p><p>For each set, please pick the flight you would actually book. If you would not book any of the three, choose <em>None of these</em>.</p><p>There are no right answers &mdash; we are only interested in your preferences.</p>",
+    "DataExportTag": "Intro",
+    "QuestionType": "DB",
+    "Selector": "TB",
+    "DataVisibility": {
+     "Private": false,
+     "Hidden": false
+    },
+    "Configuration": {
+     "QuestionDescriptionOption": "UseText"
+    },
+    "QuestionDescription": "<h3>Choosing a flight</h3><p>On the next pages you will see <strong>12 sets of three flight options<",
+    "Validation": {
+     "Settings": {
+      "Type": "None"
+     }
+    },
+    "GradingData": [],
+    "Language": [],
+    "NextChoiceId": 1,
+    "NextAnswerId": 1,
+    "QuestionID": "QID1"
+   }
+  },
+  {
+   "SurveyID": "SV_airlineConjoint",
+   "Element": "SQ",
+   "PrimaryAttribute": "QID2",
+   "SecondaryAttribute": "<p>Thinking about air travel over the past year, most of your trips were:</p>",
+   "TertiaryAttribute": null,
+   "Payload": {
+    "QuestionText": "<p>Thinking about air travel over the past year, most of your trips were:</p>",
+    "QuestionText_Unsafe": "<p>Thinking about air travel over the past year, most of your trips were:</p>",
+    "DataExportTag": "Purpose",
+    "QuestionType": "MC",
+    "Selector": "SAVR",
+    "SubSelector": "TX",
+    "DataVisibility": {
+     "Private": false,
+     "Hidden": false
+    },
+    "Configuration": {
+     "QuestionDescriptionOption": "UseText"
+    },
+    "QuestionDescription": "<p>Thinking about air travel over the past year, most of your trips were:</p>",
+    "Choices": {
+     "1": {
+      "Display": "Mostly for business"
+     },
+     "2": {
+      "Display": "Mostly for personal or leisure travel"
+     },
+     "3": {
+      "Display": "About an even mix"
+     },
+     "4": {
+      "Display": "I have not flown in the past year"
+     }
+    },
+    "ChoiceOrder": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "Validation": {
+     "Settings": {
+      "ForceResponse": "ON",
+      "ForceResponseType": "ON",
+      "Type": "None"
+     }
+    },
+    "GradingData": [],
+    "Language": [],
+    "NextChoiceId": 5,
+    "NextAnswerId": 1,
+    "QuestionID": "QID2",
+    "DefaultChoices": false
+   }
+  },
+  {
+   "SurveyID": "SV_airlineConjoint",
+   "Element": "SQ",
+   "PrimaryAttribute": "QID101",
+   "SecondaryAttribute": "<p><strong>Set 1 of 12.</strong> Which of these flights would you book?</p><table style=\"border-coll",
+   "TertiaryAttribute": null,
+   "Payload": {
+    "QuestionText": "<p><strong>Set 1 of 12.</strong> Which of these flights would you book?</p><table style=\"border-collapse:collapse;width:100%;max-width:640px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Airline</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">JetBlue</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">United</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Delta</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Price</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$250</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$350</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$450</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Stops</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 stop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Departure</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">6:00 am</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1:00 pm</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">7:00 pm</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">30 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">34 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">32 in. seat pitch</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Checked bag</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td></tr></table>",
+    "QuestionText_Unsafe": "<p><strong>Set 1 of 12.</strong> Which of these flights would you book?</p><table style=\"border-collapse:collapse;width:100%;max-width:640px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Airline</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">JetBlue</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">United</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Delta</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Price</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$250</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$350</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$450</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Stops</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 stop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Departure</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">6:00 am</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1:00 pm</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">7:00 pm</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">30 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">34 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">32 in. seat pitch</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Checked bag</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td></tr></table>",
+    "DataExportTag": "T1",
+    "QuestionType": "MC",
+    "Selector": "SAVR",
+    "SubSelector": "TX",
+    "DataVisibility": {
+     "Private": false,
+     "Hidden": false
+    },
+    "Configuration": {
+     "QuestionDescriptionOption": "UseText"
+    },
+    "QuestionDescription": "<p><strong>Set 1 of 12.</strong> Which of these flights would you book?</p><table style=\"border-coll",
+    "Choices": {
+     "1": {
+      "Display": "Option A"
+     },
+     "2": {
+      "Display": "Option B"
+     },
+     "3": {
+      "Display": "Option C"
+     },
+     "4": {
+      "Display": "None of these &mdash; I would not book any of them"
+     }
+    },
+    "ChoiceOrder": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "Validation": {
+     "Settings": {
+      "ForceResponse": "ON",
+      "ForceResponseType": "ON",
+      "Type": "None"
+     }
+    },
+    "GradingData": [],
+    "Language": [],
+    "NextChoiceId": 5,
+    "NextAnswerId": 1,
+    "QuestionID": "QID101",
+    "DefaultChoices": false
+   }
+  },
+  {
+   "SurveyID": "SV_airlineConjoint",
+   "Element": "SQ",
+   "PrimaryAttribute": "QID102",
+   "SecondaryAttribute": "<p><strong>Set 2 of 12.</strong> Which of these flights would you book?</p><table style=\"border-coll",
+   "TertiaryAttribute": null,
+   "Payload": {
+    "QuestionText": "<p><strong>Set 2 of 12.</strong> Which of these flights would you book?</p><table style=\"border-collapse:collapse;width:100%;max-width:640px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Airline</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Delta</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">United</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">JetBlue</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Price</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$350</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$250</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$450</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Stops</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 stop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Departure</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">7:00 pm</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">6:00 am</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1:00 pm</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">34 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">30 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">32 in. seat pitch</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Checked bag</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td></tr></table>",
+    "QuestionText_Unsafe": "<p><strong>Set 2 of 12.</strong> Which of these flights would you book?</p><table style=\"border-collapse:collapse;width:100%;max-width:640px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Airline</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Delta</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">United</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">JetBlue</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Price</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$350</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$250</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$450</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Stops</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 stop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Departure</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">7:00 pm</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">6:00 am</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1:00 pm</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">34 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">30 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">32 in. seat pitch</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Checked bag</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td></tr></table>",
+    "DataExportTag": "T2",
+    "QuestionType": "MC",
+    "Selector": "SAVR",
+    "SubSelector": "TX",
+    "DataVisibility": {
+     "Private": false,
+     "Hidden": false
+    },
+    "Configuration": {
+     "QuestionDescriptionOption": "UseText"
+    },
+    "QuestionDescription": "<p><strong>Set 2 of 12.</strong> Which of these flights would you book?</p><table style=\"border-coll",
+    "Choices": {
+     "1": {
+      "Display": "Option A"
+     },
+     "2": {
+      "Display": "Option B"
+     },
+     "3": {
+      "Display": "Option C"
+     },
+     "4": {
+      "Display": "None of these &mdash; I would not book any of them"
+     }
+    },
+    "ChoiceOrder": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "Validation": {
+     "Settings": {
+      "ForceResponse": "ON",
+      "ForceResponseType": "ON",
+      "Type": "None"
+     }
+    },
+    "GradingData": [],
+    "Language": [],
+    "NextChoiceId": 5,
+    "NextAnswerId": 1,
+    "QuestionID": "QID102",
+    "DefaultChoices": false
+   }
+  },
+  {
+   "SurveyID": "SV_airlineConjoint",
+   "Element": "SQ",
+   "PrimaryAttribute": "QID103",
+   "SecondaryAttribute": "<p><strong>Set 3 of 12.</strong> Which of these flights would you book?</p><table style=\"border-coll",
+   "TertiaryAttribute": null,
+   "Payload": {
+    "QuestionText": "<p><strong>Set 3 of 12.</strong> Which of these flights would you book?</p><table style=\"border-collapse:collapse;width:100%;max-width:640px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Airline</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">JetBlue</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Delta</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">United</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Price</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$350</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$450</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$250</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Stops</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 stop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Departure</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">6:00 am</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1:00 pm</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">7:00 pm</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">32 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">30 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">34 in. seat pitch</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Checked bag</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td></tr></table>",
+    "QuestionText_Unsafe": "<p><strong>Set 3 of 12.</strong> Which of these flights would you book?</p><table style=\"border-collapse:collapse;width:100%;max-width:640px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Airline</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">JetBlue</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Delta</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">United</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Price</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$350</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$450</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$250</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Stops</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 stop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Departure</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">6:00 am</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1:00 pm</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">7:00 pm</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">32 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">30 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">34 in. seat pitch</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Checked bag</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td></tr></table>",
+    "DataExportTag": "T3",
+    "QuestionType": "MC",
+    "Selector": "SAVR",
+    "SubSelector": "TX",
+    "DataVisibility": {
+     "Private": false,
+     "Hidden": false
+    },
+    "Configuration": {
+     "QuestionDescriptionOption": "UseText"
+    },
+    "QuestionDescription": "<p><strong>Set 3 of 12.</strong> Which of these flights would you book?</p><table style=\"border-coll",
+    "Choices": {
+     "1": {
+      "Display": "Option A"
+     },
+     "2": {
+      "Display": "Option B"
+     },
+     "3": {
+      "Display": "Option C"
+     },
+     "4": {
+      "Display": "None of these &mdash; I would not book any of them"
+     }
+    },
+    "ChoiceOrder": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "Validation": {
+     "Settings": {
+      "ForceResponse": "ON",
+      "ForceResponseType": "ON",
+      "Type": "None"
+     }
+    },
+    "GradingData": [],
+    "Language": [],
+    "NextChoiceId": 5,
+    "NextAnswerId": 1,
+    "QuestionID": "QID103",
+    "DefaultChoices": false
+   }
+  },
+  {
+   "SurveyID": "SV_airlineConjoint",
+   "Element": "SQ",
+   "PrimaryAttribute": "QID104",
+   "SecondaryAttribute": "<p><strong>Set 4 of 12.</strong> Which of these flights would you book?</p><table style=\"border-coll",
+   "TertiaryAttribute": null,
+   "Payload": {
+    "QuestionText": "<p><strong>Set 4 of 12.</strong> Which of these flights would you book?</p><table style=\"border-collapse:collapse;width:100%;max-width:640px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Airline</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">United</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Delta</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">JetBlue</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Price</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$450</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$350</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$250</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Stops</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 stop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Departure</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">6:00 am</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">7:00 pm</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1:00 pm</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">34 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">30 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">32 in. seat pitch</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Checked bag</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td></tr></table>",
+    "QuestionText_Unsafe": "<p><strong>Set 4 of 12.</strong> Which of these flights would you book?</p><table style=\"border-collapse:collapse;width:100%;max-width:640px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Airline</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">United</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Delta</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">JetBlue</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Price</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$450</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$350</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$250</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Stops</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 stop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Departure</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">6:00 am</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">7:00 pm</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1:00 pm</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">34 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">30 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">32 in. seat pitch</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Checked bag</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td></tr></table>",
+    "DataExportTag": "T4",
+    "QuestionType": "MC",
+    "Selector": "SAVR",
+    "SubSelector": "TX",
+    "DataVisibility": {
+     "Private": false,
+     "Hidden": false
+    },
+    "Configuration": {
+     "QuestionDescriptionOption": "UseText"
+    },
+    "QuestionDescription": "<p><strong>Set 4 of 12.</strong> Which of these flights would you book?</p><table style=\"border-coll",
+    "Choices": {
+     "1": {
+      "Display": "Option A"
+     },
+     "2": {
+      "Display": "Option B"
+     },
+     "3": {
+      "Display": "Option C"
+     },
+     "4": {
+      "Display": "None of these &mdash; I would not book any of them"
+     }
+    },
+    "ChoiceOrder": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "Validation": {
+     "Settings": {
+      "ForceResponse": "ON",
+      "ForceResponseType": "ON",
+      "Type": "None"
+     }
+    },
+    "GradingData": [],
+    "Language": [],
+    "NextChoiceId": 5,
+    "NextAnswerId": 1,
+    "QuestionID": "QID104",
+    "DefaultChoices": false
+   }
+  },
+  {
+   "SurveyID": "SV_airlineConjoint",
+   "Element": "SQ",
+   "PrimaryAttribute": "QID105",
+   "SecondaryAttribute": "<p><strong>Set 5 of 12.</strong> Which of these flights would you book?</p><table style=\"border-coll",
+   "TertiaryAttribute": null,
+   "Payload": {
+    "QuestionText": "<p><strong>Set 5 of 12.</strong> Which of these flights would you book?</p><table style=\"border-collapse:collapse;width:100%;max-width:640px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Airline</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Delta</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">United</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">JetBlue</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Price</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$250</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$350</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$450</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Stops</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 stop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 stop</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Departure</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">6:00 am</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1:00 pm</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">7:00 pm</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">34 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">30 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">32 in. seat pitch</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Checked bag</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td></tr></table>",
+    "QuestionText_Unsafe": "<p><strong>Set 5 of 12.</strong> Which of these flights would you book?</p><table style=\"border-collapse:collapse;width:100%;max-width:640px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Airline</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Delta</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">United</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">JetBlue</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Price</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$250</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$350</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$450</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Stops</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 stop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 stop</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Departure</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">6:00 am</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1:00 pm</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">7:00 pm</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">34 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">30 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">32 in. seat pitch</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Checked bag</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td></tr></table>",
+    "DataExportTag": "T5",
+    "QuestionType": "MC",
+    "Selector": "SAVR",
+    "SubSelector": "TX",
+    "DataVisibility": {
+     "Private": false,
+     "Hidden": false
+    },
+    "Configuration": {
+     "QuestionDescriptionOption": "UseText"
+    },
+    "QuestionDescription": "<p><strong>Set 5 of 12.</strong> Which of these flights would you book?</p><table style=\"border-coll",
+    "Choices": {
+     "1": {
+      "Display": "Option A"
+     },
+     "2": {
+      "Display": "Option B"
+     },
+     "3": {
+      "Display": "Option C"
+     },
+     "4": {
+      "Display": "None of these &mdash; I would not book any of them"
+     }
+    },
+    "ChoiceOrder": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "Validation": {
+     "Settings": {
+      "ForceResponse": "ON",
+      "ForceResponseType": "ON",
+      "Type": "None"
+     }
+    },
+    "GradingData": [],
+    "Language": [],
+    "NextChoiceId": 5,
+    "NextAnswerId": 1,
+    "QuestionID": "QID105",
+    "DefaultChoices": false
+   }
+  },
+  {
+   "SurveyID": "SV_airlineConjoint",
+   "Element": "SQ",
+   "PrimaryAttribute": "QID106",
+   "SecondaryAttribute": "<p><strong>Set 6 of 12.</strong> Which of these flights would you book?</p><table style=\"border-coll",
+   "TertiaryAttribute": null,
+   "Payload": {
+    "QuestionText": "<p><strong>Set 6 of 12.</strong> Which of these flights would you book?</p><table style=\"border-collapse:collapse;width:100%;max-width:640px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Airline</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">United</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">JetBlue</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Delta</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Price</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$250</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$450</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$350</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Stops</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 stop</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Departure</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">7:00 pm</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">6:00 am</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1:00 pm</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">32 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">30 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">34 in. seat pitch</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Checked bag</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td></tr></table>",
+    "QuestionText_Unsafe": "<p><strong>Set 6 of 12.</strong> Which of these flights would you book?</p><table style=\"border-collapse:collapse;width:100%;max-width:640px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Airline</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">United</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">JetBlue</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Delta</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Price</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$250</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$450</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$350</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Stops</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 stop</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Departure</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">7:00 pm</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">6:00 am</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1:00 pm</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">32 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">30 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">34 in. seat pitch</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Checked bag</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td></tr></table>",
+    "DataExportTag": "T6",
+    "QuestionType": "MC",
+    "Selector": "SAVR",
+    "SubSelector": "TX",
+    "DataVisibility": {
+     "Private": false,
+     "Hidden": false
+    },
+    "Configuration": {
+     "QuestionDescriptionOption": "UseText"
+    },
+    "QuestionDescription": "<p><strong>Set 6 of 12.</strong> Which of these flights would you book?</p><table style=\"border-coll",
+    "Choices": {
+     "1": {
+      "Display": "Option A"
+     },
+     "2": {
+      "Display": "Option B"
+     },
+     "3": {
+      "Display": "Option C"
+     },
+     "4": {
+      "Display": "None of these &mdash; I would not book any of them"
+     }
+    },
+    "ChoiceOrder": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "Validation": {
+     "Settings": {
+      "ForceResponse": "ON",
+      "ForceResponseType": "ON",
+      "Type": "None"
+     }
+    },
+    "GradingData": [],
+    "Language": [],
+    "NextChoiceId": 5,
+    "NextAnswerId": 1,
+    "QuestionID": "QID106",
+    "DefaultChoices": false
+   }
+  },
+  {
+   "SurveyID": "SV_airlineConjoint",
+   "Element": "SQ",
+   "PrimaryAttribute": "QID107",
+   "SecondaryAttribute": "<p><strong>Set 7 of 12.</strong> Which of these flights would you book?</p><table style=\"border-coll",
+   "TertiaryAttribute": null,
+   "Payload": {
+    "QuestionText": "<p><strong>Set 7 of 12.</strong> Which of these flights would you book?</p><table style=\"border-collapse:collapse;width:100%;max-width:640px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Airline</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">United</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Delta</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">JetBlue</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Price</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$450</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$250</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$350</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Stops</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 stop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Departure</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1:00 pm</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">7:00 pm</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">6:00 am</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">30 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">34 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">32 in. seat pitch</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Checked bag</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td></tr></table>",
+    "QuestionText_Unsafe": "<p><strong>Set 7 of 12.</strong> Which of these flights would you book?</p><table style=\"border-collapse:collapse;width:100%;max-width:640px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Airline</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">United</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Delta</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">JetBlue</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Price</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$450</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$250</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$350</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Stops</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 stop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Departure</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1:00 pm</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">7:00 pm</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">6:00 am</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">30 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">34 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">32 in. seat pitch</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Checked bag</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td></tr></table>",
+    "DataExportTag": "T7",
+    "QuestionType": "MC",
+    "Selector": "SAVR",
+    "SubSelector": "TX",
+    "DataVisibility": {
+     "Private": false,
+     "Hidden": false
+    },
+    "Configuration": {
+     "QuestionDescriptionOption": "UseText"
+    },
+    "QuestionDescription": "<p><strong>Set 7 of 12.</strong> Which of these flights would you book?</p><table style=\"border-coll",
+    "Choices": {
+     "1": {
+      "Display": "Option A"
+     },
+     "2": {
+      "Display": "Option B"
+     },
+     "3": {
+      "Display": "Option C"
+     },
+     "4": {
+      "Display": "None of these &mdash; I would not book any of them"
+     }
+    },
+    "ChoiceOrder": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "Validation": {
+     "Settings": {
+      "ForceResponse": "ON",
+      "ForceResponseType": "ON",
+      "Type": "None"
+     }
+    },
+    "GradingData": [],
+    "Language": [],
+    "NextChoiceId": 5,
+    "NextAnswerId": 1,
+    "QuestionID": "QID107",
+    "DefaultChoices": false
+   }
+  },
+  {
+   "SurveyID": "SV_airlineConjoint",
+   "Element": "SQ",
+   "PrimaryAttribute": "QID108",
+   "SecondaryAttribute": "<p><strong>Set 8 of 12.</strong> Which of these flights would you book?</p><table style=\"border-coll",
+   "TertiaryAttribute": null,
+   "Payload": {
+    "QuestionText": "<p><strong>Set 8 of 12.</strong> Which of these flights would you book?</p><table style=\"border-collapse:collapse;width:100%;max-width:640px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Airline</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">United</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">JetBlue</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Delta</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Price</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$350</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$250</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$450</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Stops</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 stop</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Departure</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">7:00 pm</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">6:00 am</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1:00 pm</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">30 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">34 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">32 in. seat pitch</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Checked bag</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td></tr></table>",
+    "QuestionText_Unsafe": "<p><strong>Set 8 of 12.</strong> Which of these flights would you book?</p><table style=\"border-collapse:collapse;width:100%;max-width:640px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Airline</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">United</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">JetBlue</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Delta</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Price</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$350</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$250</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$450</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Stops</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 stop</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Departure</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">7:00 pm</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">6:00 am</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1:00 pm</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">30 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">34 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">32 in. seat pitch</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Checked bag</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td></tr></table>",
+    "DataExportTag": "T8",
+    "QuestionType": "MC",
+    "Selector": "SAVR",
+    "SubSelector": "TX",
+    "DataVisibility": {
+     "Private": false,
+     "Hidden": false
+    },
+    "Configuration": {
+     "QuestionDescriptionOption": "UseText"
+    },
+    "QuestionDescription": "<p><strong>Set 8 of 12.</strong> Which of these flights would you book?</p><table style=\"border-coll",
+    "Choices": {
+     "1": {
+      "Display": "Option A"
+     },
+     "2": {
+      "Display": "Option B"
+     },
+     "3": {
+      "Display": "Option C"
+     },
+     "4": {
+      "Display": "None of these &mdash; I would not book any of them"
+     }
+    },
+    "ChoiceOrder": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "Validation": {
+     "Settings": {
+      "ForceResponse": "ON",
+      "ForceResponseType": "ON",
+      "Type": "None"
+     }
+    },
+    "GradingData": [],
+    "Language": [],
+    "NextChoiceId": 5,
+    "NextAnswerId": 1,
+    "QuestionID": "QID108",
+    "DefaultChoices": false
+   }
+  },
+  {
+   "SurveyID": "SV_airlineConjoint",
+   "Element": "SQ",
+   "PrimaryAttribute": "QID109",
+   "SecondaryAttribute": "<p><strong>Set 9 of 12.</strong> Which of these flights would you book?</p><table style=\"border-coll",
+   "TertiaryAttribute": null,
+   "Payload": {
+    "QuestionText": "<p><strong>Set 9 of 12.</strong> Which of these flights would you book?</p><table style=\"border-collapse:collapse;width:100%;max-width:640px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Airline</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">United</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">JetBlue</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Delta</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Price</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$250</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$350</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$450</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Stops</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 stop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Departure</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">7:00 pm</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1:00 pm</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">6:00 am</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">32 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">34 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">30 in. seat pitch</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Checked bag</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td></tr></table>",
+    "QuestionText_Unsafe": "<p><strong>Set 9 of 12.</strong> Which of these flights would you book?</p><table style=\"border-collapse:collapse;width:100%;max-width:640px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Airline</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">United</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">JetBlue</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Delta</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Price</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$250</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$350</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$450</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Stops</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 stop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Departure</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">7:00 pm</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1:00 pm</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">6:00 am</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">32 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">34 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">30 in. seat pitch</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Checked bag</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td></tr></table>",
+    "DataExportTag": "T9",
+    "QuestionType": "MC",
+    "Selector": "SAVR",
+    "SubSelector": "TX",
+    "DataVisibility": {
+     "Private": false,
+     "Hidden": false
+    },
+    "Configuration": {
+     "QuestionDescriptionOption": "UseText"
+    },
+    "QuestionDescription": "<p><strong>Set 9 of 12.</strong> Which of these flights would you book?</p><table style=\"border-coll",
+    "Choices": {
+     "1": {
+      "Display": "Option A"
+     },
+     "2": {
+      "Display": "Option B"
+     },
+     "3": {
+      "Display": "Option C"
+     },
+     "4": {
+      "Display": "None of these &mdash; I would not book any of them"
+     }
+    },
+    "ChoiceOrder": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "Validation": {
+     "Settings": {
+      "ForceResponse": "ON",
+      "ForceResponseType": "ON",
+      "Type": "None"
+     }
+    },
+    "GradingData": [],
+    "Language": [],
+    "NextChoiceId": 5,
+    "NextAnswerId": 1,
+    "QuestionID": "QID109",
+    "DefaultChoices": false
+   }
+  },
+  {
+   "SurveyID": "SV_airlineConjoint",
+   "Element": "SQ",
+   "PrimaryAttribute": "QID110",
+   "SecondaryAttribute": "<p><strong>Set 10 of 12.</strong> Which of these flights would you book?</p><table style=\"border-col",
+   "TertiaryAttribute": null,
+   "Payload": {
+    "QuestionText": "<p><strong>Set 10 of 12.</strong> Which of these flights would you book?</p><table style=\"border-collapse:collapse;width:100%;max-width:640px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Airline</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">JetBlue</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">United</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Delta</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Price</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$450</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$350</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$250</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Stops</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 stop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 stop</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Departure</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">7:00 pm</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">6:00 am</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1:00 pm</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">34 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">32 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">30 in. seat pitch</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Checked bag</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td></tr></table>",
+    "QuestionText_Unsafe": "<p><strong>Set 10 of 12.</strong> Which of these flights would you book?</p><table style=\"border-collapse:collapse;width:100%;max-width:640px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Airline</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">JetBlue</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">United</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Delta</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Price</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$450</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$350</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$250</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Stops</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 stop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 stop</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Departure</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">7:00 pm</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">6:00 am</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1:00 pm</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">34 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">32 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">30 in. seat pitch</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Checked bag</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td></tr></table>",
+    "DataExportTag": "T10",
+    "QuestionType": "MC",
+    "Selector": "SAVR",
+    "SubSelector": "TX",
+    "DataVisibility": {
+     "Private": false,
+     "Hidden": false
+    },
+    "Configuration": {
+     "QuestionDescriptionOption": "UseText"
+    },
+    "QuestionDescription": "<p><strong>Set 10 of 12.</strong> Which of these flights would you book?</p><table style=\"border-col",
+    "Choices": {
+     "1": {
+      "Display": "Option A"
+     },
+     "2": {
+      "Display": "Option B"
+     },
+     "3": {
+      "Display": "Option C"
+     },
+     "4": {
+      "Display": "None of these &mdash; I would not book any of them"
+     }
+    },
+    "ChoiceOrder": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "Validation": {
+     "Settings": {
+      "ForceResponse": "ON",
+      "ForceResponseType": "ON",
+      "Type": "None"
+     }
+    },
+    "GradingData": [],
+    "Language": [],
+    "NextChoiceId": 5,
+    "NextAnswerId": 1,
+    "QuestionID": "QID110",
+    "DefaultChoices": false
+   }
+  },
+  {
+   "SurveyID": "SV_airlineConjoint",
+   "Element": "SQ",
+   "PrimaryAttribute": "QID111",
+   "SecondaryAttribute": "<p><strong>Set 11 of 12.</strong> Which of these flights would you book?</p><table style=\"border-col",
+   "TertiaryAttribute": null,
+   "Payload": {
+    "QuestionText": "<p><strong>Set 11 of 12.</strong> Which of these flights would you book?</p><table style=\"border-collapse:collapse;width:100%;max-width:640px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Airline</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">United</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">JetBlue</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Delta</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Price</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$450</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$250</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$350</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Stops</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 stop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 stop</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Departure</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1:00 pm</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">7:00 pm</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">6:00 am</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">34 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">30 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">32 in. seat pitch</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Checked bag</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td></tr></table>",
+    "QuestionText_Unsafe": "<p><strong>Set 11 of 12.</strong> Which of these flights would you book?</p><table style=\"border-collapse:collapse;width:100%;max-width:640px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Airline</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">United</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">JetBlue</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Delta</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Price</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$450</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$250</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$350</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Stops</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 stop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 stop</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Departure</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1:00 pm</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">7:00 pm</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">6:00 am</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">34 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">30 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">32 in. seat pitch</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Checked bag</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td></tr></table>",
+    "DataExportTag": "T11",
+    "QuestionType": "MC",
+    "Selector": "SAVR",
+    "SubSelector": "TX",
+    "DataVisibility": {
+     "Private": false,
+     "Hidden": false
+    },
+    "Configuration": {
+     "QuestionDescriptionOption": "UseText"
+    },
+    "QuestionDescription": "<p><strong>Set 11 of 12.</strong> Which of these flights would you book?</p><table style=\"border-col",
+    "Choices": {
+     "1": {
+      "Display": "Option A"
+     },
+     "2": {
+      "Display": "Option B"
+     },
+     "3": {
+      "Display": "Option C"
+     },
+     "4": {
+      "Display": "None of these &mdash; I would not book any of them"
+     }
+    },
+    "ChoiceOrder": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "Validation": {
+     "Settings": {
+      "ForceResponse": "ON",
+      "ForceResponseType": "ON",
+      "Type": "None"
+     }
+    },
+    "GradingData": [],
+    "Language": [],
+    "NextChoiceId": 5,
+    "NextAnswerId": 1,
+    "QuestionID": "QID111",
+    "DefaultChoices": false
+   }
+  },
+  {
+   "SurveyID": "SV_airlineConjoint",
+   "Element": "SQ",
+   "PrimaryAttribute": "QID112",
+   "SecondaryAttribute": "<p><strong>Set 12 of 12.</strong> Which of these flights would you book?</p><table style=\"border-col",
+   "TertiaryAttribute": null,
+   "Payload": {
+    "QuestionText": "<p><strong>Set 12 of 12.</strong> Which of these flights would you book?</p><table style=\"border-collapse:collapse;width:100%;max-width:640px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Airline</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Delta</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">JetBlue</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">United</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Price</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$250</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$350</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$450</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Stops</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 stop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Departure</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1:00 pm</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">7:00 pm</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">6:00 am</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">32 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">30 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">34 in. seat pitch</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Checked bag</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td></tr></table>",
+    "QuestionText_Unsafe": "<p><strong>Set 12 of 12.</strong> Which of these flights would you book?</p><table style=\"border-collapse:collapse;width:100%;max-width:640px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Option C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Airline</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Delta</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">JetBlue</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">United</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Price</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$250</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$350</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$450</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Stops</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 stop</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Nonstop</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Departure</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1:00 pm</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">7:00 pm</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">6:00 am</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">32 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">30 in. seat pitch</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">34 in. seat pitch</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;\">Checked bag</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bag included</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$35 bag fee</td></tr></table>",
+    "DataExportTag": "T12",
+    "QuestionType": "MC",
+    "Selector": "SAVR",
+    "SubSelector": "TX",
+    "DataVisibility": {
+     "Private": false,
+     "Hidden": false
+    },
+    "Configuration": {
+     "QuestionDescriptionOption": "UseText"
+    },
+    "QuestionDescription": "<p><strong>Set 12 of 12.</strong> Which of these flights would you book?</p><table style=\"border-col",
+    "Choices": {
+     "1": {
+      "Display": "Option A"
+     },
+     "2": {
+      "Display": "Option B"
+     },
+     "3": {
+      "Display": "Option C"
+     },
+     "4": {
+      "Display": "None of these &mdash; I would not book any of them"
+     }
+    },
+    "ChoiceOrder": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "Validation": {
+     "Settings": {
+      "ForceResponse": "ON",
+      "ForceResponseType": "ON",
+      "Type": "None"
+     }
+    },
+    "GradingData": [],
+    "Language": [],
+    "NextChoiceId": 5,
+    "NextAnswerId": 1,
+    "QuestionID": "QID112",
+    "DefaultChoices": false
+   }
+  },
+  {
+   "SurveyID": "SV_airlineConjoint",
+   "Element": "PROJ",
+   "PrimaryAttribute": "CORE",
+   "SecondaryAttribute": null,
+   "TertiaryAttribute": "1.1.0",
+   "Payload": {
+    "ProjectCategory": "CORE",
+    "SchemaVersion": "1.1.0"
+   }
+  },
+  {
+   "SurveyID": "SV_airlineConjoint",
+   "Element": "RS",
+   "PrimaryAttribute": "RS_sLjQnGy9MbKV3r",
+   "SecondaryAttribute": "Default Response Set",
+   "TertiaryAttribute": null,
+   "Payload": null
+  },
+  {
+   "SurveyID": "SV_airlineConjoint",
+   "Element": "SCO",
+   "PrimaryAttribute": "Scoring",
+   "SecondaryAttribute": null,
+   "TertiaryAttribute": null,
+   "Payload": {
+    "ScoringCategories": [],
+    "ScoringCategoryGroups": [],
+    "ScoringSummaryCategory": null,
+    "ScoringSummaryAfterQuestions": 0,
+    "ScoringSummaryAfterSurvey": 0,
+    "DefaultScoringCategory": null,
+    "AutoScoringCategory": null
+   }
+  },
+  {
+   "SurveyID": "SV_airlineConjoint",
+   "Element": "STAT",
+   "PrimaryAttribute": "Survey Statistics",
+   "SecondaryAttribute": null,
+   "TertiaryAttribute": null,
+   "Payload": {
+    "MobileCompatible": true,
+    "ID": "Survey Statistics"
+   }
+  }
+ ]
+}

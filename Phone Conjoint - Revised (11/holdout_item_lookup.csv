@@ -1,0 +1,11 @@
+holdout,item,item_label,price,battery_h,camera,camera_level,storage_gb,best_on,dominated,dominated_by
+HO1,1,$899 | 36h | Cam- | 1TB,899,36,Below standard,1,1024,price+battery+storage,FALSE,
+HO1,2,"$1,199 | 30h | Cam+ | 1TB",1199,30,Above standard,3,1024,camera+storage,FALSE,
+HO2,1,"$1,199 | 24h | Cam= | 128GB",1199,24,Standard,2,128,price+camera,FALSE,
+HO2,2,"$1,399 | 30h | Cam= | 512GB",1399,30,Standard,2,512,battery+camera+storage,FALSE,
+HO3,1,$699 | 30h | Cam- | 256GB,699,30,Below standard,1,256,price+storage,FALSE,
+HO3,2,$899 | 36h | Cam+ | 256GB,899,36,Above standard,3,256,battery+camera+storage,FALSE,
+HO4,1,"$1,199 | 30h | Cam- | 256GB",1199,30,Below standard,1,256,price+battery+storage,FALSE,
+HO4,2,"$1,199 | 24h | Cam= | 256GB",1199,24,Standard,2,256,price+camera+storage,FALSE,
+HO1R,1,$899 | 36h | Cam- | 1TB,899,36,Below standard,1,1024,price+battery+storage,FALSE,
+HO1R,2,"$1,199 | 30h | Cam+ | 1TB",1199,30,Above standard,3,1024,camera+storage,FALSE,

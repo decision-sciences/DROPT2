@@ -1,0 +1,129 @@
+condition,set,trial,item,item_label,price,battery_h,camera,camera_level,storage_gb,best_on,is_cheapest,dominated,dominated_by,dominates,tag
+CH,A,1,1,"$1,199 | 24h | Cam+ | 1TB",1199,24,Above standard,3,1024,camera+storage,FALSE,FALSE,,,CH_A1
+CH,A,1,2,$699 | 36h | Cam+ | 512GB,699,36,Above standard,3,512,price+battery+camera,TRUE,FALSE,,3;4,CH_A1
+CH,A,1,3,"$1,399 | 30h | Cam= | 128GB",1399,30,Standard,2,128,none,FALSE,TRUE,2,,CH_A1
+CH,A,1,4,$899 | 30h | Cam- | 256GB,899,30,Below standard,1,256,none,FALSE,TRUE,2,,CH_A1
+CH,A,2,1,$699 | 24h | Cam- | 256GB,699,24,Below standard,1,256,price,TRUE,FALSE,,,CH_A2
+CH,A,2,2,$899 | 36h | Cam= | 128GB,899,36,Standard,2,128,battery,FALSE,FALSE,,,CH_A2
+CH,A,2,3,"$1,399 | 30h | Cam+ | 1TB",1399,30,Above standard,3,1024,camera+storage,FALSE,FALSE,,,CH_A2
+CH,A,2,4,"$1,199 | 30h | Cam= | 512GB",1199,30,Standard,2,512,none,FALSE,FALSE,,,CH_A2
+CH,A,3,1,"$1,199 | 24h | Cam- | 128GB",1199,24,Below standard,1,128,none,FALSE,TRUE,3;4,,CH_A3
+CH,A,3,2,"$1,399 | 30h | Cam= | 1TB",1399,30,Standard,2,1024,storage,FALSE,FALSE,,,CH_A3
+CH,A,3,3,$699 | 30h | Cam= | 512GB,699,30,Standard,2,512,price,TRUE,FALSE,,1,CH_A3
+CH,A,3,4,$899 | 36h | Cam+ | 256GB,899,36,Above standard,3,256,battery+camera,FALSE,FALSE,,1,CH_A3
+CH,A,4,1,$899 | 24h | Cam+ | 512GB,899,24,Above standard,3,512,camera,FALSE,FALSE,,4,CH_A4
+CH,A,4,2,"$1,199 | 36h | Cam- | 1TB",1199,36,Below standard,1,1024,battery+storage,FALSE,FALSE,,,CH_A4
+CH,A,4,3,$699 | 30h | Cam+ | 256GB,699,30,Above standard,3,256,price+camera,TRUE,FALSE,,4,CH_A4
+CH,A,4,4,"$1,399 | 24h | Cam= | 128GB",1399,24,Standard,2,128,none,FALSE,TRUE,1;3,,CH_A4
+CH,A,5,1,"$1,399 | 30h | Cam= | 512GB",1399,30,Standard,2,512,none,FALSE,FALSE,,,CH_A5
+CH,A,5,2,$699 | 24h | Cam+ | 1TB,699,24,Above standard,3,1024,price+camera+storage,TRUE,FALSE,,,CH_A5
+CH,A,5,3,$899 | 36h | Cam- | 256GB,899,36,Below standard,1,256,battery,FALSE,FALSE,,,CH_A5
+CH,A,5,4,"$1,199 | 30h | Cam+ | 128GB",1199,30,Above standard,3,128,camera,FALSE,FALSE,,,CH_A5
+CH,A,6,1,$899 | 30h | Cam- | 512GB,899,30,Below standard,1,512,none,FALSE,FALSE,,,CH_A6
+CH,A,6,2,"$1,199 | 24h | Cam+ | 1TB",1199,24,Above standard,3,1024,camera+storage,FALSE,FALSE,,,CH_A6
+CH,A,6,3,"$1,399 | 36h | Cam- | 256GB",1399,36,Below standard,1,256,battery,FALSE,FALSE,,,CH_A6
+CH,A,6,4,$699 | 36h | Cam= | 128GB,699,36,Standard,2,128,price+battery,TRUE,FALSE,,,CH_A6
+CH,A,7,1,$699 | 30h | Cam- | 256GB,699,30,Below standard,1,256,price,TRUE,FALSE,,,CH_A7
+CH,A,7,2,"$1,399 | 36h | Cam- | 512GB",1399,36,Below standard,1,512,battery,FALSE,TRUE,3,,CH_A7
+CH,A,7,3,"$1,199 | 36h | Cam= | 1TB",1199,36,Standard,2,1024,battery+storage,FALSE,FALSE,,2,CH_A7
+CH,A,7,4,$899 | 24h | Cam+ | 128GB,899,24,Above standard,3,128,camera,FALSE,FALSE,,,CH_A7
+CH,A,8,1,"$1,399 | 36h | Cam= | 1TB",1399,36,Standard,2,1024,battery+storage,FALSE,FALSE,,,CH_A8
+CH,A,8,2,"$1,199 | 30h | Cam- | 128GB",1199,30,Below standard,1,128,none,FALSE,FALSE,,,CH_A8
+CH,A,8,3,$699 | 24h | Cam+ | 512GB,699,24,Above standard,3,512,price+camera,TRUE,FALSE,,4,CH_A8
+CH,A,8,4,$899 | 24h | Cam+ | 256GB,899,24,Above standard,3,256,camera,FALSE,TRUE,3,,CH_A8
+CH,B,1,1,"$1,199 | 30h | Cam= | 512GB",1199,30,Standard,2,512,none,FALSE,FALSE,,2,CH_B1
+CH,B,1,2,"$1,399 | 24h | Cam- | 128GB",1399,24,Below standard,1,128,none,FALSE,TRUE,1;3;4,,CH_B1
+CH,B,1,3,$899 | 36h | Cam- | 1TB,899,36,Below standard,1,1024,battery+storage,FALSE,FALSE,,2,CH_B1
+CH,B,1,4,$699 | 30h | Cam+ | 256GB,699,30,Above standard,3,256,price+camera,TRUE,FALSE,,2,CH_B1
+CH,B,2,1,$699 | 36h | Cam- | 128GB,699,36,Below standard,1,128,price+battery,TRUE,FALSE,,,CH_B2
+CH,B,2,2,$899 | 30h | Cam+ | 1TB,899,30,Above standard,3,1024,camera+storage,FALSE,FALSE,,3;4,CH_B2
+CH,B,2,3,"$1,199 | 24h | Cam= | 256GB",1199,24,Standard,2,256,none,FALSE,TRUE,2,,CH_B2
+CH,B,2,4,"$1,399 | 24h | Cam+ | 512GB",1399,24,Above standard,3,512,camera,FALSE,TRUE,2,,CH_B2
+CH,B,3,1,$899 | 36h | Cam= | 512GB,899,36,Standard,2,512,battery,FALSE,FALSE,,,CH_B3
+CH,B,3,2,"$1,399 | 30h | Cam+ | 128GB",1399,30,Above standard,3,128,camera,FALSE,TRUE,4,,CH_B3
+CH,B,3,3,$699 | 24h | Cam- | 1TB,699,24,Below standard,1,1024,price+storage,TRUE,FALSE,,,CH_B3
+CH,B,3,4,"$1,199 | 36h | Cam+ | 256GB",1199,36,Above standard,3,256,battery+camera,FALSE,FALSE,,2,CH_B3
+CH,B,4,1,$699 | 36h | Cam+ | 128GB,699,36,Above standard,3,128,price+battery+camera,TRUE,FALSE,,,CH_B4
+CH,B,4,2,$899 | 30h | Cam= | 1TB,899,30,Standard,2,1024,storage,FALSE,FALSE,,4,CH_B4
+CH,B,4,3,"$1,399 | 30h | Cam+ | 256GB",1399,30,Above standard,3,256,camera,FALSE,FALSE,,,CH_B4
+CH,B,4,4,"$1,199 | 24h | Cam- | 512GB",1199,24,Below standard,1,512,none,FALSE,TRUE,2,,CH_B4
+CH,B,5,1,"$1,199 | 36h | Cam= | 256GB",1199,36,Standard,2,256,battery,FALSE,FALSE,,,CH_B5
+CH,B,5,2,"$1,399 | 24h | Cam- | 512GB",1399,24,Below standard,1,512,none,FALSE,TRUE,3,,CH_B5
+CH,B,5,3,$699 | 24h | Cam= | 1TB,699,24,Standard,2,1024,price+storage,TRUE,FALSE,,2,CH_B5
+CH,B,5,4,$899 | 30h | Cam+ | 128GB,899,30,Above standard,3,128,camera,FALSE,FALSE,,,CH_B5
+CH,B,6,1,$699 | 30h | Cam= | 256GB,699,30,Standard,2,256,price,TRUE,FALSE,,3,CH_B6
+CH,B,6,2,"$1,199 | 30h | Cam- | 1TB",1199,30,Below standard,1,1024,storage,FALSE,FALSE,,,CH_B6
+CH,B,6,3,$899 | 24h | Cam= | 128GB,899,24,Standard,2,128,none,FALSE,TRUE,1,,CH_B6
+CH,B,6,4,"$1,399 | 36h | Cam+ | 512GB",1399,36,Above standard,3,512,battery+camera,FALSE,FALSE,,,CH_B6
+CH,B,7,1,$699 | 30h | Cam- | 512GB,699,30,Below standard,1,512,price,TRUE,FALSE,,,CH_B7
+CH,B,7,2,"$1,399 | 36h | Cam+ | 1TB",1399,36,Above standard,3,1024,battery+camera+storage,FALSE,FALSE,,,CH_B7
+CH,B,7,3,"$1,199 | 30h | Cam+ | 128GB",1199,30,Above standard,3,128,camera,FALSE,FALSE,,,CH_B7
+CH,B,7,4,$899 | 24h | Cam= | 256GB,899,24,Standard,2,256,none,FALSE,FALSE,,,CH_B7
+CH,B,8,1,$899 | 30h | Cam- | 1TB,899,30,Below standard,1,1024,storage,FALSE,FALSE,,,CH_B8
+CH,B,8,2,"$1,399 | 24h | Cam= | 256GB",1399,24,Standard,2,256,none,FALSE,TRUE,3,,CH_B8
+CH,B,8,3,"$1,199 | 36h | Cam+ | 512GB",1199,36,Above standard,3,512,battery+camera,FALSE,FALSE,,2,CH_B8
+CH,B,8,4,$699 | 36h | Cam= | 128GB,699,36,Standard,2,128,price+battery,TRUE,FALSE,,,CH_B8
+RK,A,1,1,"$1,199 | 24h | Cam+ | 1TB",1199,24,Above standard,3,1024,camera+storage,FALSE,FALSE,,,RK_A1
+RK,A,1,2,$699 | 36h | Cam+ | 512GB,699,36,Above standard,3,512,price+battery+camera,TRUE,FALSE,,3;4,RK_A1
+RK,A,1,3,"$1,399 | 30h | Cam= | 128GB",1399,30,Standard,2,128,none,FALSE,TRUE,2,,RK_A1
+RK,A,1,4,$899 | 30h | Cam- | 256GB,899,30,Below standard,1,256,none,FALSE,TRUE,2,,RK_A1
+RK,A,2,1,$699 | 24h | Cam- | 256GB,699,24,Below standard,1,256,price,TRUE,FALSE,,,RK_A2
+RK,A,2,2,$899 | 36h | Cam= | 128GB,899,36,Standard,2,128,battery,FALSE,FALSE,,,RK_A2
+RK,A,2,3,"$1,399 | 30h | Cam+ | 1TB",1399,30,Above standard,3,1024,camera+storage,FALSE,FALSE,,,RK_A2
+RK,A,2,4,"$1,199 | 30h | Cam= | 512GB",1199,30,Standard,2,512,none,FALSE,FALSE,,,RK_A2
+RK,A,3,1,"$1,199 | 24h | Cam- | 128GB",1199,24,Below standard,1,128,none,FALSE,TRUE,3;4,,RK_A3
+RK,A,3,2,"$1,399 | 30h | Cam= | 1TB",1399,30,Standard,2,1024,storage,FALSE,FALSE,,,RK_A3
+RK,A,3,3,$699 | 30h | Cam= | 512GB,699,30,Standard,2,512,price,TRUE,FALSE,,1,RK_A3
+RK,A,3,4,$899 | 36h | Cam+ | 256GB,899,36,Above standard,3,256,battery+camera,FALSE,FALSE,,1,RK_A3
+RK,A,4,1,$899 | 24h | Cam+ | 512GB,899,24,Above standard,3,512,camera,FALSE,FALSE,,4,RK_A4
+RK,A,4,2,"$1,199 | 36h | Cam- | 1TB",1199,36,Below standard,1,1024,battery+storage,FALSE,FALSE,,,RK_A4
+RK,A,4,3,$699 | 30h | Cam+ | 256GB,699,30,Above standard,3,256,price+camera,TRUE,FALSE,,4,RK_A4
+RK,A,4,4,"$1,399 | 24h | Cam= | 128GB",1399,24,Standard,2,128,none,FALSE,TRUE,1;3,,RK_A4
+RK,A,5,1,"$1,399 | 30h | Cam= | 512GB",1399,30,Standard,2,512,none,FALSE,FALSE,,,RK_A5
+RK,A,5,2,$699 | 24h | Cam+ | 1TB,699,24,Above standard,3,1024,price+camera+storage,TRUE,FALSE,,,RK_A5
+RK,A,5,3,$899 | 36h | Cam- | 256GB,899,36,Below standard,1,256,battery,FALSE,FALSE,,,RK_A5
+RK,A,5,4,"$1,199 | 30h | Cam+ | 128GB",1199,30,Above standard,3,128,camera,FALSE,FALSE,,,RK_A5
+RK,A,6,1,$899 | 30h | Cam- | 512GB,899,30,Below standard,1,512,none,FALSE,FALSE,,,RK_A6
+RK,A,6,2,"$1,199 | 24h | Cam+ | 1TB",1199,24,Above standard,3,1024,camera+storage,FALSE,FALSE,,,RK_A6
+RK,A,6,3,"$1,399 | 36h | Cam- | 256GB",1399,36,Below standard,1,256,battery,FALSE,FALSE,,,RK_A6
+RK,A,6,4,$699 | 36h | Cam= | 128GB,699,36,Standard,2,128,price+battery,TRUE,FALSE,,,RK_A6
+RK,A,7,1,$699 | 30h | Cam- | 256GB,699,30,Below standard,1,256,price,TRUE,FALSE,,,RK_A7
+RK,A,7,2,"$1,399 | 36h | Cam- | 512GB",1399,36,Below standard,1,512,battery,FALSE,TRUE,3,,RK_A7
+RK,A,7,3,"$1,199 | 36h | Cam= | 1TB",1199,36,Standard,2,1024,battery+storage,FALSE,FALSE,,2,RK_A7
+RK,A,7,4,$899 | 24h | Cam+ | 128GB,899,24,Above standard,3,128,camera,FALSE,FALSE,,,RK_A7
+RK,A,8,1,"$1,399 | 36h | Cam= | 1TB",1399,36,Standard,2,1024,battery+storage,FALSE,FALSE,,,RK_A8
+RK,A,8,2,"$1,199 | 30h | Cam- | 128GB",1199,30,Below standard,1,128,none,FALSE,FALSE,,,RK_A8
+RK,A,8,3,$699 | 24h | Cam+ | 512GB,699,24,Above standard,3,512,price+camera,TRUE,FALSE,,4,RK_A8
+RK,A,8,4,$899 | 24h | Cam+ | 256GB,899,24,Above standard,3,256,camera,FALSE,TRUE,3,,RK_A8
+RK,B,1,1,"$1,199 | 30h | Cam= | 512GB",1199,30,Standard,2,512,none,FALSE,FALSE,,2,RK_B1
+RK,B,1,2,"$1,399 | 24h | Cam- | 128GB",1399,24,Below standard,1,128,none,FALSE,TRUE,1;3;4,,RK_B1
+RK,B,1,3,$899 | 36h | Cam- | 1TB,899,36,Below standard,1,1024,battery+storage,FALSE,FALSE,,2,RK_B1
+RK,B,1,4,$699 | 30h | Cam+ | 256GB,699,30,Above standard,3,256,price+camera,TRUE,FALSE,,2,RK_B1
+RK,B,2,1,$699 | 36h | Cam- | 128GB,699,36,Below standard,1,128,price+battery,TRUE,FALSE,,,RK_B2
+RK,B,2,2,$899 | 30h | Cam+ | 1TB,899,30,Above standard,3,1024,camera+storage,FALSE,FALSE,,3;4,RK_B2
+RK,B,2,3,"$1,199 | 24h | Cam= | 256GB",1199,24,Standard,2,256,none,FALSE,TRUE,2,,RK_B2
+RK,B,2,4,"$1,399 | 24h | Cam+ | 512GB",1399,24,Above standard,3,512,camera,FALSE,TRUE,2,,RK_B2
+RK,B,3,1,$899 | 36h | Cam= | 512GB,899,36,Standard,2,512,battery,FALSE,FALSE,,,RK_B3
+RK,B,3,2,"$1,399 | 30h | Cam+ | 128GB",1399,30,Above standard,3,128,camera,FALSE,TRUE,4,,RK_B3
+RK,B,3,3,$699 | 24h | Cam- | 1TB,699,24,Below standard,1,1024,price+storage,TRUE,FALSE,,,RK_B3
+RK,B,3,4,"$1,199 | 36h | Cam+ | 256GB",1199,36,Above standard,3,256,battery+camera,FALSE,FALSE,,2,RK_B3
+RK,B,4,1,$699 | 36h | Cam+ | 128GB,699,36,Above standard,3,128,price+battery+camera,TRUE,FALSE,,,RK_B4
+RK,B,4,2,$899 | 30h | Cam= | 1TB,899,30,Standard,2,1024,storage,FALSE,FALSE,,4,RK_B4
+RK,B,4,3,"$1,399 | 30h | Cam+ | 256GB",1399,30,Above standard,3,256,camera,FALSE,FALSE,,,RK_B4
+RK,B,4,4,"$1,199 | 24h | Cam- | 512GB",1199,24,Below standard,1,512,none,FALSE,TRUE,2,,RK_B4
+RK,B,5,1,"$1,199 | 36h | Cam= | 256GB",1199,36,Standard,2,256,battery,FALSE,FALSE,,,RK_B5
+RK,B,5,2,"$1,399 | 24h | Cam- | 512GB",1399,24,Below standard,1,512,none,FALSE,TRUE,3,,RK_B5
+RK,B,5,3,$699 | 24h | Cam= | 1TB,699,24,Standard,2,1024,price+storage,TRUE,FALSE,,2,RK_B5
+RK,B,5,4,$899 | 30h | Cam+ | 128GB,899,30,Above standard,3,128,camera,FALSE,FALSE,,,RK_B5
+RK,B,6,1,$699 | 30h | Cam= | 256GB,699,30,Standard,2,256,price,TRUE,FALSE,,3,RK_B6
+RK,B,6,2,"$1,199 | 30h | Cam- | 1TB",1199,30,Below standard,1,1024,storage,FALSE,FALSE,,,RK_B6
+RK,B,6,3,$899 | 24h | Cam= | 128GB,899,24,Standard,2,128,none,FALSE,TRUE,1,,RK_B6
+RK,B,6,4,"$1,399 | 36h | Cam+ | 512GB",1399,36,Above standard,3,512,battery+camera,FALSE,FALSE,,,RK_B6
+RK,B,7,1,$699 | 30h | Cam- | 512GB,699,30,Below standard,1,512,price,TRUE,FALSE,,,RK_B7
+RK,B,7,2,"$1,399 | 36h | Cam+ | 1TB",1399,36,Above standard,3,1024,battery+camera+storage,FALSE,FALSE,,,RK_B7
+RK,B,7,3,"$1,199 | 30h | Cam+ | 128GB",1199,30,Above standard,3,128,camera,FALSE,FALSE,,,RK_B7
+RK,B,7,4,$899 | 24h | Cam= | 256GB,899,24,Standard,2,256,none,FALSE,FALSE,,,RK_B7
+RK,B,8,1,$899 | 30h | Cam- | 1TB,899,30,Below standard,1,1024,storage,FALSE,FALSE,,,RK_B8
+RK,B,8,2,"$1,399 | 24h | Cam= | 256GB",1399,24,Standard,2,256,none,FALSE,TRUE,3,,RK_B8
+RK,B,8,3,"$1,199 | 36h | Cam+ | 512GB",1199,36,Above standard,3,512,battery+camera,FALSE,FALSE,,2,RK_B8
+RK,B,8,4,$699 | 36h | Cam= | 128GB,699,36,Standard,2,128,price+battery,TRUE,FALSE,,,RK_B8

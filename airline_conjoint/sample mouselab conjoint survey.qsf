@@ -1,0 +1,1040 @@
+{
+ "SurveyEntry": {
+  "SurveyID": "SV_cbcConjoint",
+  "SurveyName": "Apartment Conjoint",
+  "SurveyDescription": null,
+  "SurveyOwnerID": "UR_cbcConjoint",
+  "SurveyBrandID": "brand",
+  "DivisionID": null,
+  "SurveyLanguage": "EN",
+  "SurveyActiveResponseSet": "RS_kbkV8rhBAQDlH2",
+  "SurveyStatus": "Inactive",
+  "SurveyStartDate": "0000-00-00 00:00:00",
+  "SurveyExpirationDate": "0000-00-00 00:00:00",
+  "SurveyCreationDate": "2026-01-01 00:00:00",
+  "CreatorID": "UR_cbcConjoint",
+  "LastModified": "2026-01-01 00:00:00",
+  "LastAccessed": "0000-00-00 00:00:00",
+  "LastActivated": "0000-00-00 00:00:00",
+  "Deleted": null
+ },
+ "SurveyElements": [
+  {
+   "SurveyID": "SV_cbcConjoint",
+   "Element": "BL",
+   "PrimaryAttribute": "Survey Blocks",
+   "SecondaryAttribute": null,
+   "TertiaryAttribute": null,
+   "Payload": {
+    "1": {
+     "Type": "Default",
+     "SubType": "",
+     "Description": "Introduction",
+     "ID": "BL_intro",
+     "BlockElements": [
+      {
+       "Type": "Question",
+       "QuestionID": "QID1"
+      }
+     ],
+     "Options": {
+      "BlockLocking": "false",
+      "RandomizeQuestions": "false",
+      "BlockVisibility": "Expanded"
+     }
+    },
+    "2": {
+     "Type": "Standard",
+     "SubType": "",
+     "Description": "Choice Tasks \u2014 Block 1",
+     "ID": "BL_tasks1",
+     "BlockElements": [
+      {
+       "Type": "Question",
+       "QuestionID": "QID2"
+      },
+      {
+       "Type": "Page Break"
+      },
+      {
+       "Type": "Question",
+       "QuestionID": "QID3"
+      },
+      {
+       "Type": "Page Break"
+      },
+      {
+       "Type": "Question",
+       "QuestionID": "QID4"
+      },
+      {
+       "Type": "Page Break"
+      },
+      {
+       "Type": "Question",
+       "QuestionID": "QID5"
+      },
+      {
+       "Type": "Page Break"
+      },
+      {
+       "Type": "Question",
+       "QuestionID": "QID6"
+      },
+      {
+       "Type": "Page Break"
+      },
+      {
+       "Type": "Question",
+       "QuestionID": "QID7"
+      },
+      {
+       "Type": "Page Break"
+      },
+      {
+       "Type": "Question",
+       "QuestionID": "QID8"
+      },
+      {
+       "Type": "Page Break"
+      },
+      {
+       "Type": "Question",
+       "QuestionID": "QID9"
+      },
+      {
+       "Type": "Page Break"
+      },
+      {
+       "Type": "Question",
+       "QuestionID": "QID10"
+      },
+      {
+       "Type": "Page Break"
+      },
+      {
+       "Type": "Question",
+       "QuestionID": "QID11"
+      }
+     ],
+     "Options": {
+      "BlockLocking": "false",
+      "RandomizeQuestions": "false",
+      "BlockVisibility": "Expanded"
+     }
+    }
+   }
+  },
+  {
+   "SurveyID": "SV_cbcConjoint",
+   "Element": "FL",
+   "PrimaryAttribute": "Survey Flow",
+   "SecondaryAttribute": null,
+   "TertiaryAttribute": null,
+   "Payload": {
+    "Type": "Root",
+    "FlowID": "FL_1",
+    "Properties": {
+     "Count": 4
+    },
+    "Flow": [
+     {
+      "Type": "EmbeddedData",
+      "FlowID": "FL_2",
+      "EmbeddedData": [
+       {
+        "Description": "HoverCount_T1",
+        "Type": "Custom",
+        "Field": "HoverCount_T1",
+        "VariableType": "String",
+        "DataVisibility": [],
+        "AnalyzeText": false,
+        "Value": "0"
+       },
+       {
+        "Description": "HoverProcess_T1",
+        "Type": "Custom",
+        "Field": "HoverProcess_T1",
+        "VariableType": "String",
+        "DataVisibility": [],
+        "AnalyzeText": false,
+        "Value": "[]"
+       },
+       {
+        "Description": "HoverCount_T2",
+        "Type": "Custom",
+        "Field": "HoverCount_T2",
+        "VariableType": "String",
+        "DataVisibility": [],
+        "AnalyzeText": false,
+        "Value": "0"
+       },
+       {
+        "Description": "HoverProcess_T2",
+        "Type": "Custom",
+        "Field": "HoverProcess_T2",
+        "VariableType": "String",
+        "DataVisibility": [],
+        "AnalyzeText": false,
+        "Value": "[]"
+       },
+       {
+        "Description": "HoverCount_T3",
+        "Type": "Custom",
+        "Field": "HoverCount_T3",
+        "VariableType": "String",
+        "DataVisibility": [],
+        "AnalyzeText": false,
+        "Value": "0"
+       },
+       {
+        "Description": "HoverProcess_T3",
+        "Type": "Custom",
+        "Field": "HoverProcess_T3",
+        "VariableType": "String",
+        "DataVisibility": [],
+        "AnalyzeText": false,
+        "Value": "[]"
+       },
+       {
+        "Description": "HoverCount_T4",
+        "Type": "Custom",
+        "Field": "HoverCount_T4",
+        "VariableType": "String",
+        "DataVisibility": [],
+        "AnalyzeText": false,
+        "Value": "0"
+       },
+       {
+        "Description": "HoverProcess_T4",
+        "Type": "Custom",
+        "Field": "HoverProcess_T4",
+        "VariableType": "String",
+        "DataVisibility": [],
+        "AnalyzeText": false,
+        "Value": "[]"
+       },
+       {
+        "Description": "HoverCount_T5",
+        "Type": "Custom",
+        "Field": "HoverCount_T5",
+        "VariableType": "String",
+        "DataVisibility": [],
+        "AnalyzeText": false,
+        "Value": "0"
+       },
+       {
+        "Description": "HoverProcess_T5",
+        "Type": "Custom",
+        "Field": "HoverProcess_T5",
+        "VariableType": "String",
+        "DataVisibility": [],
+        "AnalyzeText": false,
+        "Value": "[]"
+       },
+       {
+        "Description": "HoverCount_T6",
+        "Type": "Custom",
+        "Field": "HoverCount_T6",
+        "VariableType": "String",
+        "DataVisibility": [],
+        "AnalyzeText": false,
+        "Value": "0"
+       },
+       {
+        "Description": "HoverProcess_T6",
+        "Type": "Custom",
+        "Field": "HoverProcess_T6",
+        "VariableType": "String",
+        "DataVisibility": [],
+        "AnalyzeText": false,
+        "Value": "[]"
+       },
+       {
+        "Description": "HoverCount_T7",
+        "Type": "Custom",
+        "Field": "HoverCount_T7",
+        "VariableType": "String",
+        "DataVisibility": [],
+        "AnalyzeText": false,
+        "Value": "0"
+       },
+       {
+        "Description": "HoverProcess_T7",
+        "Type": "Custom",
+        "Field": "HoverProcess_T7",
+        "VariableType": "String",
+        "DataVisibility": [],
+        "AnalyzeText": false,
+        "Value": "[]"
+       },
+       {
+        "Description": "HoverCount_T8",
+        "Type": "Custom",
+        "Field": "HoverCount_T8",
+        "VariableType": "String",
+        "DataVisibility": [],
+        "AnalyzeText": false,
+        "Value": "0"
+       },
+       {
+        "Description": "HoverProcess_T8",
+        "Type": "Custom",
+        "Field": "HoverProcess_T8",
+        "VariableType": "String",
+        "DataVisibility": [],
+        "AnalyzeText": false,
+        "Value": "[]"
+       },
+       {
+        "Description": "HoverCount_T9",
+        "Type": "Custom",
+        "Field": "HoverCount_T9",
+        "VariableType": "String",
+        "DataVisibility": [],
+        "AnalyzeText": false,
+        "Value": "0"
+       },
+       {
+        "Description": "HoverProcess_T9",
+        "Type": "Custom",
+        "Field": "HoverProcess_T9",
+        "VariableType": "String",
+        "DataVisibility": [],
+        "AnalyzeText": false,
+        "Value": "[]"
+       },
+       {
+        "Description": "HoverCount_T10",
+        "Type": "Custom",
+        "Field": "HoverCount_T10",
+        "VariableType": "String",
+        "DataVisibility": [],
+        "AnalyzeText": false,
+        "Value": "0"
+       },
+       {
+        "Description": "HoverProcess_T10",
+        "Type": "Custom",
+        "Field": "HoverProcess_T10",
+        "VariableType": "String",
+        "DataVisibility": [],
+        "AnalyzeText": false,
+        "Value": "[]"
+       }
+      ]
+     },
+     {
+      "Type": "Block",
+      "ID": "BL_intro",
+      "FlowID": "FL_3",
+      "Autofill": []
+     },
+     {
+      "Type": "Block",
+      "ID": "BL_tasks1",
+      "FlowID": "FL_4",
+      "Autofill": []
+     }
+    ]
+   }
+  },
+  {
+   "SurveyID": "SV_cbcConjoint",
+   "Element": "SO",
+   "PrimaryAttribute": "Survey Options",
+   "SecondaryAttribute": null,
+   "TertiaryAttribute": null,
+   "Payload": {
+    "BackButton": "true",
+    "SaveAndContinue": "true",
+    "SurveyProtection": "PublicSurvey",
+    "BallotBoxStuffingPrevention": "false",
+    "NoIndex": "Yes",
+    "SecureResponseFiles": "true",
+    "SurveyExpiration": "None",
+    "SurveyTermination": "DefaultMessage",
+    "Header": "",
+    "Footer": "",
+    "ProgressBarDisplay": "VerboseText",
+    "PartialData": "+1 week",
+    "ValidationMessage": null,
+    "PreviousButton": " &larr; ",
+    "NextButton": " &rarr; ",
+    "SurveyTitle": "Apartment Conjoint",
+    "SkinLibrary": "qualtrics",
+    "SkinType": "templated",
+    "Skin": {
+     "brandingId": null,
+     "templateId": "*base",
+     "overrides": null
+    },
+    "NewScoring": 1,
+    "EmailThankYou": "false",
+    "ThankYouEmailMessageLibrary": null,
+    "InactiveSurvey": "DefaultMessage",
+    "PartialDeletion": null,
+    "AnonymizeResponse": "No",
+    "RecaptchaV3": "false",
+    "SurveyMetaDescription": "Apartment Conjoint"
+   }
+  },
+  {
+   "SurveyID": "SV_cbcConjoint",
+   "Element": "QC",
+   "PrimaryAttribute": "Survey Question Count",
+   "SecondaryAttribute": "11",
+   "TertiaryAttribute": null,
+   "Payload": null
+  },
+  {
+   "SurveyID": "SV_cbcConjoint",
+   "Element": "PROJ",
+   "PrimaryAttribute": "CORE",
+   "SecondaryAttribute": null,
+   "TertiaryAttribute": "1.1.0",
+   "Payload": {
+    "ProjectCategory": "CORE",
+    "SchemaVersion": "1.1.0"
+   }
+  },
+  {
+   "SurveyID": "SV_cbcConjoint",
+   "Element": "RS",
+   "PrimaryAttribute": "RS_kbkV8rhBAQDlH2",
+   "SecondaryAttribute": "Default Response Set",
+   "TertiaryAttribute": null,
+   "Payload": null
+  },
+  {
+   "SurveyID": "SV_cbcConjoint",
+   "Element": "SCO",
+   "PrimaryAttribute": "Scoring",
+   "SecondaryAttribute": null,
+   "TertiaryAttribute": null,
+   "Payload": {
+    "ScoringCategories": [],
+    "ScoringCategoryGroups": [],
+    "ScoringSummaryCategory": null,
+    "ScoringSummaryAfterQuestions": 0,
+    "ScoringSummaryAfterSurvey": 0,
+    "DefaultScoringCategory": null,
+    "AutoScoringCategory": null
+   }
+  },
+  {
+   "SurveyID": "SV_cbcConjoint",
+   "Element": "STAT",
+   "PrimaryAttribute": "Survey Statistics",
+   "SecondaryAttribute": null,
+   "TertiaryAttribute": null,
+   "Payload": {
+    "MobileCompatible": true,
+    "ID": "Survey Statistics"
+   }
+  },
+  {
+   "SurveyID": "SV_cbcConjoint",
+   "Element": "SQ",
+   "PrimaryAttribute": "QID1",
+   "SecondaryAttribute": "<h3>Choosing an apartment</h3><p>You'll see sets of three apartments near campus.</p>",
+   "TertiaryAttribute": null,
+   "Payload": {
+    "QuestionText": "<h3>Choosing an apartment</h3><p>You'll see sets of three apartments near campus.</p>",
+    "QuestionText_Unsafe": "<h3>Choosing an apartment</h3><p>You'll see sets of three apartments near campus.</p>",
+    "DataExportTag": "Intro",
+    "QuestionType": "DB",
+    "Selector": "TB",
+    "DataVisibility": {
+     "Private": false,
+     "Hidden": false
+    },
+    "Configuration": {
+     "QuestionDescriptionOption": "UseText"
+    },
+    "QuestionDescription": "<h3>Choosing an apartment</h3><p>You'll see sets of three apartments near campus.</p>",
+    "Validation": {
+     "Settings": {
+      "Type": "None"
+     }
+    },
+    "GradingData": [],
+    "Language": [],
+    "NextChoiceId": 1,
+    "NextAnswerId": 1,
+    "QuestionID": "QID1",
+    "QuestionJS": false
+   }
+  },
+  {
+   "SurveyID": "SV_cbcConjoint",
+   "Element": "SQ",
+   "PrimaryAttribute": "QID2",
+   "SecondaryAttribute": "<p><strong>Set 1 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-c",
+   "TertiaryAttribute": null,
+   "Payload": {
+    "QuestionText": "<p><strong>Set 1 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-collapse:collapse;width:100%;max-width:760px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Monthly rent</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$2600</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$3000</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$1800</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Commute to campus</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">10 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">25 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">40 min</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Bedrooms</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">2 bed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Studio</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bed</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Laundry</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">None</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-unit</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-building</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Pet policy</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Pets allowed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">No pets</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Pets allowed</td></tr></table>",
+    "QuestionText_Unsafe": "<p><strong>Set 1 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-collapse:collapse;width:100%;max-width:760px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Monthly rent</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$2600</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$3000</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$1800</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Commute to campus</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">10 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">25 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">40 min</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Bedrooms</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">2 bed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Studio</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bed</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Laundry</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">None</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-unit</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-building</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Pet policy</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Pets allowed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">No pets</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Pets allowed</td></tr></table>",
+    "DataExportTag": "T1",
+    "QuestionType": "MC",
+    "Selector": "SAVR",
+    "SubSelector": "TX",
+    "DataVisibility": {
+     "Private": false,
+     "Hidden": false
+    },
+    "Configuration": {
+     "QuestionDescriptionOption": "UseText"
+    },
+    "QuestionDescription": "<p><strong>Set 1 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-c",
+    "Choices": {
+     "1": {
+      "Display": "Apartment A"
+     },
+     "2": {
+      "Display": "Apartment B"
+     },
+     "3": {
+      "Display": "Apartment C"
+     },
+     "4": {
+      "Display": "None of these"
+     }
+    },
+    "ChoiceOrder": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "Validation": {
+     "Settings": {
+      "ForceResponse": "ON",
+      "ForceResponseType": "ON",
+      "Type": "None"
+     }
+    },
+    "GradingData": [],
+    "Language": [],
+    "NextChoiceId": 5,
+    "NextAnswerId": 1,
+    "QuestionID": "QID2",
+    "DefaultChoices": false,
+    "QuestionJS": "\nQualtrics.SurveyEngine.addOnload(function () {\n    var qthis = this;\n    var qid = qthis.questionId;\n    var questionEl = (typeof qthis.getQuestionContainer === \"function\")\n        ? qthis.getQuestionContainer()\n        : document.getElementById(qid);\n\n    var TAG = \"T1\";\n    var submitted = false;\n    var pageStartTime = performance.now();\n\n    var HoverCount = 0;\n    var HoverProcess = [];\n    var hoverStarts = new WeakMap();\n\n    function elapsedMs() {\n        return Math.round(performance.now() - pageStartTime);\n    }\n\n    function normalizeText(str) {\n        return (str || \"\").replace(/\\s+/g, \" \").trim();\n    }\n\n    function saveEmbeddedData() {\n        Qualtrics.SurveyEngine.setEmbeddedData(\"HoverCount_\" + TAG, HoverCount);\n        Qualtrics.SurveyEngine.setEmbeddedData(\"HoverProcess_\" + TAG, JSON.stringify(HoverProcess));\n    }\n\n    if (!document.getElementById(qid + \"_hoverpd_style\")) {\n        var style = document.createElement(\"style\");\n        style.id = qid + \"_hoverpd_style\";\n        style.textContent =\n            \"#\" + qid + \" td.inspectable-cell { cursor: crosshair; }\" +\n            \"#\" + qid + \" td.inspectable-cell .inspectable-attr {\" +\n                \"filter: blur(20px); transition: filter 120ms ease; display: inline-block;\" +\n            \"}\" +\n            \"#\" + qid + \" td.inspectable-cell:hover .inspectable-attr { filter: blur(0); }\";\n        document.head.appendChild(style);\n    }\n\n    // The table this skill generates is one row per attribute, one column\n    // per alternative, with a header row giving the alternative names\n    // (see profile_table() in build_qualtrics.py). Row 0 = header, each\n    // later row's first cell = attribute label, remaining cells = values.\n    var table = questionEl.querySelector(\"table\");\n    if (!table) return;\n\n    var rows = table.querySelectorAll(\"tr\");\n    if (rows.length < 2) return;\n\n    var altNames = Array.prototype.slice.call(rows[0].querySelectorAll(\"td, th\"))\n        .slice(1)\n        .map(function (c) { return normalizeText(c.textContent); });\n\n    for (var r = 1; r < rows.length; r++) {\n        var cells = rows[r].querySelectorAll(\"td, th\");\n        if (cells.length < 2) continue;\n        var attrLabel = normalizeText(cells[0].textContent);\n\n        for (var c = 1; c < cells.length; c++) {\n            var cell = cells[c];\n            var altName = altNames[c - 1] || (\"col\" + c);\n\n            cell.classList.add(\"inspectable-cell\");\n            cell.setAttribute(\"data-attr\", attrLabel);\n            cell.setAttribute(\"data-alt\", altName);\n\n            var wrapper = document.createElement(\"span\");\n            wrapper.className = \"inspectable-attr\";\n            while (cell.firstChild) wrapper.appendChild(cell.firstChild);\n            cell.appendChild(wrapper);\n\n            (function (cellEl) {\n                cellEl.addEventListener(\"mouseenter\", function () {\n                    if (submitted) return;\n                    hoverStarts.set(cellEl, { enterMs: elapsedMs() });\n                });\n\n                cellEl.addEventListener(\"mouseleave\", function () {\n                    if (submitted) return;\n                    var start = hoverStarts.get(cellEl);\n                    if (!start) return;\n                    var leaveMs = elapsedMs();\n\n                    HoverProcess.push({\n                        attribute: cellEl.getAttribute(\"data-attr\"),\n                        alternative: cellEl.getAttribute(\"data-alt\"),\n                        value: normalizeText(cellEl.textContent),\n                        enterMs: start.enterMs,\n                        leaveMs: leaveMs,\n                        durationMs: leaveMs - start.enterMs\n                    });\n\n                    HoverCount = HoverProcess.length;\n                    hoverStarts.delete(cellEl);\n                    saveEmbeddedData();\n                });\n            })(cell);\n        }\n    }\n\n    saveEmbeddedData();\n\n    Qualtrics.SurveyEngine.addOnPageSubmit(function () {\n        // Close out a hover still in progress when Next is clicked.\n        var cells = questionEl.querySelectorAll(\"td.inspectable-cell\");\n        Array.prototype.forEach.call(cells, function (cellEl) {\n            var start = hoverStarts.get(cellEl);\n            if (!start) return;\n            var leaveMs = elapsedMs();\n            HoverProcess.push({\n                attribute: cellEl.getAttribute(\"data-attr\"),\n                alternative: cellEl.getAttribute(\"data-alt\"),\n                value: normalizeText(cellEl.textContent),\n                enterMs: start.enterMs,\n                leaveMs: leaveMs,\n                durationMs: leaveMs - start.enterMs,\n                endedBySubmit: true\n            });\n            hoverStarts.delete(cellEl);\n        });\n        HoverCount = HoverProcess.length;\n        submitted = true;\n        saveEmbeddedData();\n    });\n});\n"
+   }
+  },
+  {
+   "SurveyID": "SV_cbcConjoint",
+   "Element": "SQ",
+   "PrimaryAttribute": "QID3",
+   "SecondaryAttribute": "<p><strong>Set 2 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-c",
+   "TertiaryAttribute": null,
+   "Payload": {
+    "QuestionText": "<p><strong>Set 2 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-collapse:collapse;width:100%;max-width:760px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Monthly rent</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$1800</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$2200</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$2600</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Commute to campus</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">10 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">25 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">40 min</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Bedrooms</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">2 bed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Studio</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Laundry</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">None</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-building</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-unit</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Pet policy</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Pets allowed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">No pets</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Pets allowed</td></tr></table>",
+    "QuestionText_Unsafe": "<p><strong>Set 2 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-collapse:collapse;width:100%;max-width:760px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Monthly rent</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$1800</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$2200</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$2600</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Commute to campus</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">10 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">25 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">40 min</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Bedrooms</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">2 bed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Studio</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Laundry</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">None</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-building</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-unit</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Pet policy</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Pets allowed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">No pets</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Pets allowed</td></tr></table>",
+    "DataExportTag": "T2",
+    "QuestionType": "MC",
+    "Selector": "SAVR",
+    "SubSelector": "TX",
+    "DataVisibility": {
+     "Private": false,
+     "Hidden": false
+    },
+    "Configuration": {
+     "QuestionDescriptionOption": "UseText"
+    },
+    "QuestionDescription": "<p><strong>Set 2 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-c",
+    "Choices": {
+     "1": {
+      "Display": "Apartment A"
+     },
+     "2": {
+      "Display": "Apartment B"
+     },
+     "3": {
+      "Display": "Apartment C"
+     },
+     "4": {
+      "Display": "None of these"
+     }
+    },
+    "ChoiceOrder": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "Validation": {
+     "Settings": {
+      "ForceResponse": "ON",
+      "ForceResponseType": "ON",
+      "Type": "None"
+     }
+    },
+    "GradingData": [],
+    "Language": [],
+    "NextChoiceId": 5,
+    "NextAnswerId": 1,
+    "QuestionID": "QID3",
+    "DefaultChoices": false,
+    "QuestionJS": "\nQualtrics.SurveyEngine.addOnload(function () {\n    var qthis = this;\n    var qid = qthis.questionId;\n    var questionEl = (typeof qthis.getQuestionContainer === \"function\")\n        ? qthis.getQuestionContainer()\n        : document.getElementById(qid);\n\n    var TAG = \"T2\";\n    var submitted = false;\n    var pageStartTime = performance.now();\n\n    var HoverCount = 0;\n    var HoverProcess = [];\n    var hoverStarts = new WeakMap();\n\n    function elapsedMs() {\n        return Math.round(performance.now() - pageStartTime);\n    }\n\n    function normalizeText(str) {\n        return (str || \"\").replace(/\\s+/g, \" \").trim();\n    }\n\n    function saveEmbeddedData() {\n        Qualtrics.SurveyEngine.setEmbeddedData(\"HoverCount_\" + TAG, HoverCount);\n        Qualtrics.SurveyEngine.setEmbeddedData(\"HoverProcess_\" + TAG, JSON.stringify(HoverProcess));\n    }\n\n    if (!document.getElementById(qid + \"_hoverpd_style\")) {\n        var style = document.createElement(\"style\");\n        style.id = qid + \"_hoverpd_style\";\n        style.textContent =\n            \"#\" + qid + \" td.inspectable-cell { cursor: crosshair; }\" +\n            \"#\" + qid + \" td.inspectable-cell .inspectable-attr {\" +\n                \"filter: blur(20px); transition: filter 120ms ease; display: inline-block;\" +\n            \"}\" +\n            \"#\" + qid + \" td.inspectable-cell:hover .inspectable-attr { filter: blur(0); }\";\n        document.head.appendChild(style);\n    }\n\n    // The table this skill generates is one row per attribute, one column\n    // per alternative, with a header row giving the alternative names\n    // (see profile_table() in build_qualtrics.py). Row 0 = header, each\n    // later row's first cell = attribute label, remaining cells = values.\n    var table = questionEl.querySelector(\"table\");\n    if (!table) return;\n\n    var rows = table.querySelectorAll(\"tr\");\n    if (rows.length < 2) return;\n\n    var altNames = Array.prototype.slice.call(rows[0].querySelectorAll(\"td, th\"))\n        .slice(1)\n        .map(function (c) { return normalizeText(c.textContent); });\n\n    for (var r = 1; r < rows.length; r++) {\n        var cells = rows[r].querySelectorAll(\"td, th\");\n        if (cells.length < 2) continue;\n        var attrLabel = normalizeText(cells[0].textContent);\n\n        for (var c = 1; c < cells.length; c++) {\n            var cell = cells[c];\n            var altName = altNames[c - 1] || (\"col\" + c);\n\n            cell.classList.add(\"inspectable-cell\");\n            cell.setAttribute(\"data-attr\", attrLabel);\n            cell.setAttribute(\"data-alt\", altName);\n\n            var wrapper = document.createElement(\"span\");\n            wrapper.className = \"inspectable-attr\";\n            while (cell.firstChild) wrapper.appendChild(cell.firstChild);\n            cell.appendChild(wrapper);\n\n            (function (cellEl) {\n                cellEl.addEventListener(\"mouseenter\", function () {\n                    if (submitted) return;\n                    hoverStarts.set(cellEl, { enterMs: elapsedMs() });\n                });\n\n                cellEl.addEventListener(\"mouseleave\", function () {\n                    if (submitted) return;\n                    var start = hoverStarts.get(cellEl);\n                    if (!start) return;\n                    var leaveMs = elapsedMs();\n\n                    HoverProcess.push({\n                        attribute: cellEl.getAttribute(\"data-attr\"),\n                        alternative: cellEl.getAttribute(\"data-alt\"),\n                        value: normalizeText(cellEl.textContent),\n                        enterMs: start.enterMs,\n                        leaveMs: leaveMs,\n                        durationMs: leaveMs - start.enterMs\n                    });\n\n                    HoverCount = HoverProcess.length;\n                    hoverStarts.delete(cellEl);\n                    saveEmbeddedData();\n                });\n            })(cell);\n        }\n    }\n\n    saveEmbeddedData();\n\n    Qualtrics.SurveyEngine.addOnPageSubmit(function () {\n        // Close out a hover still in progress when Next is clicked.\n        var cells = questionEl.querySelectorAll(\"td.inspectable-cell\");\n        Array.prototype.forEach.call(cells, function (cellEl) {\n            var start = hoverStarts.get(cellEl);\n            if (!start) return;\n            var leaveMs = elapsedMs();\n            HoverProcess.push({\n                attribute: cellEl.getAttribute(\"data-attr\"),\n                alternative: cellEl.getAttribute(\"data-alt\"),\n                value: normalizeText(cellEl.textContent),\n                enterMs: start.enterMs,\n                leaveMs: leaveMs,\n                durationMs: leaveMs - start.enterMs,\n                endedBySubmit: true\n            });\n            hoverStarts.delete(cellEl);\n        });\n        HoverCount = HoverProcess.length;\n        submitted = true;\n        saveEmbeddedData();\n    });\n});\n"
+   }
+  },
+  {
+   "SurveyID": "SV_cbcConjoint",
+   "Element": "SQ",
+   "PrimaryAttribute": "QID4",
+   "SecondaryAttribute": "<p><strong>Set 3 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-c",
+   "TertiaryAttribute": null,
+   "Payload": {
+    "QuestionText": "<p><strong>Set 3 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-collapse:collapse;width:100%;max-width:760px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Monthly rent</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$2200</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$1800</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$2600</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Commute to campus</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">10 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">25 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">40 min</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Bedrooms</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Studio</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">2 bed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bed</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Laundry</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-unit</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-building</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">None</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Pet policy</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Pets allowed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Pets allowed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">No pets</td></tr></table>",
+    "QuestionText_Unsafe": "<p><strong>Set 3 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-collapse:collapse;width:100%;max-width:760px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Monthly rent</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$2200</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$1800</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$2600</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Commute to campus</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">10 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">25 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">40 min</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Bedrooms</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Studio</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">2 bed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bed</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Laundry</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-unit</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-building</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">None</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Pet policy</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Pets allowed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Pets allowed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">No pets</td></tr></table>",
+    "DataExportTag": "T3",
+    "QuestionType": "MC",
+    "Selector": "SAVR",
+    "SubSelector": "TX",
+    "DataVisibility": {
+     "Private": false,
+     "Hidden": false
+    },
+    "Configuration": {
+     "QuestionDescriptionOption": "UseText"
+    },
+    "QuestionDescription": "<p><strong>Set 3 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-c",
+    "Choices": {
+     "1": {
+      "Display": "Apartment A"
+     },
+     "2": {
+      "Display": "Apartment B"
+     },
+     "3": {
+      "Display": "Apartment C"
+     },
+     "4": {
+      "Display": "None of these"
+     }
+    },
+    "ChoiceOrder": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "Validation": {
+     "Settings": {
+      "ForceResponse": "ON",
+      "ForceResponseType": "ON",
+      "Type": "None"
+     }
+    },
+    "GradingData": [],
+    "Language": [],
+    "NextChoiceId": 5,
+    "NextAnswerId": 1,
+    "QuestionID": "QID4",
+    "DefaultChoices": false,
+    "QuestionJS": "\nQualtrics.SurveyEngine.addOnload(function () {\n    var qthis = this;\n    var qid = qthis.questionId;\n    var questionEl = (typeof qthis.getQuestionContainer === \"function\")\n        ? qthis.getQuestionContainer()\n        : document.getElementById(qid);\n\n    var TAG = \"T3\";\n    var submitted = false;\n    var pageStartTime = performance.now();\n\n    var HoverCount = 0;\n    var HoverProcess = [];\n    var hoverStarts = new WeakMap();\n\n    function elapsedMs() {\n        return Math.round(performance.now() - pageStartTime);\n    }\n\n    function normalizeText(str) {\n        return (str || \"\").replace(/\\s+/g, \" \").trim();\n    }\n\n    function saveEmbeddedData() {\n        Qualtrics.SurveyEngine.setEmbeddedData(\"HoverCount_\" + TAG, HoverCount);\n        Qualtrics.SurveyEngine.setEmbeddedData(\"HoverProcess_\" + TAG, JSON.stringify(HoverProcess));\n    }\n\n    if (!document.getElementById(qid + \"_hoverpd_style\")) {\n        var style = document.createElement(\"style\");\n        style.id = qid + \"_hoverpd_style\";\n        style.textContent =\n            \"#\" + qid + \" td.inspectable-cell { cursor: crosshair; }\" +\n            \"#\" + qid + \" td.inspectable-cell .inspectable-attr {\" +\n                \"filter: blur(20px); transition: filter 120ms ease; display: inline-block;\" +\n            \"}\" +\n            \"#\" + qid + \" td.inspectable-cell:hover .inspectable-attr { filter: blur(0); }\";\n        document.head.appendChild(style);\n    }\n\n    // The table this skill generates is one row per attribute, one column\n    // per alternative, with a header row giving the alternative names\n    // (see profile_table() in build_qualtrics.py). Row 0 = header, each\n    // later row's first cell = attribute label, remaining cells = values.\n    var table = questionEl.querySelector(\"table\");\n    if (!table) return;\n\n    var rows = table.querySelectorAll(\"tr\");\n    if (rows.length < 2) return;\n\n    var altNames = Array.prototype.slice.call(rows[0].querySelectorAll(\"td, th\"))\n        .slice(1)\n        .map(function (c) { return normalizeText(c.textContent); });\n\n    for (var r = 1; r < rows.length; r++) {\n        var cells = rows[r].querySelectorAll(\"td, th\");\n        if (cells.length < 2) continue;\n        var attrLabel = normalizeText(cells[0].textContent);\n\n        for (var c = 1; c < cells.length; c++) {\n            var cell = cells[c];\n            var altName = altNames[c - 1] || (\"col\" + c);\n\n            cell.classList.add(\"inspectable-cell\");\n            cell.setAttribute(\"data-attr\", attrLabel);\n            cell.setAttribute(\"data-alt\", altName);\n\n            var wrapper = document.createElement(\"span\");\n            wrapper.className = \"inspectable-attr\";\n            while (cell.firstChild) wrapper.appendChild(cell.firstChild);\n            cell.appendChild(wrapper);\n\n            (function (cellEl) {\n                cellEl.addEventListener(\"mouseenter\", function () {\n                    if (submitted) return;\n                    hoverStarts.set(cellEl, { enterMs: elapsedMs() });\n                });\n\n                cellEl.addEventListener(\"mouseleave\", function () {\n                    if (submitted) return;\n                    var start = hoverStarts.get(cellEl);\n                    if (!start) return;\n                    var leaveMs = elapsedMs();\n\n                    HoverProcess.push({\n                        attribute: cellEl.getAttribute(\"data-attr\"),\n                        alternative: cellEl.getAttribute(\"data-alt\"),\n                        value: normalizeText(cellEl.textContent),\n                        enterMs: start.enterMs,\n                        leaveMs: leaveMs,\n                        durationMs: leaveMs - start.enterMs\n                    });\n\n                    HoverCount = HoverProcess.length;\n                    hoverStarts.delete(cellEl);\n                    saveEmbeddedData();\n                });\n            })(cell);\n        }\n    }\n\n    saveEmbeddedData();\n\n    Qualtrics.SurveyEngine.addOnPageSubmit(function () {\n        // Close out a hover still in progress when Next is clicked.\n        var cells = questionEl.querySelectorAll(\"td.inspectable-cell\");\n        Array.prototype.forEach.call(cells, function (cellEl) {\n            var start = hoverStarts.get(cellEl);\n            if (!start) return;\n            var leaveMs = elapsedMs();\n            HoverProcess.push({\n                attribute: cellEl.getAttribute(\"data-attr\"),\n                alternative: cellEl.getAttribute(\"data-alt\"),\n                value: normalizeText(cellEl.textContent),\n                enterMs: start.enterMs,\n                leaveMs: leaveMs,\n                durationMs: leaveMs - start.enterMs,\n                endedBySubmit: true\n            });\n            hoverStarts.delete(cellEl);\n        });\n        HoverCount = HoverProcess.length;\n        submitted = true;\n        saveEmbeddedData();\n    });\n});\n"
+   }
+  },
+  {
+   "SurveyID": "SV_cbcConjoint",
+   "Element": "SQ",
+   "PrimaryAttribute": "QID5",
+   "SecondaryAttribute": "<p><strong>Set 4 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-c",
+   "TertiaryAttribute": null,
+   "Payload": {
+    "QuestionText": "<p><strong>Set 4 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-collapse:collapse;width:100%;max-width:760px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Monthly rent</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$2600</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$3000</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$1800</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Commute to campus</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">25 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">10 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">40 min</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Bedrooms</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">2 bed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Studio</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Laundry</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-unit</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-building</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">None</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Pet policy</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Pets allowed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">No pets</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">No pets</td></tr></table>",
+    "QuestionText_Unsafe": "<p><strong>Set 4 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-collapse:collapse;width:100%;max-width:760px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Monthly rent</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$2600</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$3000</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$1800</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Commute to campus</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">25 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">10 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">40 min</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Bedrooms</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">2 bed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Studio</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Laundry</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-unit</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-building</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">None</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Pet policy</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Pets allowed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">No pets</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">No pets</td></tr></table>",
+    "DataExportTag": "T4",
+    "QuestionType": "MC",
+    "Selector": "SAVR",
+    "SubSelector": "TX",
+    "DataVisibility": {
+     "Private": false,
+     "Hidden": false
+    },
+    "Configuration": {
+     "QuestionDescriptionOption": "UseText"
+    },
+    "QuestionDescription": "<p><strong>Set 4 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-c",
+    "Choices": {
+     "1": {
+      "Display": "Apartment A"
+     },
+     "2": {
+      "Display": "Apartment B"
+     },
+     "3": {
+      "Display": "Apartment C"
+     },
+     "4": {
+      "Display": "None of these"
+     }
+    },
+    "ChoiceOrder": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "Validation": {
+     "Settings": {
+      "ForceResponse": "ON",
+      "ForceResponseType": "ON",
+      "Type": "None"
+     }
+    },
+    "GradingData": [],
+    "Language": [],
+    "NextChoiceId": 5,
+    "NextAnswerId": 1,
+    "QuestionID": "QID5",
+    "DefaultChoices": false,
+    "QuestionJS": "\nQualtrics.SurveyEngine.addOnload(function () {\n    var qthis = this;\n    var qid = qthis.questionId;\n    var questionEl = (typeof qthis.getQuestionContainer === \"function\")\n        ? qthis.getQuestionContainer()\n        : document.getElementById(qid);\n\n    var TAG = \"T4\";\n    var submitted = false;\n    var pageStartTime = performance.now();\n\n    var HoverCount = 0;\n    var HoverProcess = [];\n    var hoverStarts = new WeakMap();\n\n    function elapsedMs() {\n        return Math.round(performance.now() - pageStartTime);\n    }\n\n    function normalizeText(str) {\n        return (str || \"\").replace(/\\s+/g, \" \").trim();\n    }\n\n    function saveEmbeddedData() {\n        Qualtrics.SurveyEngine.setEmbeddedData(\"HoverCount_\" + TAG, HoverCount);\n        Qualtrics.SurveyEngine.setEmbeddedData(\"HoverProcess_\" + TAG, JSON.stringify(HoverProcess));\n    }\n\n    if (!document.getElementById(qid + \"_hoverpd_style\")) {\n        var style = document.createElement(\"style\");\n        style.id = qid + \"_hoverpd_style\";\n        style.textContent =\n            \"#\" + qid + \" td.inspectable-cell { cursor: crosshair; }\" +\n            \"#\" + qid + \" td.inspectable-cell .inspectable-attr {\" +\n                \"filter: blur(20px); transition: filter 120ms ease; display: inline-block;\" +\n            \"}\" +\n            \"#\" + qid + \" td.inspectable-cell:hover .inspectable-attr { filter: blur(0); }\";\n        document.head.appendChild(style);\n    }\n\n    // The table this skill generates is one row per attribute, one column\n    // per alternative, with a header row giving the alternative names\n    // (see profile_table() in build_qualtrics.py). Row 0 = header, each\n    // later row's first cell = attribute label, remaining cells = values.\n    var table = questionEl.querySelector(\"table\");\n    if (!table) return;\n\n    var rows = table.querySelectorAll(\"tr\");\n    if (rows.length < 2) return;\n\n    var altNames = Array.prototype.slice.call(rows[0].querySelectorAll(\"td, th\"))\n        .slice(1)\n        .map(function (c) { return normalizeText(c.textContent); });\n\n    for (var r = 1; r < rows.length; r++) {\n        var cells = rows[r].querySelectorAll(\"td, th\");\n        if (cells.length < 2) continue;\n        var attrLabel = normalizeText(cells[0].textContent);\n\n        for (var c = 1; c < cells.length; c++) {\n            var cell = cells[c];\n            var altName = altNames[c - 1] || (\"col\" + c);\n\n            cell.classList.add(\"inspectable-cell\");\n            cell.setAttribute(\"data-attr\", attrLabel);\n            cell.setAttribute(\"data-alt\", altName);\n\n            var wrapper = document.createElement(\"span\");\n            wrapper.className = \"inspectable-attr\";\n            while (cell.firstChild) wrapper.appendChild(cell.firstChild);\n            cell.appendChild(wrapper);\n\n            (function (cellEl) {\n                cellEl.addEventListener(\"mouseenter\", function () {\n                    if (submitted) return;\n                    hoverStarts.set(cellEl, { enterMs: elapsedMs() });\n                });\n\n                cellEl.addEventListener(\"mouseleave\", function () {\n                    if (submitted) return;\n                    var start = hoverStarts.get(cellEl);\n                    if (!start) return;\n                    var leaveMs = elapsedMs();\n\n                    HoverProcess.push({\n                        attribute: cellEl.getAttribute(\"data-attr\"),\n                        alternative: cellEl.getAttribute(\"data-alt\"),\n                        value: normalizeText(cellEl.textContent),\n                        enterMs: start.enterMs,\n                        leaveMs: leaveMs,\n                        durationMs: leaveMs - start.enterMs\n                    });\n\n                    HoverCount = HoverProcess.length;\n                    hoverStarts.delete(cellEl);\n                    saveEmbeddedData();\n                });\n            })(cell);\n        }\n    }\n\n    saveEmbeddedData();\n\n    Qualtrics.SurveyEngine.addOnPageSubmit(function () {\n        // Close out a hover still in progress when Next is clicked.\n        var cells = questionEl.querySelectorAll(\"td.inspectable-cell\");\n        Array.prototype.forEach.call(cells, function (cellEl) {\n            var start = hoverStarts.get(cellEl);\n            if (!start) return;\n            var leaveMs = elapsedMs();\n            HoverProcess.push({\n                attribute: cellEl.getAttribute(\"data-attr\"),\n                alternative: cellEl.getAttribute(\"data-alt\"),\n                value: normalizeText(cellEl.textContent),\n                enterMs: start.enterMs,\n                leaveMs: leaveMs,\n                durationMs: leaveMs - start.enterMs,\n                endedBySubmit: true\n            });\n            hoverStarts.delete(cellEl);\n        });\n        HoverCount = HoverProcess.length;\n        submitted = true;\n        saveEmbeddedData();\n    });\n});\n"
+   }
+  },
+  {
+   "SurveyID": "SV_cbcConjoint",
+   "Element": "SQ",
+   "PrimaryAttribute": "QID6",
+   "SecondaryAttribute": "<p><strong>Set 5 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-c",
+   "TertiaryAttribute": null,
+   "Payload": {
+    "QuestionText": "<p><strong>Set 5 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-collapse:collapse;width:100%;max-width:760px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Monthly rent</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$2600</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$3000</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$2200</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Commute to campus</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">10 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">25 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">40 min</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Bedrooms</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Studio</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">2 bed</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Laundry</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-unit</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">None</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-building</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Pet policy</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">No pets</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Pets allowed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Pets allowed</td></tr></table>",
+    "QuestionText_Unsafe": "<p><strong>Set 5 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-collapse:collapse;width:100%;max-width:760px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Monthly rent</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$2600</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$3000</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$2200</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Commute to campus</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">10 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">25 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">40 min</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Bedrooms</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Studio</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">2 bed</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Laundry</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-unit</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">None</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-building</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Pet policy</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">No pets</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Pets allowed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Pets allowed</td></tr></table>",
+    "DataExportTag": "T5",
+    "QuestionType": "MC",
+    "Selector": "SAVR",
+    "SubSelector": "TX",
+    "DataVisibility": {
+     "Private": false,
+     "Hidden": false
+    },
+    "Configuration": {
+     "QuestionDescriptionOption": "UseText"
+    },
+    "QuestionDescription": "<p><strong>Set 5 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-c",
+    "Choices": {
+     "1": {
+      "Display": "Apartment A"
+     },
+     "2": {
+      "Display": "Apartment B"
+     },
+     "3": {
+      "Display": "Apartment C"
+     },
+     "4": {
+      "Display": "None of these"
+     }
+    },
+    "ChoiceOrder": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "Validation": {
+     "Settings": {
+      "ForceResponse": "ON",
+      "ForceResponseType": "ON",
+      "Type": "None"
+     }
+    },
+    "GradingData": [],
+    "Language": [],
+    "NextChoiceId": 5,
+    "NextAnswerId": 1,
+    "QuestionID": "QID6",
+    "DefaultChoices": false,
+    "QuestionJS": "\nQualtrics.SurveyEngine.addOnload(function () {\n    var qthis = this;\n    var qid = qthis.questionId;\n    var questionEl = (typeof qthis.getQuestionContainer === \"function\")\n        ? qthis.getQuestionContainer()\n        : document.getElementById(qid);\n\n    var TAG = \"T5\";\n    var submitted = false;\n    var pageStartTime = performance.now();\n\n    var HoverCount = 0;\n    var HoverProcess = [];\n    var hoverStarts = new WeakMap();\n\n    function elapsedMs() {\n        return Math.round(performance.now() - pageStartTime);\n    }\n\n    function normalizeText(str) {\n        return (str || \"\").replace(/\\s+/g, \" \").trim();\n    }\n\n    function saveEmbeddedData() {\n        Qualtrics.SurveyEngine.setEmbeddedData(\"HoverCount_\" + TAG, HoverCount);\n        Qualtrics.SurveyEngine.setEmbeddedData(\"HoverProcess_\" + TAG, JSON.stringify(HoverProcess));\n    }\n\n    if (!document.getElementById(qid + \"_hoverpd_style\")) {\n        var style = document.createElement(\"style\");\n        style.id = qid + \"_hoverpd_style\";\n        style.textContent =\n            \"#\" + qid + \" td.inspectable-cell { cursor: crosshair; }\" +\n            \"#\" + qid + \" td.inspectable-cell .inspectable-attr {\" +\n                \"filter: blur(20px); transition: filter 120ms ease; display: inline-block;\" +\n            \"}\" +\n            \"#\" + qid + \" td.inspectable-cell:hover .inspectable-attr { filter: blur(0); }\";\n        document.head.appendChild(style);\n    }\n\n    // The table this skill generates is one row per attribute, one column\n    // per alternative, with a header row giving the alternative names\n    // (see profile_table() in build_qualtrics.py). Row 0 = header, each\n    // later row's first cell = attribute label, remaining cells = values.\n    var table = questionEl.querySelector(\"table\");\n    if (!table) return;\n\n    var rows = table.querySelectorAll(\"tr\");\n    if (rows.length < 2) return;\n\n    var altNames = Array.prototype.slice.call(rows[0].querySelectorAll(\"td, th\"))\n        .slice(1)\n        .map(function (c) { return normalizeText(c.textContent); });\n\n    for (var r = 1; r < rows.length; r++) {\n        var cells = rows[r].querySelectorAll(\"td, th\");\n        if (cells.length < 2) continue;\n        var attrLabel = normalizeText(cells[0].textContent);\n\n        for (var c = 1; c < cells.length; c++) {\n            var cell = cells[c];\n            var altName = altNames[c - 1] || (\"col\" + c);\n\n            cell.classList.add(\"inspectable-cell\");\n            cell.setAttribute(\"data-attr\", attrLabel);\n            cell.setAttribute(\"data-alt\", altName);\n\n            var wrapper = document.createElement(\"span\");\n            wrapper.className = \"inspectable-attr\";\n            while (cell.firstChild) wrapper.appendChild(cell.firstChild);\n            cell.appendChild(wrapper);\n\n            (function (cellEl) {\n                cellEl.addEventListener(\"mouseenter\", function () {\n                    if (submitted) return;\n                    hoverStarts.set(cellEl, { enterMs: elapsedMs() });\n                });\n\n                cellEl.addEventListener(\"mouseleave\", function () {\n                    if (submitted) return;\n                    var start = hoverStarts.get(cellEl);\n                    if (!start) return;\n                    var leaveMs = elapsedMs();\n\n                    HoverProcess.push({\n                        attribute: cellEl.getAttribute(\"data-attr\"),\n                        alternative: cellEl.getAttribute(\"data-alt\"),\n                        value: normalizeText(cellEl.textContent),\n                        enterMs: start.enterMs,\n                        leaveMs: leaveMs,\n                        durationMs: leaveMs - start.enterMs\n                    });\n\n                    HoverCount = HoverProcess.length;\n                    hoverStarts.delete(cellEl);\n                    saveEmbeddedData();\n                });\n            })(cell);\n        }\n    }\n\n    saveEmbeddedData();\n\n    Qualtrics.SurveyEngine.addOnPageSubmit(function () {\n        // Close out a hover still in progress when Next is clicked.\n        var cells = questionEl.querySelectorAll(\"td.inspectable-cell\");\n        Array.prototype.forEach.call(cells, function (cellEl) {\n            var start = hoverStarts.get(cellEl);\n            if (!start) return;\n            var leaveMs = elapsedMs();\n            HoverProcess.push({\n                attribute: cellEl.getAttribute(\"data-attr\"),\n                alternative: cellEl.getAttribute(\"data-alt\"),\n                value: normalizeText(cellEl.textContent),\n                enterMs: start.enterMs,\n                leaveMs: leaveMs,\n                durationMs: leaveMs - start.enterMs,\n                endedBySubmit: true\n            });\n            hoverStarts.delete(cellEl);\n        });\n        HoverCount = HoverProcess.length;\n        submitted = true;\n        saveEmbeddedData();\n    });\n});\n"
+   }
+  },
+  {
+   "SurveyID": "SV_cbcConjoint",
+   "Element": "SQ",
+   "PrimaryAttribute": "QID7",
+   "SecondaryAttribute": "<p><strong>Set 6 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-c",
+   "TertiaryAttribute": null,
+   "Payload": {
+    "QuestionText": "<p><strong>Set 6 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-collapse:collapse;width:100%;max-width:760px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Monthly rent</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$1800</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$2200</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$3000</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Commute to campus</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">25 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">10 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">40 min</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Bedrooms</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">2 bed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Studio</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bed</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Laundry</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-unit</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-building</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">None</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Pet policy</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">No pets</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">No pets</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Pets allowed</td></tr></table>",
+    "QuestionText_Unsafe": "<p><strong>Set 6 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-collapse:collapse;width:100%;max-width:760px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Monthly rent</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$1800</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$2200</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$3000</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Commute to campus</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">25 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">10 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">40 min</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Bedrooms</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">2 bed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Studio</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bed</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Laundry</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-unit</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-building</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">None</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Pet policy</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">No pets</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">No pets</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Pets allowed</td></tr></table>",
+    "DataExportTag": "T6",
+    "QuestionType": "MC",
+    "Selector": "SAVR",
+    "SubSelector": "TX",
+    "DataVisibility": {
+     "Private": false,
+     "Hidden": false
+    },
+    "Configuration": {
+     "QuestionDescriptionOption": "UseText"
+    },
+    "QuestionDescription": "<p><strong>Set 6 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-c",
+    "Choices": {
+     "1": {
+      "Display": "Apartment A"
+     },
+     "2": {
+      "Display": "Apartment B"
+     },
+     "3": {
+      "Display": "Apartment C"
+     },
+     "4": {
+      "Display": "None of these"
+     }
+    },
+    "ChoiceOrder": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "Validation": {
+     "Settings": {
+      "ForceResponse": "ON",
+      "ForceResponseType": "ON",
+      "Type": "None"
+     }
+    },
+    "GradingData": [],
+    "Language": [],
+    "NextChoiceId": 5,
+    "NextAnswerId": 1,
+    "QuestionID": "QID7",
+    "DefaultChoices": false,
+    "QuestionJS": "\nQualtrics.SurveyEngine.addOnload(function () {\n    var qthis = this;\n    var qid = qthis.questionId;\n    var questionEl = (typeof qthis.getQuestionContainer === \"function\")\n        ? qthis.getQuestionContainer()\n        : document.getElementById(qid);\n\n    var TAG = \"T6\";\n    var submitted = false;\n    var pageStartTime = performance.now();\n\n    var HoverCount = 0;\n    var HoverProcess = [];\n    var hoverStarts = new WeakMap();\n\n    function elapsedMs() {\n        return Math.round(performance.now() - pageStartTime);\n    }\n\n    function normalizeText(str) {\n        return (str || \"\").replace(/\\s+/g, \" \").trim();\n    }\n\n    function saveEmbeddedData() {\n        Qualtrics.SurveyEngine.setEmbeddedData(\"HoverCount_\" + TAG, HoverCount);\n        Qualtrics.SurveyEngine.setEmbeddedData(\"HoverProcess_\" + TAG, JSON.stringify(HoverProcess));\n    }\n\n    if (!document.getElementById(qid + \"_hoverpd_style\")) {\n        var style = document.createElement(\"style\");\n        style.id = qid + \"_hoverpd_style\";\n        style.textContent =\n            \"#\" + qid + \" td.inspectable-cell { cursor: crosshair; }\" +\n            \"#\" + qid + \" td.inspectable-cell .inspectable-attr {\" +\n                \"filter: blur(20px); transition: filter 120ms ease; display: inline-block;\" +\n            \"}\" +\n            \"#\" + qid + \" td.inspectable-cell:hover .inspectable-attr { filter: blur(0); }\";\n        document.head.appendChild(style);\n    }\n\n    // The table this skill generates is one row per attribute, one column\n    // per alternative, with a header row giving the alternative names\n    // (see profile_table() in build_qualtrics.py). Row 0 = header, each\n    // later row's first cell = attribute label, remaining cells = values.\n    var table = questionEl.querySelector(\"table\");\n    if (!table) return;\n\n    var rows = table.querySelectorAll(\"tr\");\n    if (rows.length < 2) return;\n\n    var altNames = Array.prototype.slice.call(rows[0].querySelectorAll(\"td, th\"))\n        .slice(1)\n        .map(function (c) { return normalizeText(c.textContent); });\n\n    for (var r = 1; r < rows.length; r++) {\n        var cells = rows[r].querySelectorAll(\"td, th\");\n        if (cells.length < 2) continue;\n        var attrLabel = normalizeText(cells[0].textContent);\n\n        for (var c = 1; c < cells.length; c++) {\n            var cell = cells[c];\n            var altName = altNames[c - 1] || (\"col\" + c);\n\n            cell.classList.add(\"inspectable-cell\");\n            cell.setAttribute(\"data-attr\", attrLabel);\n            cell.setAttribute(\"data-alt\", altName);\n\n            var wrapper = document.createElement(\"span\");\n            wrapper.className = \"inspectable-attr\";\n            while (cell.firstChild) wrapper.appendChild(cell.firstChild);\n            cell.appendChild(wrapper);\n\n            (function (cellEl) {\n                cellEl.addEventListener(\"mouseenter\", function () {\n                    if (submitted) return;\n                    hoverStarts.set(cellEl, { enterMs: elapsedMs() });\n                });\n\n                cellEl.addEventListener(\"mouseleave\", function () {\n                    if (submitted) return;\n                    var start = hoverStarts.get(cellEl);\n                    if (!start) return;\n                    var leaveMs = elapsedMs();\n\n                    HoverProcess.push({\n                        attribute: cellEl.getAttribute(\"data-attr\"),\n                        alternative: cellEl.getAttribute(\"data-alt\"),\n                        value: normalizeText(cellEl.textContent),\n                        enterMs: start.enterMs,\n                        leaveMs: leaveMs,\n                        durationMs: leaveMs - start.enterMs\n                    });\n\n                    HoverCount = HoverProcess.length;\n                    hoverStarts.delete(cellEl);\n                    saveEmbeddedData();\n                });\n            })(cell);\n        }\n    }\n\n    saveEmbeddedData();\n\n    Qualtrics.SurveyEngine.addOnPageSubmit(function () {\n        // Close out a hover still in progress when Next is clicked.\n        var cells = questionEl.querySelectorAll(\"td.inspectable-cell\");\n        Array.prototype.forEach.call(cells, function (cellEl) {\n            var start = hoverStarts.get(cellEl);\n            if (!start) return;\n            var leaveMs = elapsedMs();\n            HoverProcess.push({\n                attribute: cellEl.getAttribute(\"data-attr\"),\n                alternative: cellEl.getAttribute(\"data-alt\"),\n                value: normalizeText(cellEl.textContent),\n                enterMs: start.enterMs,\n                leaveMs: leaveMs,\n                durationMs: leaveMs - start.enterMs,\n                endedBySubmit: true\n            });\n            hoverStarts.delete(cellEl);\n        });\n        HoverCount = HoverProcess.length;\n        submitted = true;\n        saveEmbeddedData();\n    });\n});\n"
+   }
+  },
+  {
+   "SurveyID": "SV_cbcConjoint",
+   "Element": "SQ",
+   "PrimaryAttribute": "QID8",
+   "SecondaryAttribute": "<p><strong>Set 7 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-c",
+   "TertiaryAttribute": null,
+   "Payload": {
+    "QuestionText": "<p><strong>Set 7 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-collapse:collapse;width:100%;max-width:760px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Monthly rent</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$1800</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$3000</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$2200</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Commute to campus</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">40 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">10 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">25 min</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Bedrooms</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Studio</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">2 bed</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Laundry</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-unit</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-building</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">None</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Pet policy</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">No pets</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Pets allowed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">No pets</td></tr></table>",
+    "QuestionText_Unsafe": "<p><strong>Set 7 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-collapse:collapse;width:100%;max-width:760px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Monthly rent</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$1800</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$3000</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$2200</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Commute to campus</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">40 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">10 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">25 min</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Bedrooms</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Studio</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">2 bed</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Laundry</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-unit</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-building</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">None</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Pet policy</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">No pets</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Pets allowed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">No pets</td></tr></table>",
+    "DataExportTag": "T7",
+    "QuestionType": "MC",
+    "Selector": "SAVR",
+    "SubSelector": "TX",
+    "DataVisibility": {
+     "Private": false,
+     "Hidden": false
+    },
+    "Configuration": {
+     "QuestionDescriptionOption": "UseText"
+    },
+    "QuestionDescription": "<p><strong>Set 7 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-c",
+    "Choices": {
+     "1": {
+      "Display": "Apartment A"
+     },
+     "2": {
+      "Display": "Apartment B"
+     },
+     "3": {
+      "Display": "Apartment C"
+     },
+     "4": {
+      "Display": "None of these"
+     }
+    },
+    "ChoiceOrder": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "Validation": {
+     "Settings": {
+      "ForceResponse": "ON",
+      "ForceResponseType": "ON",
+      "Type": "None"
+     }
+    },
+    "GradingData": [],
+    "Language": [],
+    "NextChoiceId": 5,
+    "NextAnswerId": 1,
+    "QuestionID": "QID8",
+    "DefaultChoices": false,
+    "QuestionJS": "\nQualtrics.SurveyEngine.addOnload(function () {\n    var qthis = this;\n    var qid = qthis.questionId;\n    var questionEl = (typeof qthis.getQuestionContainer === \"function\")\n        ? qthis.getQuestionContainer()\n        : document.getElementById(qid);\n\n    var TAG = \"T7\";\n    var submitted = false;\n    var pageStartTime = performance.now();\n\n    var HoverCount = 0;\n    var HoverProcess = [];\n    var hoverStarts = new WeakMap();\n\n    function elapsedMs() {\n        return Math.round(performance.now() - pageStartTime);\n    }\n\n    function normalizeText(str) {\n        return (str || \"\").replace(/\\s+/g, \" \").trim();\n    }\n\n    function saveEmbeddedData() {\n        Qualtrics.SurveyEngine.setEmbeddedData(\"HoverCount_\" + TAG, HoverCount);\n        Qualtrics.SurveyEngine.setEmbeddedData(\"HoverProcess_\" + TAG, JSON.stringify(HoverProcess));\n    }\n\n    if (!document.getElementById(qid + \"_hoverpd_style\")) {\n        var style = document.createElement(\"style\");\n        style.id = qid + \"_hoverpd_style\";\n        style.textContent =\n            \"#\" + qid + \" td.inspectable-cell { cursor: crosshair; }\" +\n            \"#\" + qid + \" td.inspectable-cell .inspectable-attr {\" +\n                \"filter: blur(20px); transition: filter 120ms ease; display: inline-block;\" +\n            \"}\" +\n            \"#\" + qid + \" td.inspectable-cell:hover .inspectable-attr { filter: blur(0); }\";\n        document.head.appendChild(style);\n    }\n\n    // The table this skill generates is one row per attribute, one column\n    // per alternative, with a header row giving the alternative names\n    // (see profile_table() in build_qualtrics.py). Row 0 = header, each\n    // later row's first cell = attribute label, remaining cells = values.\n    var table = questionEl.querySelector(\"table\");\n    if (!table) return;\n\n    var rows = table.querySelectorAll(\"tr\");\n    if (rows.length < 2) return;\n\n    var altNames = Array.prototype.slice.call(rows[0].querySelectorAll(\"td, th\"))\n        .slice(1)\n        .map(function (c) { return normalizeText(c.textContent); });\n\n    for (var r = 1; r < rows.length; r++) {\n        var cells = rows[r].querySelectorAll(\"td, th\");\n        if (cells.length < 2) continue;\n        var attrLabel = normalizeText(cells[0].textContent);\n\n        for (var c = 1; c < cells.length; c++) {\n            var cell = cells[c];\n            var altName = altNames[c - 1] || (\"col\" + c);\n\n            cell.classList.add(\"inspectable-cell\");\n            cell.setAttribute(\"data-attr\", attrLabel);\n            cell.setAttribute(\"data-alt\", altName);\n\n            var wrapper = document.createElement(\"span\");\n            wrapper.className = \"inspectable-attr\";\n            while (cell.firstChild) wrapper.appendChild(cell.firstChild);\n            cell.appendChild(wrapper);\n\n            (function (cellEl) {\n                cellEl.addEventListener(\"mouseenter\", function () {\n                    if (submitted) return;\n                    hoverStarts.set(cellEl, { enterMs: elapsedMs() });\n                });\n\n                cellEl.addEventListener(\"mouseleave\", function () {\n                    if (submitted) return;\n                    var start = hoverStarts.get(cellEl);\n                    if (!start) return;\n                    var leaveMs = elapsedMs();\n\n                    HoverProcess.push({\n                        attribute: cellEl.getAttribute(\"data-attr\"),\n                        alternative: cellEl.getAttribute(\"data-alt\"),\n                        value: normalizeText(cellEl.textContent),\n                        enterMs: start.enterMs,\n                        leaveMs: leaveMs,\n                        durationMs: leaveMs - start.enterMs\n                    });\n\n                    HoverCount = HoverProcess.length;\n                    hoverStarts.delete(cellEl);\n                    saveEmbeddedData();\n                });\n            })(cell);\n        }\n    }\n\n    saveEmbeddedData();\n\n    Qualtrics.SurveyEngine.addOnPageSubmit(function () {\n        // Close out a hover still in progress when Next is clicked.\n        var cells = questionEl.querySelectorAll(\"td.inspectable-cell\");\n        Array.prototype.forEach.call(cells, function (cellEl) {\n            var start = hoverStarts.get(cellEl);\n            if (!start) return;\n            var leaveMs = elapsedMs();\n            HoverProcess.push({\n                attribute: cellEl.getAttribute(\"data-attr\"),\n                alternative: cellEl.getAttribute(\"data-alt\"),\n                value: normalizeText(cellEl.textContent),\n                enterMs: start.enterMs,\n                leaveMs: leaveMs,\n                durationMs: leaveMs - start.enterMs,\n                endedBySubmit: true\n            });\n            hoverStarts.delete(cellEl);\n        });\n        HoverCount = HoverProcess.length;\n        submitted = true;\n        saveEmbeddedData();\n    });\n});\n"
+   }
+  },
+  {
+   "SurveyID": "SV_cbcConjoint",
+   "Element": "SQ",
+   "PrimaryAttribute": "QID9",
+   "SecondaryAttribute": "<p><strong>Set 8 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-c",
+   "TertiaryAttribute": null,
+   "Payload": {
+    "QuestionText": "<p><strong>Set 8 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-collapse:collapse;width:100%;max-width:760px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Monthly rent</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$2200</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$2600</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$1800</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Commute to campus</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">40 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">10 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">25 min</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Bedrooms</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">2 bed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Studio</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Laundry</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-unit</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-building</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">None</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Pet policy</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Pets allowed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">No pets</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">No pets</td></tr></table>",
+    "QuestionText_Unsafe": "<p><strong>Set 8 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-collapse:collapse;width:100%;max-width:760px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Monthly rent</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$2200</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$2600</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$1800</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Commute to campus</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">40 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">10 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">25 min</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Bedrooms</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">2 bed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Studio</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Laundry</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-unit</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-building</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">None</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Pet policy</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Pets allowed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">No pets</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">No pets</td></tr></table>",
+    "DataExportTag": "T8",
+    "QuestionType": "MC",
+    "Selector": "SAVR",
+    "SubSelector": "TX",
+    "DataVisibility": {
+     "Private": false,
+     "Hidden": false
+    },
+    "Configuration": {
+     "QuestionDescriptionOption": "UseText"
+    },
+    "QuestionDescription": "<p><strong>Set 8 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-c",
+    "Choices": {
+     "1": {
+      "Display": "Apartment A"
+     },
+     "2": {
+      "Display": "Apartment B"
+     },
+     "3": {
+      "Display": "Apartment C"
+     },
+     "4": {
+      "Display": "None of these"
+     }
+    },
+    "ChoiceOrder": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "Validation": {
+     "Settings": {
+      "ForceResponse": "ON",
+      "ForceResponseType": "ON",
+      "Type": "None"
+     }
+    },
+    "GradingData": [],
+    "Language": [],
+    "NextChoiceId": 5,
+    "NextAnswerId": 1,
+    "QuestionID": "QID9",
+    "DefaultChoices": false,
+    "QuestionJS": "\nQualtrics.SurveyEngine.addOnload(function () {\n    var qthis = this;\n    var qid = qthis.questionId;\n    var questionEl = (typeof qthis.getQuestionContainer === \"function\")\n        ? qthis.getQuestionContainer()\n        : document.getElementById(qid);\n\n    var TAG = \"T8\";\n    var submitted = false;\n    var pageStartTime = performance.now();\n\n    var HoverCount = 0;\n    var HoverProcess = [];\n    var hoverStarts = new WeakMap();\n\n    function elapsedMs() {\n        return Math.round(performance.now() - pageStartTime);\n    }\n\n    function normalizeText(str) {\n        return (str || \"\").replace(/\\s+/g, \" \").trim();\n    }\n\n    function saveEmbeddedData() {\n        Qualtrics.SurveyEngine.setEmbeddedData(\"HoverCount_\" + TAG, HoverCount);\n        Qualtrics.SurveyEngine.setEmbeddedData(\"HoverProcess_\" + TAG, JSON.stringify(HoverProcess));\n    }\n\n    if (!document.getElementById(qid + \"_hoverpd_style\")) {\n        var style = document.createElement(\"style\");\n        style.id = qid + \"_hoverpd_style\";\n        style.textContent =\n            \"#\" + qid + \" td.inspectable-cell { cursor: crosshair; }\" +\n            \"#\" + qid + \" td.inspectable-cell .inspectable-attr {\" +\n                \"filter: blur(20px); transition: filter 120ms ease; display: inline-block;\" +\n            \"}\" +\n            \"#\" + qid + \" td.inspectable-cell:hover .inspectable-attr { filter: blur(0); }\";\n        document.head.appendChild(style);\n    }\n\n    // The table this skill generates is one row per attribute, one column\n    // per alternative, with a header row giving the alternative names\n    // (see profile_table() in build_qualtrics.py). Row 0 = header, each\n    // later row's first cell = attribute label, remaining cells = values.\n    var table = questionEl.querySelector(\"table\");\n    if (!table) return;\n\n    var rows = table.querySelectorAll(\"tr\");\n    if (rows.length < 2) return;\n\n    var altNames = Array.prototype.slice.call(rows[0].querySelectorAll(\"td, th\"))\n        .slice(1)\n        .map(function (c) { return normalizeText(c.textContent); });\n\n    for (var r = 1; r < rows.length; r++) {\n        var cells = rows[r].querySelectorAll(\"td, th\");\n        if (cells.length < 2) continue;\n        var attrLabel = normalizeText(cells[0].textContent);\n\n        for (var c = 1; c < cells.length; c++) {\n            var cell = cells[c];\n            var altName = altNames[c - 1] || (\"col\" + c);\n\n            cell.classList.add(\"inspectable-cell\");\n            cell.setAttribute(\"data-attr\", attrLabel);\n            cell.setAttribute(\"data-alt\", altName);\n\n            var wrapper = document.createElement(\"span\");\n            wrapper.className = \"inspectable-attr\";\n            while (cell.firstChild) wrapper.appendChild(cell.firstChild);\n            cell.appendChild(wrapper);\n\n            (function (cellEl) {\n                cellEl.addEventListener(\"mouseenter\", function () {\n                    if (submitted) return;\n                    hoverStarts.set(cellEl, { enterMs: elapsedMs() });\n                });\n\n                cellEl.addEventListener(\"mouseleave\", function () {\n                    if (submitted) return;\n                    var start = hoverStarts.get(cellEl);\n                    if (!start) return;\n                    var leaveMs = elapsedMs();\n\n                    HoverProcess.push({\n                        attribute: cellEl.getAttribute(\"data-attr\"),\n                        alternative: cellEl.getAttribute(\"data-alt\"),\n                        value: normalizeText(cellEl.textContent),\n                        enterMs: start.enterMs,\n                        leaveMs: leaveMs,\n                        durationMs: leaveMs - start.enterMs\n                    });\n\n                    HoverCount = HoverProcess.length;\n                    hoverStarts.delete(cellEl);\n                    saveEmbeddedData();\n                });\n            })(cell);\n        }\n    }\n\n    saveEmbeddedData();\n\n    Qualtrics.SurveyEngine.addOnPageSubmit(function () {\n        // Close out a hover still in progress when Next is clicked.\n        var cells = questionEl.querySelectorAll(\"td.inspectable-cell\");\n        Array.prototype.forEach.call(cells, function (cellEl) {\n            var start = hoverStarts.get(cellEl);\n            if (!start) return;\n            var leaveMs = elapsedMs();\n            HoverProcess.push({\n                attribute: cellEl.getAttribute(\"data-attr\"),\n                alternative: cellEl.getAttribute(\"data-alt\"),\n                value: normalizeText(cellEl.textContent),\n                enterMs: start.enterMs,\n                leaveMs: leaveMs,\n                durationMs: leaveMs - start.enterMs,\n                endedBySubmit: true\n            });\n            hoverStarts.delete(cellEl);\n        });\n        HoverCount = HoverProcess.length;\n        submitted = true;\n        saveEmbeddedData();\n    });\n});\n"
+   }
+  },
+  {
+   "SurveyID": "SV_cbcConjoint",
+   "Element": "SQ",
+   "PrimaryAttribute": "QID10",
+   "SecondaryAttribute": "<p><strong>Set 9 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-c",
+   "TertiaryAttribute": null,
+   "Payload": {
+    "QuestionText": "<p><strong>Set 9 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-collapse:collapse;width:100%;max-width:760px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Monthly rent</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$2600</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$2200</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$1800</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Commute to campus</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">40 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">25 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">10 min</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Bedrooms</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">2 bed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Studio</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bed</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Laundry</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-building</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">None</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-unit</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Pet policy</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">No pets</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Pets allowed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Pets allowed</td></tr></table>",
+    "QuestionText_Unsafe": "<p><strong>Set 9 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-collapse:collapse;width:100%;max-width:760px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Monthly rent</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$2600</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$2200</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$1800</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Commute to campus</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">40 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">25 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">10 min</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Bedrooms</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">2 bed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Studio</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bed</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Laundry</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-building</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">None</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-unit</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Pet policy</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">No pets</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Pets allowed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Pets allowed</td></tr></table>",
+    "DataExportTag": "T9",
+    "QuestionType": "MC",
+    "Selector": "SAVR",
+    "SubSelector": "TX",
+    "DataVisibility": {
+     "Private": false,
+     "Hidden": false
+    },
+    "Configuration": {
+     "QuestionDescriptionOption": "UseText"
+    },
+    "QuestionDescription": "<p><strong>Set 9 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-c",
+    "Choices": {
+     "1": {
+      "Display": "Apartment A"
+     },
+     "2": {
+      "Display": "Apartment B"
+     },
+     "3": {
+      "Display": "Apartment C"
+     },
+     "4": {
+      "Display": "None of these"
+     }
+    },
+    "ChoiceOrder": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "Validation": {
+     "Settings": {
+      "ForceResponse": "ON",
+      "ForceResponseType": "ON",
+      "Type": "None"
+     }
+    },
+    "GradingData": [],
+    "Language": [],
+    "NextChoiceId": 5,
+    "NextAnswerId": 1,
+    "QuestionID": "QID10",
+    "DefaultChoices": false,
+    "QuestionJS": "\nQualtrics.SurveyEngine.addOnload(function () {\n    var qthis = this;\n    var qid = qthis.questionId;\n    var questionEl = (typeof qthis.getQuestionContainer === \"function\")\n        ? qthis.getQuestionContainer()\n        : document.getElementById(qid);\n\n    var TAG = \"T9\";\n    var submitted = false;\n    var pageStartTime = performance.now();\n\n    var HoverCount = 0;\n    var HoverProcess = [];\n    var hoverStarts = new WeakMap();\n\n    function elapsedMs() {\n        return Math.round(performance.now() - pageStartTime);\n    }\n\n    function normalizeText(str) {\n        return (str || \"\").replace(/\\s+/g, \" \").trim();\n    }\n\n    function saveEmbeddedData() {\n        Qualtrics.SurveyEngine.setEmbeddedData(\"HoverCount_\" + TAG, HoverCount);\n        Qualtrics.SurveyEngine.setEmbeddedData(\"HoverProcess_\" + TAG, JSON.stringify(HoverProcess));\n    }\n\n    if (!document.getElementById(qid + \"_hoverpd_style\")) {\n        var style = document.createElement(\"style\");\n        style.id = qid + \"_hoverpd_style\";\n        style.textContent =\n            \"#\" + qid + \" td.inspectable-cell { cursor: crosshair; }\" +\n            \"#\" + qid + \" td.inspectable-cell .inspectable-attr {\" +\n                \"filter: blur(20px); transition: filter 120ms ease; display: inline-block;\" +\n            \"}\" +\n            \"#\" + qid + \" td.inspectable-cell:hover .inspectable-attr { filter: blur(0); }\";\n        document.head.appendChild(style);\n    }\n\n    // The table this skill generates is one row per attribute, one column\n    // per alternative, with a header row giving the alternative names\n    // (see profile_table() in build_qualtrics.py). Row 0 = header, each\n    // later row's first cell = attribute label, remaining cells = values.\n    var table = questionEl.querySelector(\"table\");\n    if (!table) return;\n\n    var rows = table.querySelectorAll(\"tr\");\n    if (rows.length < 2) return;\n\n    var altNames = Array.prototype.slice.call(rows[0].querySelectorAll(\"td, th\"))\n        .slice(1)\n        .map(function (c) { return normalizeText(c.textContent); });\n\n    for (var r = 1; r < rows.length; r++) {\n        var cells = rows[r].querySelectorAll(\"td, th\");\n        if (cells.length < 2) continue;\n        var attrLabel = normalizeText(cells[0].textContent);\n\n        for (var c = 1; c < cells.length; c++) {\n            var cell = cells[c];\n            var altName = altNames[c - 1] || (\"col\" + c);\n\n            cell.classList.add(\"inspectable-cell\");\n            cell.setAttribute(\"data-attr\", attrLabel);\n            cell.setAttribute(\"data-alt\", altName);\n\n            var wrapper = document.createElement(\"span\");\n            wrapper.className = \"inspectable-attr\";\n            while (cell.firstChild) wrapper.appendChild(cell.firstChild);\n            cell.appendChild(wrapper);\n\n            (function (cellEl) {\n                cellEl.addEventListener(\"mouseenter\", function () {\n                    if (submitted) return;\n                    hoverStarts.set(cellEl, { enterMs: elapsedMs() });\n                });\n\n                cellEl.addEventListener(\"mouseleave\", function () {\n                    if (submitted) return;\n                    var start = hoverStarts.get(cellEl);\n                    if (!start) return;\n                    var leaveMs = elapsedMs();\n\n                    HoverProcess.push({\n                        attribute: cellEl.getAttribute(\"data-attr\"),\n                        alternative: cellEl.getAttribute(\"data-alt\"),\n                        value: normalizeText(cellEl.textContent),\n                        enterMs: start.enterMs,\n                        leaveMs: leaveMs,\n                        durationMs: leaveMs - start.enterMs\n                    });\n\n                    HoverCount = HoverProcess.length;\n                    hoverStarts.delete(cellEl);\n                    saveEmbeddedData();\n                });\n            })(cell);\n        }\n    }\n\n    saveEmbeddedData();\n\n    Qualtrics.SurveyEngine.addOnPageSubmit(function () {\n        // Close out a hover still in progress when Next is clicked.\n        var cells = questionEl.querySelectorAll(\"td.inspectable-cell\");\n        Array.prototype.forEach.call(cells, function (cellEl) {\n            var start = hoverStarts.get(cellEl);\n            if (!start) return;\n            var leaveMs = elapsedMs();\n            HoverProcess.push({\n                attribute: cellEl.getAttribute(\"data-attr\"),\n                alternative: cellEl.getAttribute(\"data-alt\"),\n                value: normalizeText(cellEl.textContent),\n                enterMs: start.enterMs,\n                leaveMs: leaveMs,\n                durationMs: leaveMs - start.enterMs,\n                endedBySubmit: true\n            });\n            hoverStarts.delete(cellEl);\n        });\n        HoverCount = HoverProcess.length;\n        submitted = true;\n        saveEmbeddedData();\n    });\n});\n"
+   }
+  },
+  {
+   "SurveyID": "SV_cbcConjoint",
+   "Element": "SQ",
+   "PrimaryAttribute": "QID11",
+   "SecondaryAttribute": "<p><strong>Set 10 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-",
+   "TertiaryAttribute": null,
+   "Payload": {
+    "QuestionText": "<p><strong>Set 10 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-collapse:collapse;width:100%;max-width:760px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Monthly rent</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$2600</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$2200</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$3000</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Commute to campus</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">25 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">10 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">40 min</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Bedrooms</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Studio</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">2 bed</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Laundry</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-building</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">None</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-unit</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Pet policy</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Pets allowed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">No pets</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">No pets</td></tr></table>",
+    "QuestionText_Unsafe": "<p><strong>Set 10 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-collapse:collapse;width:100%;max-width:760px;font-size:15px;margin-bottom:14px;\"><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\"></td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment A</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment B</td><td style=\"padding:8px 12px;border:1px solid #ccc;background:#f2f2f2;text-align:center;font-weight:bold;\">Apartment C</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Monthly rent</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$2600</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$2200</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">$3000</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Commute to campus</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">25 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">10 min</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">40 min</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Bedrooms</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Studio</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">1 bed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">2 bed</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Laundry</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-building</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">None</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">In-unit</td></tr><tr><td style=\"padding:8px 12px;border:1px solid #ccc;background:#fafafa;text-align:left;font-weight:bold;white-space:nowrap;\">Pet policy</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">Pets allowed</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">No pets</td><td style=\"padding:8px 12px;border:1px solid #ccc;text-align:center;\">No pets</td></tr></table>",
+    "DataExportTag": "T10",
+    "QuestionType": "MC",
+    "Selector": "SAVR",
+    "SubSelector": "TX",
+    "DataVisibility": {
+     "Private": false,
+     "Hidden": false
+    },
+    "Configuration": {
+     "QuestionDescriptionOption": "UseText"
+    },
+    "QuestionDescription": "<p><strong>Set 10 of 10.</strong> Which of these apartments would you rent?</p><table style=\"border-",
+    "Choices": {
+     "1": {
+      "Display": "Apartment A"
+     },
+     "2": {
+      "Display": "Apartment B"
+     },
+     "3": {
+      "Display": "Apartment C"
+     },
+     "4": {
+      "Display": "None of these"
+     }
+    },
+    "ChoiceOrder": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "Validation": {
+     "Settings": {
+      "ForceResponse": "ON",
+      "ForceResponseType": "ON",
+      "Type": "None"
+     }
+    },
+    "GradingData": [],
+    "Language": [],
+    "NextChoiceId": 5,
+    "NextAnswerId": 1,
+    "QuestionID": "QID11",
+    "DefaultChoices": false,
+    "QuestionJS": "\nQualtrics.SurveyEngine.addOnload(function () {\n    var qthis = this;\n    var qid = qthis.questionId;\n    var questionEl = (typeof qthis.getQuestionContainer === \"function\")\n        ? qthis.getQuestionContainer()\n        : document.getElementById(qid);\n\n    var TAG = \"T10\";\n    var submitted = false;\n    var pageStartTime = performance.now();\n\n    var HoverCount = 0;\n    var HoverProcess = [];\n    var hoverStarts = new WeakMap();\n\n    function elapsedMs() {\n        return Math.round(performance.now() - pageStartTime);\n    }\n\n    function normalizeText(str) {\n        return (str || \"\").replace(/\\s+/g, \" \").trim();\n    }\n\n    function saveEmbeddedData() {\n        Qualtrics.SurveyEngine.setEmbeddedData(\"HoverCount_\" + TAG, HoverCount);\n        Qualtrics.SurveyEngine.setEmbeddedData(\"HoverProcess_\" + TAG, JSON.stringify(HoverProcess));\n    }\n\n    if (!document.getElementById(qid + \"_hoverpd_style\")) {\n        var style = document.createElement(\"style\");\n        style.id = qid + \"_hoverpd_style\";\n        style.textContent =\n            \"#\" + qid + \" td.inspectable-cell { cursor: crosshair; }\" +\n            \"#\" + qid + \" td.inspectable-cell .inspectable-attr {\" +\n                \"filter: blur(20px); transition: filter 120ms ease; display: inline-block;\" +\n            \"}\" +\n            \"#\" + qid + \" td.inspectable-cell:hover .inspectable-attr { filter: blur(0); }\";\n        document.head.appendChild(style);\n    }\n\n    // The table this skill generates is one row per attribute, one column\n    // per alternative, with a header row giving the alternative names\n    // (see profile_table() in build_qualtrics.py). Row 0 = header, each\n    // later row's first cell = attribute label, remaining cells = values.\n    var table = questionEl.querySelector(\"table\");\n    if (!table) return;\n\n    var rows = table.querySelectorAll(\"tr\");\n    if (rows.length < 2) return;\n\n    var altNames = Array.prototype.slice.call(rows[0].querySelectorAll(\"td, th\"))\n        .slice(1)\n        .map(function (c) { return normalizeText(c.textContent); });\n\n    for (var r = 1; r < rows.length; r++) {\n        var cells = rows[r].querySelectorAll(\"td, th\");\n        if (cells.length < 2) continue;\n        var attrLabel = normalizeText(cells[0].textContent);\n\n        for (var c = 1; c < cells.length; c++) {\n            var cell = cells[c];\n            var altName = altNames[c - 1] || (\"col\" + c);\n\n            cell.classList.add(\"inspectable-cell\");\n            cell.setAttribute(\"data-attr\", attrLabel);\n            cell.setAttribute(\"data-alt\", altName);\n\n            var wrapper = document.createElement(\"span\");\n            wrapper.className = \"inspectable-attr\";\n            while (cell.firstChild) wrapper.appendChild(cell.firstChild);\n            cell.appendChild(wrapper);\n\n            (function (cellEl) {\n                cellEl.addEventListener(\"mouseenter\", function () {\n                    if (submitted) return;\n                    hoverStarts.set(cellEl, { enterMs: elapsedMs() });\n                });\n\n                cellEl.addEventListener(\"mouseleave\", function () {\n                    if (submitted) return;\n                    var start = hoverStarts.get(cellEl);\n                    if (!start) return;\n                    var leaveMs = elapsedMs();\n\n                    HoverProcess.push({\n                        attribute: cellEl.getAttribute(\"data-attr\"),\n                        alternative: cellEl.getAttribute(\"data-alt\"),\n                        value: normalizeText(cellEl.textContent),\n                        enterMs: start.enterMs,\n                        leaveMs: leaveMs,\n                        durationMs: leaveMs - start.enterMs\n                    });\n\n                    HoverCount = HoverProcess.length;\n                    hoverStarts.delete(cellEl);\n                    saveEmbeddedData();\n                });\n            })(cell);\n        }\n    }\n\n    saveEmbeddedData();\n\n    Qualtrics.SurveyEngine.addOnPageSubmit(function () {\n        // Close out a hover still in progress when Next is clicked.\n        var cells = questionEl.querySelectorAll(\"td.inspectable-cell\");\n        Array.prototype.forEach.call(cells, function (cellEl) {\n            var start = hoverStarts.get(cellEl);\n            if (!start) return;\n            var leaveMs = elapsedMs();\n            HoverProcess.push({\n                attribute: cellEl.getAttribute(\"data-attr\"),\n                alternative: cellEl.getAttribute(\"data-alt\"),\n                value: normalizeText(cellEl.textContent),\n                enterMs: start.enterMs,\n                leaveMs: leaveMs,\n                durationMs: leaveMs - start.enterMs,\n                endedBySubmit: true\n            });\n            hoverStarts.delete(cellEl);\n        });\n        HoverCount = HoverProcess.length;\n        submitted = true;\n        saveEmbeddedData();\n    });\n});\n"
+   }
+  }
+ ]
+}

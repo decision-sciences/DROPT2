@@ -1,0 +1,5032 @@
+---
+title: "Drag and Drop Lottery (Preference) Study (N=200)"
+date: "`r format(Sys.time(), '%d %B, %Y')`"
+output: 
+  html_document:
+    df_print: paged 
+    toc: true
+    toc_depth: 4
+    toc_float: 
+      collapsed: true
+    code_folding: hide
+  html_notebook: 
+    toc: yes
+    toc_depth: '4'
+---
+
+<style type="text/css">
+  body{
+  font-size: 12pt;
+  font-family: times;
+  line-height: 200%;
+}
+h1 {
+  font-size: 24pt;
+  font-weight: 800;
+}
+h2 {
+  font-size: 20pt;
+  font-weight: 800;
+}
+
+h3 {
+  font-size: 16pt;
+  font-weight: 800;
+}
+
+</style>
+
+
+# Setup, Filter, General Descriptives
+
+```{r setup, include = F}
+rm(list =ls())
+# install.packages("estimatr")
+library(tidyverse)
+library(psych)
+library(sjPlot)
+library(ordinal)
+library(lme4)
+library(lmerTest)
+library(patchwork)
+library(ggrepel)
+library(purrr)
+library(GGally)
+library(ggpubr)
+library(estimatr)
+
+#### functions ####
+'%notin%' <- Negate('%in%')
+select <- dplyr::select
+na_check <- function(df) {
+  sapply(df, function(x) sum(is.na(x)))
+}
+
+# adjust notebook setup to remove any warning or message in the final knitted html output. 
+
+knitr::opts_chunk$set(
+	message = FALSE,
+	warning = FALSE
+)
+
+select <- dplyr::select
+```
+
+
+```{r}
+
+## Getting started ##
+
+dat <- read.csv("study2.csv") 
+
+# Convert all columns that are not yet numeric but can be to numeric
+dat[] <- lapply(dat, function(col) {
+  if (is.character(col) || is.factor(col)) {
+    suppressWarnings(num_col <- as.numeric(as.character(col)))
+    # If most values are not NA after conversion, assume it's a valid numeric column
+    if (sum(!is.na(num_col)) > 0.8 * length(num_col)) {
+      return(num_col)
+    } else {
+      return(col)  # leave it as-is
+    }
+  } else {
+    return(col)
+  }
+})
+
+```
+
+
+```{r}
+## Setup: Merge data frames - take some of the demographic information from the text df
+
+## necessary recoding
+correct_answer <- "FALSE"
+dat$attn1.coded <- ifelse(dat$attn1== correct_answer, "Correct", "Incorrect")
+dat$gender_binary <- ifelse(dat$gender == "Male", 1, 0)
+dat$attn1.coded <- as.factor(dat$attn1.coded)
+
+dat$bonus_belief [dat$bonus_belief== 1] = 'Yes'
+dat$bonus_belief [dat$bonus_belief== 0] = 'No'
+
+dat$bonus_belief <- factor(dat$bonus_belief, levels = names(sort(table(dat$bonus_belief), decreasing = TRUE)))
+
+dat <- dat %>%
+  mutate(StartDate = as.Date(StartDate, format = "%Y-%m-%d")) %>% 
+  rename(Bot_score = "Q_RecaptchaScore") %>% 
+  rename(Duration = "Duration..in.seconds.") 
+
+
+## Apply filters
+
+dat <- dat %>%
+  filter(Bot_score >= 0.50) %>% #
+  filter(attn1.coded == "Correct")
+
+# %>%  filter(Qualtrics_Fraud_Score<=30) # robustness check; filtering out respondents flagged by qualtrics as likely fraud
+# sum(dat$Qualtrics_Fraud_Score>30) # 17
+
+
+```
+
+
+
+
+```{r}
+filter_summary <- data.frame(
+  Filter_Name = c(
+    'Test Runs (Preview)',
+    'Bot_score =< 0.50',
+    'Attention Check failed',
+    'Sum'
+  ),
+  People_Filtered_Out = c(1,3,6,10)
+)
+
+filter_summary
+```
+
+
+## Additional Variables
+
+```{r}
+
+income_levels <- c(
+  "Less than $15,000",
+  "$15,000-$24,999",
+  "$25,000-$34,999",
+  "$35,000-$49,999",
+  "$50,000-$74,999",
+  "$75,000-$99,999",
+  "$100,000-$149,999",
+  "$150,000 to $199,999",
+  "$200,000 and over"
+)
+
+dat <- dat %>%
+  mutate(
+    income_ord = factor(
+      income,
+      levels = income_levels,
+      ordered = TRUE
+    )
+  )
+levels(dat$income_ord)[
+  median(as.numeric(dat$income_ord), na.rm = TRUE)
+]
+
+edu_levels <- c(
+  "High school graduate (high school diploma or equivalent including GED)",
+  "Some college but no degree",
+  "Associate degree in college (2-year)",
+  "Bachelor's degree in college (4-year)",
+  "Master's degree",
+  "Doctoral degree"
+)
+
+dat <- dat %>%
+  mutate(
+    edu_ord = factor(
+      edu,
+      levels = edu_levels,
+      ordered = TRUE
+    )
+  )
+
+levels(dat$edu_ord)[
+  median(as.numeric(dat$edu_ord), na.rm = TRUE)
+]
+
+table(dat$gender)
+psych::describe(dat$age)
+```
+
+
+
+
+
+```{r}
+## Create long data frames
+dat_long1 <- dat %>%
+  pivot_longer(
+    cols = matches("Set1_L[1-6]_(Prob|Amt)"),
+    names_to = c("lottery", ".value"),
+    names_pattern = "Set1_(L[1-6])_(Prob|Amt)"
+  ) %>%
+  mutate(item.f = case_when(
+    lottery == "L1" ~ "Pr6_Amt1",
+    lottery == "L2" ~ "Pr5_Amt2",
+    lottery == "L3" ~ "Pr4_Amt3",
+    lottery == "L4" ~ "Pr3_Amt4",
+    lottery == "L5" ~ "Pr2_Amt5",
+    lottery == "L6" ~ "Pr1_Amt6"
+  ))
+
+dat_long2 <- dat %>%
+  pivot_longer(
+    cols = matches("Set2_L[1-6]_(Prob|Amt)"),
+    names_to = c("lottery", ".value"),
+    names_pattern = "Set2_(L[1-6])_(Prob|Amt)"
+  ) %>%
+  mutate(item.f = case_when(
+    lottery == "L1" ~ "Pr6_Amt1",
+    lottery == "L2" ~ "Pr5_Amt2",
+    lottery == "L3" ~ "Pr4_Amt3",
+    lottery == "L4" ~ "Pr3_Amt4",
+    lottery == "L5" ~ "Pr2_Amt5",
+    lottery == "L6" ~ "Pr1_Amt6"
+  ))
+
+
+# write a function for dfs later
+process_task <- function(data, rank_column, task_label) {
+  # Extract the initial order
+  initial_order <- sub("^\\{([^}]*)\\}.*", "\\1", data[[rank_column]]) # captures the content within the first {} in the string; we will apply this to the RankProcess column; Using double bracket to capture a vector
+
+  initial_order <- gsub("0; ", "", initial_order) # remove the 0 timestamp
+  initial_order_split <- strsplit(initial_order, ",") # separate the strings into list
+
+  # Identify unique items
+  unique_items <- unique(unlist(initial_order_split))
+
+  # Create a data frame to store initial ranks
+  initial_positions_df <- data.frame(matrix(ncol = length(unique_items), nrow = length(initial_order_split))) # nrow is the number of respondents
+  names(initial_positions_df) <- paste0("initial.items_", unique_items)
+
+  # Fill initial ranks
+  for (i in seq_along(initial_order_split)) {
+    initial_order <- initial_order_split[[i]] # for each respondent, extract the string of initial order
+    for (j in seq_along(initial_order)) {
+      item <- initial_order[j]
+      initial_positions_df[i, paste0("initial.items_", item)] <- j
+    }
+  }
+
+  data <- cbind(data, initial_positions_df)
+  assign(paste0("initial.dat_", task_label), data, envir = .GlobalEnv)
+
+  cor_results <- data.frame(
+    item = paste0("rank_", task_label, "_", unique_items),
+    initial_item = paste0("initial.items_", unique_items),
+    correlation = NA_real_,
+    p_value = NA_real_
+  )
+
+  cor_results <- cor_results %>% # it is important to do this step by Task, because IDs are only unique and consistent within each quiz.
+    rowwise() %>%
+    dplyr::mutate(
+      correlation = cor.test(data[[item]], data[[initial_item]])$estimate,
+      p_value = cor.test(data[[item]], data[[initial_item]])$p.value
+    ) %>%
+    dplyr::mutate(sig = p_value < 0.05)
+
+  cor_results$task <- task_label
+  cor_results
+}
+
+# List of datasets, rank columns, and task labels
+tasks <- list(
+  list(data = dat, rank_column = "RankProcess_Prob", task_label = "prob"),
+  list(data = dat, rank_column = "RankProcess_Amount", task_label = "amount"),
+  list(data = dat, rank_column = "RankProcess_Prefer1", task_label = "pref1"),
+  list(data = dat, rank_column = "RankProcess_Prefer2", task_label = "pref2")
+)
+
+
+all_results <- bind_rows(lapply(tasks, function(t) {
+  process_task(t$data, t$rank_column, t$task_label)
+}))
+
+```
+
+## New Prep
+
+```{r}
+
+## COUNT ##
+
+get_DROPT_count <- function(dat, rank_col, rank_all_col, item_numbers, item_labels,
+                            condition, initial_dat, dat_long) {
+  # Load required packages
+  library(dplyr)
+  library(tidyr)
+  library(rlang)
+  library(stringr)
+  
+  # Validate inputs
+  if (length(item_numbers) != length(item_labels)) {
+    stop("item_numbers and item_labels must be the same length.")
+  }
+  
+  item_map <- setNames(item_labels, item_numbers)
+  
+  # --- Helper: Create Rank Process ---
+  create_RankProcess <- function(data, col_name) {
+    col_sym <- sym(col_name)
+    data %>%
+      select(ResponseId, !!col_sym) %>%
+      separate_rows(!!col_sym, sep = "}") %>%
+      mutate(!!col_sym := gsub("[{}]", "", !!col_sym)) %>%
+      filter(!!col_sym != "") %>%
+      separate(!!col_sym, into = c("timing", "order"), sep = ";") %>%
+      mutate(order = trimws(order)) %>%
+      group_by(ResponseId) %>%
+      mutate(step = row_number() - 1) %>%
+      select(step, everything()) %>%
+      ungroup()
+  }
+  
+  # --- Helper: Create Rank Process All ---
+  create_RankProcess_all <- function(data, col_name) {
+    col_sym <- sym(col_name)
+    data %>%
+      select(ResponseId, !!col_sym) %>%
+      separate_rows(!!col_sym, sep = "}") %>%
+      mutate(!!col_sym := gsub("[{}]", "", !!col_sym)) %>%
+      filter(!!col_sym != "") %>%
+      separate(!!col_sym, into = c("timing", "order_all"), sep = ";")
+  }
+  
+  # --- Helper: Process and Clean Data ---
+  process_RankProcess_data <- function(rank_data, rank_all_data, item_map) {
+    item_numbers <- names(item_map)
+    
+    processed <- rank_data %>%
+      left_join(rank_all_data, by = c("ResponseId", "timing")) %>%
+      mutate(order_all = trimws(order_all),
+             item_moved = as.numeric(sub(",.*", "", order_all))) %>%
+      ungroup() %>%
+      mutate(item.f = as.factor(item_map[as.character(item_moved)]))
+    
+    na_subj <- processed %>%
+      filter(is.na(item_moved)) %>%
+      pull(ResponseId)
+    
+    is_valid_order <- grepl("^\\d+(,\\d+){5}$", processed$order_all)
+    bug_respondents <- processed %>%
+      filter(is_valid_order & timing != 0) %>%
+      pull(ResponseId)
+    
+    cleaned <- processed %>%
+      filter(!ResponseId %in% c(na_subj, bug_respondents))
+    
+    drag_counts <- cleaned %>%
+      filter(step != 0) %>%
+      group_by(ResponseId) %>%
+      dplyr::summarize(
+        !!!setNames(
+          lapply(item_numbers, function(x) {
+            rlang::expr(sum(item_moved == !!as.numeric(x)))
+          }),
+          paste0("item_", item_numbers, "_moved.N")
+        ),
+        .groups = "drop"
+      )
+    
+    return(list(
+      cleaned_data = cleaned,
+      bug_respondent = unique(bug_respondents),
+      na_subj = unique(na_subj),
+      drag_and_drop_count = drag_counts
+    ))
+  }
+  
+  # --- Main workflow ---
+  rank_data <- create_RankProcess(dat, rank_col)
+  rank_all_data <- create_RankProcess_all(dat, rank_all_col)
+  result <- process_RankProcess_data(rank_data, rank_all_data, item_map)
+  
+  # --- Create long-format data ---
+  drag_and_drop_count_long <- result$drag_and_drop_count %>%
+    pivot_longer(
+      cols = starts_with("item_"),
+      names_to = c("item_number", ".value"),
+      names_sep = "_moved\\."
+    ) %>%
+    mutate(
+      condition = condition,
+      item_number = as.numeric(gsub("item_", "", item_number)),
+      item.f = as.factor(item_map[as.character(item_number)])
+    ) %>%
+    mutate(
+      rank.Amount = case_when(
+        item.f == "Pr6_Amt1" ~ 1,
+        item.f == "Pr5_Amt2" ~ 2,
+        item.f == "Pr4_Amt3" ~ 3,
+        item.f == "Pr3_Amt4" ~ 4,
+        item.f == "Pr2_Amt5" ~ 5,
+        item.f == "Pr1_Amt6" ~ 6
+      ),
+      rank.Prob = case_when(
+        item.f == "Pr6_Amt1" ~ 6,
+        item.f == "Pr5_Amt2" ~ 5,
+        item.f == "Pr4_Amt3" ~ 4,
+        item.f == "Pr3_Amt4" ~ 3,
+        item.f == "Pr2_Amt5" ~ 2,
+        item.f == "Pr1_Amt6" ~ 1
+      )
+    ) %>%
+    left_join(initial_dat %>% select(ResponseId, starts_with("initial.items_")), by = "ResponseId") %>%
+    mutate(
+      initial.rank = case_when(
+        item.f == "Pr6_Amt1" ~ initial.items_49,
+        item.f == "Pr5_Amt2" ~ initial.items_50,
+        item.f == "Pr4_Amt3" ~ initial.items_64,
+        item.f == "Pr3_Amt4" ~ initial.items_65,
+        item.f == "Pr2_Amt5" ~ initial.items_67,
+        item.f == "Pr1_Amt6" ~ initial.items_68
+      ),
+      initial.rank.r = relevel(factor(7 - initial.rank), ref = 6),
+      N_ind = ifelse(N == 0, 0, 1)
+    ) %>%
+    select(-c(starts_with("initial.items_"))) %>%
+    left_join(dat_long %>% select(ResponseId, item.f, Prob, Amt), by = c("ResponseId", "item.f"))
+  
+  result$drag_and_drop_count_long <- drag_and_drop_count_long
+  
+  return(result)
+}
+
+## DISTANCE ##
+
+get_DROPT_distance <- function(
+    data,
+    items,
+    item_labels,
+    order_col = "order",
+    step_col = "step",
+    timing_col = "timing",
+    item_f_col = "item.f",
+    response_id_col = "ResponseId",
+    condition_label = "Condition"
+) {
+  # Step 1: Split 'order' into ranks
+  data_processed <- data %>%
+    group_by(.data[[response_id_col]]) %>%
+    mutate(parts = str_split(.data[[order_col]], ",")) %>%
+    mutate(
+      Rank1 = sapply(parts, function(x) x[1]),
+      Rank2 = sapply(parts, function(x) x[2]),
+      Rank3 = sapply(parts, function(x) x[3]),
+      Rank4 = sapply(parts, function(x) x[4]),
+      Rank5 = sapply(parts, function(x) x[5]),
+      Rank6 = sapply(parts, function(x) ifelse(length(x) > 5, x[6], NA))
+    ) %>%
+    select(-parts) %>%
+    ungroup()
+  
+  # Step 2: Add current_* columns
+  for (item in items) {
+    data_processed[[paste0("current_", item)]] <- NA_integer_
+  }
+  
+  data_processed <- data_processed %>%
+    rowwise() %>%
+    mutate(across(
+      starts_with("current_"),
+      ~ {
+        item_number <- str_remove(cur_column(), "current_")
+        case_when(
+          Rank1 == item_number ~ 1,
+          Rank2 == item_number ~ 2,
+          Rank3 == item_number ~ 3,
+          Rank4 == item_number ~ 4,
+          Rank5 == item_number ~ 5,
+          Rank6 == item_number ~ 6,
+          TRUE ~ 1
+        )
+      }
+    )) %>%
+    ungroup()
+  
+  # Step 3: Add lagged positions
+  for (item in items) {
+    data_processed[[paste0("last_", item)]] <- lag(data_processed[[paste0("current_", item)]])
+  }
+  
+  # Step 4: Compute movement direction
+  data_processed <- data_processed %>%
+    group_by(.data[[response_id_col]]) %>%
+    rowwise() %>%
+    mutate(
+      current_item_moved = get(paste0("current_", get("item_moved"))),
+      last_item_moved = get(paste0("last_", get("item_moved"))),
+      move_direction = case_when(
+        is.na(last_item_moved) ~ "no_change",
+        current_item_moved < last_item_moved ~ "up",
+        current_item_moved > last_item_moved ~ "down",
+        TRUE ~ "no_change"
+      )
+    ) %>%
+    ungroup()
+  
+  # Step 5: Filter step != 0
+  data_processed <- data_processed %>%
+    filter(.data[[step_col]] != 0)
+  
+  # Step 6: Distance and time difference
+  distance_data <- data_processed %>%
+    separate(.data[[timing_col]], into = c("drag_time", "drop_time"), sep = ", ", convert = TRUE) %>%
+    mutate(across(starts_with("current_"), as.numeric),
+           across(starts_with("last_"), as.numeric),
+           DD_diff = drop_time - drag_time,
+           condition = condition_label)
+  
+  for (item in items) {
+    distance_data[[paste0("distance_", item)]] <- distance_data[[paste0("current_", item)]] - distance_data[[paste0("last_", item)]]
+  }
+  
+  distance_data <- distance_data %>%
+    select(drag_time, DD_diff, starts_with("distance_"), all_of(c(order_col, item_f_col, step_col, response_id_col, "condition")))
+  
+  # Step 7: Keep only latest step per item.f
+  distance_data <- distance_data %>%
+    group_by(.data[[response_id_col]]) %>%
+    arrange(.data[[step_col]]) %>%
+    filter(!duplicated(.data[[item_f_col]])) %>%
+    ungroup()
+  
+  # Step 8: Create full grid of items per respondent
+  unique_ids <- distance_data %>%
+    distinct(.data[[response_id_col]]) %>%
+    pull()
+  
+  distance_grid <- expand.grid(
+    ResponseId = unique_ids,
+    item.f = item_labels
+  )
+  
+  # Step 9: Merge and compute final distance columns
+  full_df <- distance_grid %>%
+    left_join(distance_data, by = c("ResponseId", "item.f")) %>%
+    arrange(ResponseId) %>%
+    mutate(distance = case_when(
+      item.f == item_labels[1] ~ distance_49,
+      item.f == item_labels[2] ~ distance_50,
+      item.f == item_labels[3] ~ distance_64,
+      item.f == item_labels[4] ~ distance_65,
+      item.f == item_labels[5] ~ distance_67,
+      item.f == item_labels[6] ~ distance_68,
+      TRUE ~ 0
+    ),
+    distance = replace_na(distance, 0),
+    distance.abs = abs(distance),
+    distance.r = distance * -1)
+  
+  return(full_df)
+}
+
+
+## ORDER ##
+
+get_DROPT_order <- function(
+    data,
+    dat_long,
+    initial_data,
+    item_labels,
+    item_codes,
+    condition_label = "condition",
+    step_col = "step",
+    response_id_col = "ResponseId",
+    item_col = "item.f",
+    item_moved_col = "item_moved",
+    prefix_initial = "initial.items_",
+    condition_value = "condition_name"  # example: "pref1"
+) {
+  # Step 1: Filter and order
+  touch_order <- data %>%
+    filter(.data[[step_col]] != 0) %>%
+    group_by(.data[[response_id_col]]) %>%
+    arrange(.data[[step_col]]) %>%
+    filter(!duplicated(.data[[item_moved_col]])) %>%
+    mutate(order = row_number()) %>%
+    ungroup() %>%
+    mutate(!!condition_label := condition_value)
+  
+  # Step 2: Expand to all items × respondent
+  long_df <- expand_grid(
+    !!response_id_col := unique(touch_order[[response_id_col]]),
+    !!item_col := unique(touch_order[[item_col]])
+  )
+  
+  # Step 3: Add in order and condition
+  order_max <- long_df %>%
+    left_join(touch_order %>% select(all_of(c(response_id_col, item_col, "order"))),
+              by = c(response_id_col, item_col)) %>%
+    left_join(touch_order %>%
+                select(all_of(c(response_id_col, condition_label))) %>%
+                filter(!duplicated(.data[[response_id_col]])),
+              by = response_id_col) %>%
+    group_by(.data[[response_id_col]]) %>%
+    dplyr::summarize(max_order = max(order, na.rm = TRUE), .groups = "drop")
+  
+  long_df <- long_df %>%
+    left_join(touch_order %>% select(all_of(c(response_id_col, item_col, "order"))),
+              by = c(response_id_col, item_col)) %>%
+    left_join(touch_order %>%
+                select(all_of(c(response_id_col, condition_label))) %>%
+                filter(!duplicated(.data[[response_id_col]])),
+              by = response_id_col) %>%
+    left_join(order_max, by = response_id_col) %>%
+    mutate(order = if_else(!is.na(order), order, max_order + 1))
+  
+  # Step 4: Add rank.Amount and rank.Prob
+  long_df <- long_df %>%
+    mutate(
+      rank.Amount = case_when(
+        !!sym(item_col) == item_labels[1] ~ 1,
+        !!sym(item_col) == item_labels[2] ~ 2,
+        !!sym(item_col) == item_labels[3] ~ 3,
+        !!sym(item_col) == item_labels[4] ~ 4,
+        !!sym(item_col) == item_labels[5] ~ 5,
+        !!sym(item_col) == item_labels[6] ~ 6
+      ),
+      rank.Prob = case_when(
+        !!sym(item_col) == item_labels[1] ~ 6,
+        !!sym(item_col) == item_labels[2] ~ 5,
+        !!sym(item_col) == item_labels[3] ~ 4,
+        !!sym(item_col) == item_labels[4] ~ 3,
+        !!sym(item_col) == item_labels[5] ~ 2,
+        !!sym(item_col) == item_labels[6] ~ 1
+      )
+    )
+  
+  # Step 5: Add initial rank
+  long_df <- long_df %>%
+    left_join(initial_data %>%
+                select(all_of(c(response_id_col, paste0(prefix_initial, item_codes)))),
+              by = response_id_col) %>%
+    mutate(
+      initial.rank = case_when(
+        !!sym(item_col) == item_labels[1] ~ .data[[paste0(prefix_initial, item_codes[1])]],
+        !!sym(item_col) == item_labels[2] ~ .data[[paste0(prefix_initial, item_codes[2])]],
+        !!sym(item_col) == item_labels[3] ~ .data[[paste0(prefix_initial, item_codes[3])]],
+        !!sym(item_col) == item_labels[4] ~ .data[[paste0(prefix_initial, item_codes[4])]],
+        !!sym(item_col) == item_labels[5] ~ .data[[paste0(prefix_initial, item_codes[5])]],
+        !!sym(item_col) == item_labels[6] ~ .data[[paste0(prefix_initial, item_codes[6])]]
+      ),
+      initial.rank.r = 7 - initial.rank,
+      initial.rank.r = relevel(factor(initial.rank.r), ref = 6)
+    ) %>%
+    select(-starts_with(prefix_initial))
+  
+  # Step 6: Merge with dat_long
+  long_df <- long_df %>%
+    left_join(dat_long %>%
+                select(all_of(c(response_id_col, item_col, "Prob", "Amt"))),
+              by = c(response_id_col, item_col))
+  
+  return(long_df)
+}
+
+```
+
+```{r}
+
+### AMOUNT ###
+
+## COUNT ##
+
+result_amount <- get_DROPT_count(
+  dat = dat,
+  rank_col = "RankProcess_Amount",
+  rank_all_col = "RankProcess_all_Amount",
+  item_numbers = c(49, 50, 64, 65, 67, 68),
+  item_labels = c("Pr6_Amt1", "Pr5_Amt2", "Pr4_Amt3", "Pr3_Amt4", "Pr2_Amt5", "Pr1_Amt6"),
+  condition = "Amount",
+  initial_dat = initial.dat_amount,
+  dat_long = dat_long1
+)
+
+# Extract outputs as needed
+RankProcess_Amount <- result_amount$cleaned_data
+bug_respondent_Amount <- result_amount$bug_respondent
+na_subj_Amount <- result_amount$na_subj
+drag_and_drop_count_Amount <- result_amount$drag_and_drop_count
+drag_and_drop_count_Amount_long <- result_amount$drag_and_drop_count_long
+
+# Create summary df and filter for tau > 0
+
+Summary_data_Amount<- expand_grid(
+  ResponseId = unique(RankProcess_Amount$ResponseId),
+  item.f = unique(RankProcess_Amount$item.f))
+
+Summary_data_Amount<-Summary_data_Amount%>%
+  mutate(rank.amount=
+           case_when(
+             item.f=="Pr6_Amt1" ~1,
+             item.f=="Pr5_Amt2" ~ 2,
+             item.f== "Pr4_Amt3" ~ 3,
+             item.f== "Pr3_Amt4" ~ 4,
+             item.f == "Pr2_Amt5" ~ 5,
+             item.f == "Pr1_Amt6" ~6),
+         rank.Prob=case_when(
+           item.f=="Pr6_Amt1" ~6,
+           item.f=="Pr5_Amt2" ~ 5,
+           item.f== "Pr4_Amt3" ~ 4,
+           item.f== "Pr3_Amt4" ~ 3,
+           item.f == "Pr2_Amt5" ~ 2,
+           item.f == "Pr1_Amt6" ~1
+         ))%>%
+  left_join(dat%>%select(ResponseId,starts_with("rank_amount_")),by="ResponseId")%>%
+  mutate(Subj.rank=case_when(
+    item.f=="Pr6_Amt1" ~ rank_amount_49,
+    item.f=="Pr5_Amt2" ~ rank_amount_50,
+    item.f== "Pr4_Amt3" ~ rank_amount_64,
+    item.f== "Pr3_Amt4" ~ rank_amount_65,
+    item.f == "Pr2_Amt5" ~ rank_amount_67,
+    item.f == "Pr1_Amt6" ~ rank_amount_68))%>%
+  select(-c(starts_with("rank_amount_")))%>%
+  group_by(ResponseId) %>%
+  mutate(Tau = -cor(Subj.rank, rank.amount, method = "kendall")) %>%
+  ungroup()
+
+# Check for tau less than 0 - used later
+Amount_tau_less0 <- Summary_data_Amount %>%
+  filter(Tau <= 0) %>%
+  distinct(ResponseId) %>%
+  pull(ResponseId)
+
+## Count: fix long df ##
+
+# Further recoding of the long df
+drag_and_drop_count_Amount_long<-drag_and_drop_count_Amount_long%>%
+  filter(ResponseId%notin%Amount_tau_less0)%>%
+  mutate(rank.Amount=case_when(
+    item.f=="Pr6_Amt1" ~1,
+    item.f=="Pr5_Amt2" ~ 2,
+    item.f== "Pr4_Amt3" ~ 3,
+    item.f== "Pr3_Amt4" ~ 4,
+    item.f == "Pr2_Amt5" ~ 5,
+    item.f == "Pr1_Amt6" ~6
+  ),
+  rank.Prob=case_when(
+    item.f=="Pr6_Amt1" ~6,
+    item.f=="Pr5_Amt2" ~ 5,
+    item.f== "Pr4_Amt3" ~ 4,
+    item.f== "Pr3_Amt4" ~ 3,
+    item.f == "Pr2_Amt5" ~ 2,
+    item.f == "Pr1_Amt6" ~1))%>%
+  left_join(initial.dat_amount%>%select(ResponseId,starts_with("initial.items_")),by="ResponseId")%>%
+  mutate(initial.rank=case_when(
+    item.f=="Pr6_Amt1" ~ initial.items_49,
+    item.f=="Pr5_Amt2" ~ initial.items_50,
+    item.f=="Pr4_Amt3" ~ initial.items_64,
+    item.f=="Pr3_Amt4" ~ initial.items_65,
+    item.f=="Pr2_Amt5" ~ initial.items_67,
+    item.f=="Pr1_Amt6" ~ initial.items_68
+  ),
+  initial.rank.r=relevel(factor(7-initial.rank), ref = 6),
+  N_ind=case_when(
+    N==0~0,
+    TRUE~1)
+  )%>%
+  select(-c(starts_with("initial.items_")))
+
+
+## DISTANCE ##
+
+Distance_Amount.cleanup.df <- get_DROPT_distance(
+  data = RankProcess_Amount,
+  items = c("49", "50", "64", "65", "67", "68"),
+  item_labels = c("Pr6_Amt1", "Pr5_Amt2", "Pr4_Amt3", "Pr3_Amt4", "Pr2_Amt5", "Pr1_Amt6"),
+  condition_label = "Amount"
+)
+
+## ORDER ##
+
+touch_order_analysis.long_Amount <- get_DROPT_order(
+  data = RankProcess_Amount,
+  dat_long = dat_long1,
+  initial_data = initial.dat_amount,
+  item_labels = c("Pr6_Amt1", "Pr5_Amt2", "Pr4_Amt3", "Pr3_Amt4", "Pr2_Amt5", "Pr1_Amt6"),
+  item_codes = c("49", "50", "64", "65", "67", "68"),
+  condition_value = "Amount"
+)
+
+```
+
+```{r}
+
+### PROBABILITY ###
+
+## COUNT ##
+
+result_prob <- get_DROPT_count(
+  dat = dat,
+  rank_col = "RankProcess_Prob",
+  rank_all_col = "RankProcess_all_Prob",
+  item_numbers = c(49, 50, 64, 65, 67, 68),
+  item_labels = c("Pr6_Amt1", "Pr5_Amt2", "Pr4_Amt3", "Pr3_Amt4", "Pr2_Amt5", "Pr1_Amt6"),
+  condition = "Prob",
+  initial_dat = initial.dat_prob,
+  dat_long = dat_long1
+)
+
+# Extract outputs as needed
+RankProcess_Prob <- result_prob$cleaned_data
+bug_respondent_Prob <- result_prob$bug_respondent
+na_subj_Prob <- result_prob$na_subj
+drag_and_drop_count_Prob <- result_prob$drag_and_drop_count
+drag_and_drop_count_Prob_long <- result_prob$drag_and_drop_count_long
+
+# Create summary df and filter for tau >0
+Summary_data_Prob<- expand_grid(
+ ResponseId = unique(RankProcess_Prob$ResponseId),
+ item.f = unique(RankProcess_Prob$item.f))
+
+Summary_data_Prob<-Summary_data_Prob%>%
+  mutate(rank.Amount=
+           case_when(
+    item.f=="Pr6_Amt1" ~1,
+    item.f=="Pr5_Amt2" ~ 2,
+    item.f== "Pr4_Amt3" ~ 3,
+    item.f== "Pr3_Amt4" ~ 4,
+    item.f == "Pr2_Amt5" ~ 5,
+    item.f == "Pr1_Amt6" ~6),
+         rank.prob=case_when(
+    item.f=="Pr6_Amt1" ~6,
+    item.f=="Pr5_Amt2" ~ 5,
+    item.f== "Pr4_Amt3" ~ 4,
+    item.f== "Pr3_Amt4" ~ 3,
+    item.f == "Pr2_Amt5" ~ 2,
+    item.f == "Pr1_Amt6" ~1
+         ))%>%
+  left_join(dat%>%select(ResponseId,starts_with("rank_prob_")),by="ResponseId")%>%
+  mutate(Subj.rank=case_when(
+    item.f=="Pr6_Amt1" ~ rank_prob_49,
+    item.f=="Pr5_Amt2" ~ rank_prob_50,
+    item.f== "Pr4_Amt3" ~ rank_prob_64,
+    item.f== "Pr3_Amt4" ~ rank_prob_65,
+    item.f == "Pr2_Amt5" ~ rank_prob_67,
+    item.f == "Pr1_Amt6" ~ rank_prob_68))%>%
+  select(-c(starts_with("rank_prob_")))%>%
+  group_by(ResponseId) %>%
+  mutate(Tau =- cor(Subj.rank, rank.prob, method = "kendall")) %>%
+  ungroup()
+
+# Check for tau less than 0 - used later
+Prob_tau_less0 <- Summary_data_Prob %>%
+  filter(Tau <= 0) %>%
+  distinct(ResponseId) %>%
+  pull(ResponseId)
+
+## Count: fix long df ##
+
+# Further recoding of the long df
+drag_and_drop_count_Prob_long<-drag_and_drop_count_Prob_long%>%
+  filter(ResponseId%notin%Prob_tau_less0)%>%
+  mutate(rank.Prob=case_when(
+    item.f=="Pr6_Amt1" ~1,
+    item.f=="Pr5_Amt2" ~ 2,
+    item.f== "Pr4_Amt3" ~ 3,
+    item.f== "Pr3_Amt4" ~ 4,
+    item.f == "Pr2_Amt5" ~ 5,
+    item.f == "Pr1_Amt6" ~6
+  ),
+  rank.Prob=case_when(
+    item.f=="Pr6_Amt1" ~6,
+    item.f=="Pr5_Amt2" ~ 5,
+    item.f== "Pr4_Amt3" ~ 4,
+    item.f== "Pr3_Amt4" ~ 3,
+    item.f == "Pr2_Amt5" ~ 2,
+    item.f == "Pr1_Amt6" ~1))%>%
+  left_join(initial.dat_prob%>%
+  select(ResponseId,starts_with("initial.items_")),by="ResponseId")%>%
+  mutate(initial.rank=case_when(
+    item.f=="Pr6_Amt1" ~ initial.items_49,
+    item.f=="Pr5_Amt2" ~ initial.items_50,
+    item.f=="Pr4_Amt3" ~ initial.items_64,
+    item.f=="Pr3_Amt4" ~ initial.items_65,
+    item.f=="Pr2_Amt5" ~ initial.items_67,
+    item.f=="Pr1_Amt6" ~ initial.items_68
+  ),
+  initial.rank.r=relevel(factor(7-initial.rank), ref = 6),
+  N_ind=case_when(
+    N==0~0,
+    TRUE~1)
+  )%>%
+  select(-c(starts_with("initial.items_")))
+
+
+## DISTANCE ##
+
+Distance_Prob.cleanup.df <- get_DROPT_distance(
+  data = RankProcess_Prob,
+  items = c("49", "50", "64", "65", "67", "68"),
+  item_labels = c("Pr6_Amt1", "Pr5_Amt2", "Pr4_Amt3", "Pr3_Amt4", "Pr2_Amt5", "Pr1_Amt6"),
+  condition_label = "Prob"
+)
+
+## ORDER ##
+
+touch_order_analysis.long_Prob <- get_DROPT_order(
+  data = RankProcess_Prob,
+  dat_long = dat_long1,
+  initial_data = initial.dat_prob,
+  item_labels = c("Pr6_Amt1", "Pr5_Amt2", "Pr4_Amt3", "Pr3_Amt4", "Pr2_Amt5", "Pr1_Amt6"),
+  item_codes = c("49", "50", "64", "65", "67", "68"),
+  condition_value = "Prob"
+)
+
+```
+
+```{r}
+
+### PREFERENCE 1 ###
+
+## COUNT ##
+
+result_prefer1 <- get_DROPT_count(
+  dat = dat,
+  rank_col = "RankProcess_Prefer1",
+  rank_all_col = "RankProcess_all_Prefer1",
+  item_numbers = c(49, 50, 64, 65, 67, 68),
+  item_labels = c("Pr6_Amt1", "Pr5_Amt2", "Pr4_Amt3", "Pr3_Amt4", "Pr2_Amt5", "Pr1_Amt6"),
+  condition = "Prefer1",
+  initial_dat = initial.dat_pref1,
+  dat_long = dat_long1
+)
+
+# Extract outputs as needed
+RankProcess_Prefer1 <- result_prefer1$cleaned_data
+bug_respondent_Prefer1 <- result_prefer1$bug_respondent
+na_subj_Prefer1 <- result_prefer1$na_subj
+drag_and_drop_count_Prefer1 <- result_prefer1$drag_and_drop_count
+drag_and_drop_count_Prefer1_long <- result_prefer1$drag_and_drop_count_long
+
+## DISTANCE ##
+
+Distance_pref1.cleanup.df <- get_DROPT_distance(
+  data = RankProcess_Prefer1,
+  items = c("49", "50", "64", "65", "67", "68"),
+  item_labels = c("Pr6_Amt1", "Pr5_Amt2", "Pr4_Amt3", "Pr3_Amt4", "Pr2_Amt5", "Pr1_Amt6"),
+  condition_label = "Pref1"
+)
+
+## ORDER ##
+
+touch_order_analysis.long_pref1 <- get_DROPT_order(
+  data = RankProcess_Prefer1,
+  dat_long = dat_long1,
+  initial_data = initial.dat_pref1,
+  item_labels = c("Pr6_Amt1", "Pr5_Amt2", "Pr4_Amt3", "Pr3_Amt4", "Pr2_Amt5", "Pr1_Amt6"),
+  item_codes = c("49", "50", "64", "65", "67", "68"),
+  condition_value = "Pref1"
+)
+
+```
+
+
+```{r}
+
+### PREFERENCE 2 ###
+
+result_prefer2 <- get_DROPT_count(
+  dat = dat,
+  rank_col = "RankProcess_Prefer2",
+  rank_all_col = "RankProcess_all_Prefer2",
+  item_numbers = c(49, 50, 64, 65, 67, 68),
+  item_labels = c("Pr6_Amt1", "Pr5_Amt2", "Pr4_Amt3", "Pr3_Amt4", "Pr2_Amt5", "Pr1_Amt6"),
+  condition = "Prefer2",
+  initial_dat = initial.dat_pref2,
+  dat_long = dat_long2
+)
+
+# Extract outputs as needed
+RankProcess_Prefer2 <- result_prefer2$cleaned_data
+bug_respondent_Prefer2 <- result_prefer2$bug_respondent
+na_subj_Prefer2 <- result_prefer2$na_subj
+drag_and_drop_count_Prefer2 <- result_prefer2$drag_and_drop_count
+drag_and_drop_count_Prefer2_long <- result_prefer2$drag_and_drop_count_long
+
+## DISTANCE ##
+
+Distance_pref2.cleanup.df <- get_DROPT_distance(
+  data = RankProcess_Prefer2,
+  items = c("49", "50", "64", "65", "67", "68"),
+  item_labels = c("Pr6_Amt1", "Pr5_Amt2", "Pr4_Amt3", "Pr3_Amt4", "Pr2_Amt5", "Pr1_Amt6"),
+  condition_label = "Pref2"
+)
+
+## ORDER ##
+
+touch_order_analysis.long_pref2 <- get_DROPT_order(
+  data = RankProcess_Prefer2,
+  dat_long = dat_long2,
+  initial_data = initial.dat_pref2,
+  item_labels = c("Pr6_Amt1", "Pr5_Amt2", "Pr4_Amt3", "Pr3_Amt4", "Pr2_Amt5", "Pr1_Amt6"),
+  item_codes = c("49", "50", "64", "65", "67", "68"),
+  condition_value = "Pref2"
+)
+
+```
+
+```{r}
+
+### Combine Preference Rankings into a Master df, which is in the long format ###
+
+# load function
+make.rm <-
+  function (constant, repeated, data, contrasts) 
+  {
+    if (!missing(constant) && is.vector(constant)) {
+      if (!missing(repeated) && is.vector(repeated)) {
+        if (!missing(data)) {
+          dd <- dim(data)
+          replen <- length(repeated)
+          if (missing(contrasts)) 
+            contrasts <- ordered(sapply(paste("T", 1:length(repeated), 
+                                              sep = ""), rep, dd[1]))
+          else contrasts <- matrix(sapply(contrasts, rep, 
+                                          dd[1]), ncol = dim(contrasts)[2])
+          if (length(constant) == 1) 
+            cons.col <- rep(data[, constant], replen)
+          else cons.col <- lapply(data[, constant], rep, 
+                                  replen)
+          new.df <- data.frame(cons.col, repdat = as.vector(data.matrix(data[, 
+                                                                             repeated])), contrasts)
+          return(new.df)
+        }
+      }
+    }
+    cat("Usage: make.rm(constant, repeated, data [, contrasts])\n")
+    cat("\tWhere 'constant' is a vector of indices of non-repeated data and\n")
+    cat("\t'repeated' is a vector of indices of the repeated measures data.\n")
+  }
+
+
+# Preselect columns
+set1amt_cols <- dat %>%
+  select(starts_with("Set1_L") & ends_with("_Amt")) %>%
+  colnames()
+
+set1prob_cols <- dat %>%
+  select(starts_with("Set1_L") & ends_with("_Prob")) %>%
+  colnames()
+
+set1rank_cols <- dat %>%
+  select(starts_with("rank_pref1")) %>%
+  colnames()
+
+set2amt_cols <- dat %>%
+  select(starts_with("Set2_L") & ends_with("_Amt")) %>%
+  colnames()
+
+set2prob_cols <- dat %>%
+  select(starts_with("Set2_L") & ends_with("_Prob")) %>%
+  colnames()
+
+set2rank_cols <- dat %>%
+  select(starts_with("rank_pref2")) %>%
+  colnames()
+
+amtrank_cols <- dat %>%
+  select(starts_with("rank_prob_")) %>%
+  colnames()
+
+probrank_cols <- dat %>%
+  select(starts_with("rank_amount_")) %>%
+  colnames()
+
+# Now call the make.rm function and create the first df
+master_df <- make.rm(
+  constant = c("ResponseId", "age", "gender_binary", "income"),
+  repeated = set1amt_cols,
+  data = dat
+)
+
+# rename repdat column
+master_df <- master_df %>%
+  rename(set1_amt = "repdat")
+
+# since the order of the other columns is identical, we can just create a new set for all the other columns
+set1prob.rm <- make.rm(
+  constant = c("ResponseId"),
+  repeated = set1prob_cols,
+  data = dat
+)
+set1rank.rm <- make.rm(
+  constant = c("ResponseId"),
+  repeated = set1rank_cols,
+  data = dat
+)
+
+set2amt.rm <- make.rm(
+  constant = c("ResponseId"),
+  repeated = set2amt_cols,
+  data = dat
+)
+
+set2prob.rm <- make.rm(
+  constant = c("ResponseId"),
+  repeated = set2prob_cols,
+  data = dat
+)
+
+set2rank.rm <- make.rm(
+  constant = c("ResponseId"),
+  repeated = set2rank_cols,
+  data = dat
+)
+
+amtranks.rm <- make.rm(
+  constant = c("ResponseId"),
+  repeated = amtrank_cols,
+  data = dat
+)
+
+probranks.rm <- make.rm(
+  constant = c("ResponseId"),
+  repeated = probrank_cols,
+  data = dat
+)
+
+# Add the columns from the other repeated measures data frames
+
+master_df$set1_prob <- set1prob.rm$repdat
+master_df$set1_rank <- set1rank.rm$repdat
+master_df$set2_amt <- set2amt.rm$repdat
+master_df$set2_prob <- set2prob.rm$repdat
+master_df$set2_rank <- set2rank.rm$repdat
+master_df$amt_subj_rank <- amtranks.rm$repdat
+master_df$prob_subj_rank <- probranks.rm$repdat
+
+# Add labels for the bets
+master_df$bet_label[master_df$contrasts == "T1"] <- "Pr6_Amt1"
+master_df$bet_label[master_df$contrasts == "T2"] <- "Pr5_Amt2"
+master_df$bet_label[master_df$contrasts == "T3"] <- "Pr4_Amt3"
+master_df$bet_label[master_df$contrasts == "T4"] <- "Pr3_Amt4"
+master_df$bet_label[master_df$contrasts == "T5"] <- "Pr2_Amt5"
+master_df$bet_label[master_df$contrasts == "T6"] <- "Pr1_Amt6"
+
+### Finally, add the 3F measures from the data frames created before
+# Set 1: Touch count df to add touch count (numeric and binary)
+master_df <- master_df %>%
+  left_join(
+    drag_and_drop_count_Prefer1_long %>%
+      select(ResponseId, item.f, N, N_ind) %>%
+      rename(
+        bet_label = item.f,
+        set1_touch_count = N,
+        set1_touch_count_binary = N_ind
+      ),
+    by = c("ResponseId", "bet_label")
+  )
+
+# Set 1: Touch order (order and max order)
+master_df <- master_df %>%
+  left_join(
+    touch_order_analysis.long_pref1 %>%
+      select(ResponseId, item.f, order, max_order) %>%
+      rename(
+        bet_label = item.f,
+        set1_order = order,
+        set1_max_order = max_order
+      ),
+    by = c("ResponseId", "bet_label")
+  )
+
+
+# Set 1: Drag distance
+master_df <- master_df %>%
+  left_join(
+    Distance_pref1.cleanup.df %>%
+      select(ResponseId, item.f, distance.r) %>%
+      rename(
+        bet_label = item.f,
+        set1_drag_distance.r = distance.r
+      ),
+    by = c("ResponseId", "bet_label")
+  )
+
+# Set 1: initial order
+# first, create a tmp df.
+dat_tmp1 <- dat %>%
+  select(ResponseId, RankProcess_Prefer1)
+
+dat_extracted1 <- dat_tmp1 %>%
+  mutate(
+    item_string = str_extract(RankProcess_Prefer1, "\\{[^}]*\\}"),  # get first curly bracket contents
+    item_string = str_remove_all(item_string, "\\{|\\}"),           # remove braces
+    item_string = str_split(item_string, ";") %>% 
+                  sapply(function(x) x[2]),                          # get text after semicolon
+    item_numbers = str_split(item_string, ",")                      # split into vector of numbers
+  )
+
+dat_tmp1_long <- dat_extracted1 %>%
+  select(ResponseId, item_numbers) %>%
+  unnest(item_numbers) %>%
+  group_by(ResponseId) %>%
+  mutate(
+    item_number = as.integer(str_trim(item_numbers)),
+    set1_initial_order = row_number(),
+    bet_label = case_when(
+      item_number == 49 ~ "Pr6_Amt1",
+      item_number == 50 ~ "Pr5_Amt2",
+      item_number == 64 ~ "Pr4_Amt3",
+      item_number == 65 ~ "Pr3_Amt4",
+      item_number == 67 ~ "Pr2_Amt5",
+      item_number == 68 ~ "Pr1_Amt6",
+      TRUE ~ NA_character_
+    )
+  ) %>%
+  select(ResponseId, item_number, set1_initial_order, bet_label) %>%
+  ungroup()
+
+# merge with master_df
+master_df <- master_df %>%
+  left_join(
+    dat_tmp1_long %>%
+      select(ResponseId, bet_label, set1_initial_order),
+    by = c("ResponseId", "bet_label")
+  )
+
+### Set 2 3F
+# Set 2: Touch count df to add touch count (numeric and binary)
+master_df <- master_df %>%
+  left_join(
+    drag_and_drop_count_Prefer2_long %>%
+      select(ResponseId, item.f, N, N_ind) %>%
+      rename(
+        bet_label = item.f,
+        set2_touch_count = N,
+        set2_touch_count_binary = N_ind
+      ),
+    by = c("ResponseId", "bet_label")
+  )
+
+# Set 2: Touch order (order and max order)
+master_df <- master_df %>%
+  left_join(
+    touch_order_analysis.long_pref2 %>%
+      select(ResponseId, item.f, order, max_order) %>%
+      rename(
+        bet_label = item.f,
+        set2_order = order,
+        set2_max_order = max_order
+      ),
+    by = c("ResponseId", "bet_label")
+  )
+
+
+# Set 2: Drag distance
+master_df <- master_df %>%
+  left_join(
+    Distance_pref2.cleanup.df %>%
+      select(ResponseId, item.f, distance.r) %>%
+      rename(
+        bet_label = item.f,
+        set2_drag_distance.r = distance.r
+      ),
+    by = c("ResponseId", "bet_label")
+  )
+
+# Set 2: initial order
+# first, create a tmp df.
+dat_tmp2 <- dat %>%
+  select(ResponseId, RankProcess_Prefer2)
+
+dat_extracted2 <- dat_tmp2 %>%
+  mutate(
+    item_string = str_extract(RankProcess_Prefer2, "\\{[^}]*\\}"),  # get first curly bracket contents
+    item_string = str_remove_all(item_string, "\\{|\\}"),           # remove braces
+    item_string = str_split(item_string, ";") %>% 
+                  sapply(function(x) x[2]),                          # get text after semicolon
+    item_numbers = str_split(item_string, ",")                      # split into vector of numbers
+  )
+
+dat_tmp2_long <- dat_extracted2 %>%
+  select(ResponseId, item_numbers) %>%
+  unnest(item_numbers) %>%
+  group_by(ResponseId) %>%
+  mutate(
+    item_number = as.integer(str_trim(item_numbers)),
+    set2_initial_order = row_number(),
+    bet_label = case_when(
+      item_number == 49 ~ "Pr6_Amt1",
+      item_number == 50 ~ "Pr5_Amt2",
+      item_number == 64 ~ "Pr4_Amt3",
+      item_number == 65 ~ "Pr3_Amt4",
+      item_number == 67 ~ "Pr2_Amt5",
+      item_number == 68 ~ "Pr1_Amt6",
+      TRUE ~ NA_character_
+    )
+  ) %>%
+  select(ResponseId, item_number, set2_initial_order, bet_label) %>%
+  ungroup()
+
+# merge with master_df
+master_df <- master_df %>%
+  left_join(
+    dat_tmp2_long %>%
+      select(ResponseId, bet_label, set2_initial_order),
+    by = c("ResponseId", "bet_label")
+  )
+
+# add centered values for amount and probability
+master_df$set1_amt.c <- scale(master_df$set1_amt)
+master_df$set2_amt.c <- scale(master_df$set2_amt)
+master_df$set1_prob.c <- scale(master_df$set1_prob)
+master_df$set2_prob.c <- scale(master_df$set2_prob)
+
+# Apply Exclusion Criteria: respondents with data recording error in any task.
+
+master_df<-master_df%>%
+  filter(ResponseId%notin%c(result_prefer2$bug_respondent,result_prefer2$na_subj,result_prefer1$bug_respondent,result_prefer1$na_subj))
+# colSums(is.na(master_df)) #good. 
+# length(unique(master_df$ResponseId)) #182
+```
+
+
+
+```{r}
+
+### PREP: Binary Data ###
+
+binary_cols <- dat %>%
+  select(starts_with("Binary")) %>%
+  colnames()
+
+# Now call the make.rm function and create the first df
+binary.rm <- make.rm(
+  constant = c("ResponseId", "age", "gender_binary", "income"),
+  repeated = binary_cols,
+  data = dat
+)
+
+# rename repdat column
+binary.rm <- binary.rm %>%
+  rename(binary_choice = "repdat")
+
+binary.rm$bet_number[binary.rm$contrasts == "T1"] <- "Bet1"
+binary.rm$bet_number[binary.rm$contrasts == "T2"] <- "Bet2"
+binary.rm$bet_number[binary.rm$contrasts == "T3"] <- "Bet3"
+binary.rm$bet_number[binary.rm$contrasts == "T4"] <- "Bet4"
+binary.rm$bet_number[binary.rm$contrasts == "T5"] <- "Bet5"
+
+binary.rm$Chose_P_Bet <- ifelse(binary.rm$binary_choice == 2, 1, 0)
+
+```
+
+## Data Recording Check
+
+Sometimes, recording errors occur using the DROP-T Method. The code below shows how many observations are "thrown out" and why.
+
+* **Bug** Respondents: Bug respondents have a recording error in the RankProcess_all column. For instance, they have a comma at the end of a string, which shouldn't happen
+* **NA** Respondents: After coding, these respondents have errors in the RankProcess column, such as two commas after one another. 
+
+```{r}
+
+# Amount
+n_bug_amount <- length(bug_respondent_Amount)
+n_na_amount  <- length(na_subj_Amount)
+
+# Probability
+n_bug_prob <- length(bug_respondent_Prob)
+n_na_prob  <- length(na_subj_Prob)
+
+# Preference 1
+n_bug_pref1 <- length(bug_respondent_Prefer1)
+n_na_pref1  <- length(na_subj_Prefer1)
+
+# Preference 2
+n_bug_pref2 <- length(bug_respondent_Prefer2)
+n_na_pref2  <- length(na_subj_Prefer2)
+
+# Table
+bug_table <- data.frame(
+  Task = c("Amount", "Probability", "Preference 1", "Preference 2"),
+  Bug = c(n_bug_amount, n_bug_prob, n_bug_pref1, n_bug_pref2),
+  `NA` = c(n_na_amount,  n_na_prob,  n_na_pref1,  n_na_pref2)
+)
+
+print(bug_table)
+
+```
+
+
+## Descriptive Statistics of Respondent Effort in the Task
+
+### Drag-and-drop count 
+
+**Definition**: The number of drag-and-drop actions (recorded with the RankCount) - only counts when the a drag-and-drop action results in an order change
+
+
+```{r fig.width=18, fig.height=7.5}
+### plot ###
+
+plot_quiz <- function(data, column, title, item_n) {
+  n_obs <- nrow(data)  # Total number of rows
+  mean_val <- mean(data[[column]], na.rm = TRUE)  # Calculate mean
+  median_val <- median(data[[column]], na.rm = TRUE)  # Calculate median
+  subtitle_text <- paste0("Item.N = ", item_n, "; Subj.N = ", n_obs,
+                          ", Mean = ", round(mean_val, 2),
+                          ", Median = ", round(median_val, 2))
+  
+  ggplot(data, aes(x = "", y = !!sym(column))) + 
+    geom_violin(fill = "lightblue", alpha = 0.5) + 
+    geom_boxplot(width = 0.1, color = "black", alpha = 0.8) + 
+    geom_jitter(width = 0.1, size = 1.5, color = "black", alpha = 0.6)+ 
+    theme_minimal() + 
+    labs(
+      title = title,
+      subtitle = subtitle_text,
+      x = "",
+      y = "Drag count"
+    ) + 
+    theme(plot.title = element_text(hjust = 0.5, face="bold"), plot.subtitle = element_text(hjust = 0.5)) +
+    scale_y_continuous(breaks = seq(0, 10, by = 1), limits = c(0, 10))
+}
+
+# Create plots for each quiz
+
+Quiz_WarmUp <- plot_quiz(dat, "RankCount_WarmUp", "Warm Up", item_n = 5)
+Quiz_Prob  <- plot_quiz(dat%>%filter(ResponseId%in%drag_and_drop_count_Prob$ResponseId&ResponseId%notin%Prob_tau_less0), "RankCount_Prob", "Probability", item_n = 6)
+Quiz_Amt <- plot_quiz(dat%>%filter(ResponseId%in%drag_and_drop_count_Amount$ResponseId&ResponseId%notin%Amount_tau_less0), "RankCount_Amount", "Amount", item_n = 6)
+Quiz_pref1  <- plot_quiz(dat%>%filter(ResponseId%in%drag_and_drop_count_Prefer1$ResponseId &ResponseId%in%drag_and_drop_count_Prefer2$ResponseId), "RankCount_Prefer1", "Preference (1st)", item_n = 6)
+Quiz_Pref2  <- plot_quiz(dat%>%filter(ResponseId%in%drag_and_drop_count_Prefer1$ResponseId &ResponseId%in%drag_and_drop_count_Prefer2$ResponseId), "RankCount_Prefer2", "Preference (2nd)", item_n = 6)
+
+# Combine all plots into one graph
+combined_plot <- (Quiz_WarmUp | Quiz_Prob | Quiz_Amt | Quiz_pref1| Quiz_Pref2)
+combined_plot
+
+
+summarize_quiz <- function(data, var) {
+  data %>%
+    summarise(
+      n    = sum(!is.na(.data[[var]])),
+      mean = mean(.data[[var]], na.rm = TRUE),
+      sd   = sd(.data[[var]], na.rm = TRUE)
+    )
+}
+
+Quiz_Prob_stats <- summarize_quiz(
+  dat %>% 
+    filter(
+      ResponseId %in% drag_and_drop_count_Prob$ResponseId,
+      !ResponseId %in% Prob_tau_less0
+    ),
+  "RankCount_Prob"
+)
+
+Quiz_Amt_stats <- summarize_quiz(
+  dat %>% 
+    filter(
+      ResponseId %in% drag_and_drop_count_Amount$ResponseId,
+      !ResponseId %in% Amount_tau_less0
+    ),
+  "RankCount_Amount"
+)
+
+Quiz_Pref1_stats <- summarize_quiz(
+  dat %>% 
+    filter(
+      ResponseId %in% drag_and_drop_count_Prefer1$ResponseId,
+      ResponseId %in% drag_and_drop_count_Prefer2$ResponseId
+    ),
+  "RankCount_Prefer1"
+)
+
+Quiz_Pref2_stats <- summarize_quiz(
+  dat %>% 
+    filter(
+      ResponseId %in% drag_and_drop_count_Prefer1$ResponseId,
+      ResponseId %in% drag_and_drop_count_Prefer2$ResponseId
+    ),
+  "RankCount_Prefer2"
+)
+quiz_summary <- bind_rows(
+  
+  Probability  = Quiz_Prob_stats,
+  Amount       = Quiz_Amt_stats,
+  Preference_1 = Quiz_Pref1_stats,
+  Preference_2 = Quiz_Pref2_stats,
+  .id = "condition"
+)
+
+quiz_summary
+
+```
+
+### Rank Quiz Page Duration (seconds)
+
+```{r}
+# each extract a dataset for each task and then do the psych mean thing
+
+summarize_task <- function(data, column_name, task_name) {
+  data %>%
+    summarise(
+      Task = task_name,
+      Mean_t = mean(.data[[column_name]], na.rm = TRUE),
+      Median_t = median(.data[[column_name]], na.rm = TRUE),
+      SD = sd(.data[[column_name]], na.rm = TRUE),
+      Min = min(.data[[column_name]], na.rm = TRUE),
+      Max = max(.data[[column_name]], na.rm = TRUE),
+      N = sum(!is.na(.data[[column_name]]))
+    )
+}
+
+# Apply the function to each dataset
+
+summary_prob <- summarize_task(
+  dat %>%
+    filter(
+      ResponseId %in% drag_and_drop_count_Prob$ResponseId,
+      !ResponseId %in% Prob_tau_less0
+    ),
+  "t_rank_prob_Page.Submit",
+  "Probability"
+)
+
+summary_amt <- summarize_task(
+  dat %>%
+    filter(
+      ResponseId %in% drag_and_drop_count_Amount$ResponseId,
+      !ResponseId %in% Amount_tau_less0
+    ),
+  "t_rank_amount_Page.Submit",
+  "Amount"
+)
+
+summary_pref1 <- summarize_task(
+  dat %>%
+    filter(
+      ResponseId %in% drag_and_drop_count_Prefer1$ResponseId,
+      ResponseId %in% drag_and_drop_count_Prefer2$ResponseId
+    ),
+  "t_rank_pref1_Page.Submit",
+  "Preference 1st"
+)
+
+summary_pref2 <- summarize_task(
+  dat %>%
+    filter(
+      ResponseId %in% drag_and_drop_count_Prefer1$ResponseId,
+      ResponseId %in% drag_and_drop_count_Prefer2$ResponseId
+    ),
+  "t_rank_pref2_Page.Submit",
+  "Preference 2nd"
+)
+summary_bin1 <- summarize_task(dat%>%filter(ResponseId%in%drag_and_drop_count_Prefer1$ResponseId & ResponseId%in%drag_and_drop_count_Prefer2$ResponseId), "t_Binary1_Page.Submit", "Preference 2ND")
+summary_bin2 <- summarize_task(dat%>%filter(ResponseId%in%drag_and_drop_count_Prefer1$ResponseId & ResponseId%in%drag_and_drop_count_Prefer2$ResponseId), "t_Binary2_Page.Submit", "Preference 2ND")
+summary_bin3 <- summarize_task(dat%>%filter(ResponseId%in%drag_and_drop_count_Prefer1$ResponseId & ResponseId%in%drag_and_drop_count_Prefer2$ResponseId), "t_Binary3_Page.Submit", "Preference 2ND")
+summary_bin4 <- summarize_task(dat%>%filter(ResponseId%in%drag_and_drop_count_Prefer1$ResponseId & ResponseId%in%drag_and_drop_count_Prefer2$ResponseId), "t_Binary4_Page.Submit", "Preference 2ND")
+summary_bin5 <- summarize_task(dat%>%filter(ResponseId%in%drag_and_drop_count_Prefer1$ResponseId & ResponseId%in%drag_and_drop_count_Prefer2$ResponseId), "t_Binary5_Page.Submit", "Preference 2ND")
+# summary_Binary <- summarize_task(dat, "t_Prob_Page.Submit", "Prob")
+
+
+
+# Combine all summaries into one table
+all_summaries <- bind_rows(summary_prob, summary_amt, summary_pref1,summary_pref2 )
+
+
+# t.test(dat$t_Prob_Page.Submit,dat$rank_color_t_Page.Submit)
+all_summaries
+
+bin_summaries<- bind_rows(summary_bin1,summary_bin2,summary_bin3,summary_bin4,summary_bin5)
+bin_summaries
+
+
+```
+
+
+### Accuracy in Probability and Payoff Ranking Tasks
+
+```{r}
+Summary_data_Prob<-Summary_data_Prob%>%
+  filter(ResponseId%notin%Prob_tau_less0)
+Summary_data_Amount<-Summary_data_Amount%>%
+  filter(ResponseId%notin%Amount_tau_less0)
+# Create a combined summary data frame for the both tasks. 
+Summary_data <- data.frame(
+  Tau = c(Summary_data_Prob$Tau, Summary_data_Amount$Tau),
+  Group = rep(c("Prob", "Amount"), c(length(Summary_data_Prob$Tau), length(Summary_data_Amount$Tau))),
+  ResponseId = c(Summary_data_Prob$ResponseId, Summary_data_Amount$ResponseId)  # Add ResponseId
+) %>%
+  filter(!duplicated(paste(ResponseId,Group)))
+
+# now, compute mean values for the combined df
+mean_values <- Summary_data %>%
+  group_by(Group) %>%
+  dplyr::summarize(mean_Tau = mean(Tau, na.rm = TRUE))
+
+# Create violin plots for the combined df
+ggplot(Summary_data, aes(x = Group, y = Tau, fill = Group)) +
+  geom_violin(trim = FALSE, alpha = 0.5) +  # Violin plot with transparency
+  geom_jitter(width = 0.1, alpha = 0.5, size = 1.5) +  # Add jitter points
+  stat_summary(fun = mean, geom = "point", shape = 23, size = 4, fill = "white") +  # Show mean as point
+  geom_text(data = mean_values, aes(x = Group, y = mean_Tau, label = sprintf("%.2f", mean_Tau)),
+            hjust=2, fontface = "bold", size = 5, Amount = "black") +  # Add mean text labels
+  scale_fill_manual(values = c("steelblue", "darkorange")) +  # Custom Amounts
+  labs(
+       x = "Condition",
+       y = "Tau") +
+  theme_minimal(base_size = 14) +
+  theme(legend.position = "none",  # Remove redundant legend
+        axis.title = element_text(face = "bold"),
+        axis.text = element_text(face = "bold"))
+
+psych::describe.by(Summary_data$Tau,group=Summary_data$Group)
+
+```
+
+### Move Direction
+
+
+```{r}
+
+# Amount
+n_up_amount <- Distance_Amount.cleanup.df %>%
+                        filter(distance.r>0) %>%
+                        nrow()
+n_down_amount  <- Distance_Amount.cleanup.df %>%
+                        filter(distance.r<0) %>%
+                        nrow()
+n_none_amount  <- Distance_Amount.cleanup.df %>%
+                        filter(distance.r==0) %>%
+                        nrow()
+
+# Probability
+n_up_prob <- Distance_Prob.cleanup.df %>%
+                        filter(distance.r>0) %>%
+                        nrow()
+n_down_prob  <- Distance_Prob.cleanup.df %>%
+                        filter(distance.r<0) %>%
+                        nrow()
+n_none_prob  <- Distance_Prob.cleanup.df %>%
+                        filter(distance.r==0) %>%
+                        nrow()
+
+# Preference 1
+n_up_pref1 <- Distance_pref1.cleanup.df %>%
+                        filter(distance.r>0) %>%
+                        nrow()
+n_down_pref1  <- Distance_pref1.cleanup.df %>%
+                        filter(distance.r<0) %>%
+                        nrow()
+n_none_pref1  <- Distance_pref1.cleanup.df %>%
+                        filter(distance.r==0) %>%
+                        nrow()
+
+# Preference 2
+n_up_pref2 <- Distance_pref2.cleanup.df %>%
+                        filter(distance.r>0) %>%
+                        nrow()
+n_down_pref2  <- Distance_pref2.cleanup.df %>%
+                        filter(distance.r<0) %>%
+                        nrow()
+n_none_pref2  <- Distance_pref2.cleanup.df %>%
+                        filter(distance.r==0) %>%
+                        nrow()
+
+# Table
+moving_table <- data.frame(
+  Task = c("Amount", "Probability", "Preference 1", "Preference 2"),
+  Move_up = c(n_up_amount, n_up_prob, n_up_pref1, n_up_pref2),
+  Move_down = c(n_down_amount, n_down_prob, n_down_pref1, n_down_pref2),
+  Not_moved = c(n_none_amount, n_none_prob, n_none_pref1, n_none_pref2)
+)
+
+print(moving_table)
+
+
+```
+
+
+
+# Ranking by Amount and Probability: 3F Analysis
+
+In our **3F Hypothesis** we argue that participants will rank items scoring higher on an attribute **first**, more **frequently**, and **further** up.
+
+**Note on rank coding:** Throughout the note book, 6 refers to the highest rank (at the top) and 1 refers to the lowest (at the bottom)
+
+## DV1: Drag Count
+
+### Distribution of Drag Count by Item
+
+The following set of histograms illustrates the number of times each item is touched.
+
+```{r fig.width=11.5, fig.height=15}
+
+## Amount: Count the number of times each item was touched
+drag_drop_counts_Amount <- drag_and_drop_count_Amount_long %>%
+  filter(ResponseId%notin%Amount_tau_less0)%>%
+  count(item.f,N) %>%
+  group_by(item.f)%>%
+  mutate(percentage = n / sum(n) * 100,
+         condition="Amount")%>%
+  ungroup()
+
+## Probability: Count the number of times each item was touched
+drag_drop_counts_Prob <- drag_and_drop_count_Prob_long %>%
+  filter(ResponseId%notin%Prob_tau_less0)%>%
+  count(item.f,N) %>%
+  group_by(item.f)%>%
+  mutate(percentage = n / sum(n) * 100,
+         condition="Prob")%>%
+  ungroup()
+
+# Combine both counts into one data frame
+drag_drop_counts_combined<-rbind(drag_drop_counts_Amount,drag_drop_counts_Prob)
+
+# Plot the combined data frame
+ggplot(drag_drop_counts_combined, aes(x = factor(N), y = n)) +
+  geom_bar(
+    stat = "identity",
+    color = "black"
+  ) +
+  geom_text(
+    aes(
+      label = paste0(n, " (", round(percentage, 1), "%)")),
+    vjust = -0.5,
+    size = 5,
+    fontface="bold"
+  ) +
+  labs(
+    title = "Drag Count by Item and Quiz Condition",
+    x = "Drag Count",
+    y = "Frequency"
+  ) +
+  theme_minimal() +
+  theme(
+    strip.text = element_text(size = 12, face = "bold"),  # Increased size and bold text
+    plot.title = element_text(hjust = 0.5),
+    axis.title = element_text(size = 12),  # Adjust axis titles size if needed
+    axis.text = element_text(size = 10)    # Adjust axis labels size if needed
+  ) +
+  facet_wrap(~ item.f * condition,ncol=2) +
+  ylim(0, 200)
+
+```
+
+### Regressions
+
+**Nested Models**
+
+* We created nested versions of the rank variables by coding them as follows:
+  * When the condition matches the nested variable (e.g., condition == "Amount" for Amount/Prob rank **[nested within Amount]** ), we used mean centered value. This helps reduce multicollinearity with the condition variable, see **Collinearity Check** below.
+  * When the condition does not match, the value was set to 0.
+
+
+```{r}
+
+# Prep for nested model
+
+drag_and_drop_count_long.combined<-rbind(drag_and_drop_count_Amount_long%>%filter(ResponseId%notin%Amount_tau_less0), drag_and_drop_count_Prob_long%>%filter(ResponseId%notin%Prob_tau_less0))%>% #Apply preregistered exclusion Criteria. 
+  mutate(Prob.c=Prob-mean(Prob),
+         Amount.c=Amt-mean(Amt))
+
+drag_and_drop_count_long.combined<-drag_and_drop_count_long.combined%>%
+  mutate(Amt.Nested_Amount=case_when(
+    condition == "Amount" ~ Amt,
+    condition == "Prob" ~ 0
+  ),
+  Amt.Nested_Prob=case_when(
+    condition == "Amount" ~ 0,
+    condition == "Prob" ~  Amt
+  ),
+  Prob.Nested_Amount=case_when(
+    condition == "Amount" ~ Prob,
+    condition == "Prob" ~ 0
+  ),
+  Prob.Nested_Prob=case_when(
+    condition == "Amount" ~ 0,
+    condition == "Prob" ~ Prob
+  ),
+  Amt.Nested_Amount.c=case_when(
+    condition == "Amount" ~Amount.c,
+    condition == "Prob" ~ 0
+  ),
+  Amt.Nested_Prob.c=case_when(
+    condition == "Amount" ~ 0,
+    condition == "Prob" ~ Amount.c
+  ),
+  Prob.Nested_Amount.c=case_when(
+    condition == "Amount" ~Prob.c,
+    condition == "Prob" ~ 0
+  ),
+  Prob.Nested_Prob.c=case_when(
+    condition == "Amount" ~ 0,
+    condition == "Prob" ~ Prob.c
+   ),
+  Amt.Nested_Amount.z=case_when(
+    condition == "Amount" ~scale(Amt),
+    condition == "Prob" ~ 0
+  ),
+  Amt.Nested_Prob.z=case_when(
+    condition == "Amount" ~ 0,
+    condition == "Prob" ~ scale(Amt),
+  ),
+  Prob.Nested_Amount.z=case_when(
+    condition == "Amount" ~ scale(Prob),
+    condition == "Prob" ~ 0
+  ),
+  Prob.Nested_Prob.z=case_when(
+    condition == "Amount" ~ 0,
+    condition == "Prob" ~ scale(Prob)
+  ),
+  initial.rank.f=as.factor(initial.rank))
+
+
+M_DragCount<-glm(N_ind~Amt.Nested_Amount.z+Amt.Nested_Prob.z+Prob.Nested_Amount.z+Prob.Nested_Prob.z+condition+initial.rank.f,
+          drag_and_drop_count_long.combined,family=binomial
+)
+tab_model(M_DragCount,transform=NULL)
+car::vif(M_DragCount)
+
+
+```
+
+## DV2: Drag Order
+
+Drag order is the sequence in which items are dragged and dropped. Items that are not dragged are assigned a value of (1 + the total number of dragged items). For example, if a participant moves item A three times, item B twice, and item C once, while items D, E, and F remain untouched, the drag order is:
+* **A = 1, B = 2, C = 3, D = E = F = 4.**
+* This coding approach simplifies cases where an item is touched multiple times (as in the example). However, as seen, it is relatively rare that participants drag the same item repeatedly, justifying this simplification.
+
+```{r, eval = F}
+
+touch_order_analysis_Amount<-RankProcess_Amount%>%
+  filter(step!=0)%>%
+  group_by(ResponseId)%>%
+  arrange(step)%>%
+  filter(!duplicated(item_moved))%>% # retains only the first instance
+  mutate(order=row_number())%>%
+  ungroup()%>%
+  mutate(condition="Amount")
+
+
+touch_order_analysis.long_Amount <- expand_grid(
+  ResponseId = unique(touch_order_analysis_Amount$ResponseId),
+  item.f = unique(touch_order_analysis_Amount$item.f)
+)
+
+order_max.SUBJ_Amount<-touch_order_analysis.long_Amount%>%
+  left_join(touch_order_analysis_Amount%>%select(ResponseId,item.f,order),by=c("ResponseId","item.f"))%>%
+  left_join(touch_order_analysis_Amount%>%select(ResponseId,condition)%>%filter(!duplicated(ResponseId)),by=c("ResponseId"))%>%
+  group_by(ResponseId)%>%
+  dplyr::summarize(max_order=max(order,na.rm = T))
+
+touch_order_analysis.long_Amount<-touch_order_analysis.long_Amount%>%
+  left_join(touch_order_analysis_Amount%>%select(ResponseId,item.f,order),by=c("ResponseId","item.f"))%>%
+  left_join(touch_order_analysis_Amount%>%select(ResponseId,condition)%>%filter(!duplicated(ResponseId)),by=c("ResponseId"))%>%left_join(order_max.SUBJ_Amount,by="ResponseId")%>%
+  mutate(order = case_when(!is.na(order)~order,
+                           TRUE~max_order+1))
+
+touch_order_analysis_Prob<-RankProcess_Prob%>%
+  filter(step!=0)%>%
+  group_by(ResponseId)%>%
+  arrange(step)%>%
+  filter(!duplicated(item_moved))%>%
+  mutate(order=row_number())%>%
+  ungroup()%>%
+  mutate(condition="Prob")
+
+touch_order_analysis.long_Prob <- expand_grid(
+  ResponseId = unique(touch_order_analysis_Prob$ResponseId),
+  item.f = unique(touch_order_analysis_Prob$item.f)
+)
+
+
+order_max.SUBJ_Prob<-touch_order_analysis.long_Prob%>%
+  left_join(touch_order_analysis_Prob%>%select(ResponseId,item.f,order),by=c("ResponseId","item.f"))%>%
+  left_join(touch_order_analysis_Prob%>%select(ResponseId,condition)%>%filter(!duplicated(ResponseId)),by=c("ResponseId"))%>%
+  group_by(ResponseId)%>%
+  dplyr::summarize(max_order=max(order,na.rm = T))
+
+touch_order_analysis.long_Prob<-touch_order_analysis.long_Prob%>%
+  left_join(touch_order_analysis_Prob%>%select(ResponseId,item.f,order),by=c("ResponseId","item.f"))%>%
+  left_join(touch_order_analysis_Prob%>%select(ResponseId,condition)%>%filter(!duplicated(ResponseId)),by=c("ResponseId"))%>%left_join(order_max.SUBJ_Prob,by="ResponseId")%>%
+  mutate(order = case_when(!is.na(order)~order,
+                           TRUE~max_order+1))
+```
+
+### Distribution of Drag Order by Item
+
+```{r fig.width=11.5, fig.height=15}
+
+touch_order_Amount <- touch_order_analysis.long_Amount %>%
+  filter(ResponseId%notin%Amount_tau_less0)%>%
+  count(item.f,order,condition) %>%
+  group_by(item.f)%>%
+  mutate(percentage = n / sum(n) * 100)%>%
+  ungroup()
+
+touch_order_Prob <- touch_order_analysis.long_Prob %>%
+  filter(ResponseId%notin%Prob_tau_less0)%>%
+  count(item.f,order,condition) %>%
+  group_by(item.f)%>%
+  mutate(percentage = n / sum(n) * 100)%>%
+  ungroup()
+touch_order_combined<-rbind(touch_order_Prob,touch_order_Amount)
+
+
+ggplot(touch_order_combined, aes(x = factor(order), y = n)) +
+  geom_bar(
+    stat = "identity",
+    color = "black"
+  ) +
+  geom_text(
+    aes(
+      label = paste0(n, " (", round(percentage, 1), "%)")
+    ),
+    vjust = -0.5,
+    size = 5,
+    fontface="bold"
+  ) +
+  labs(
+    title = "Drag Order by item and Condition",
+    x = "Drag Order",
+    y = "Frequency"
+  ) +
+  theme_minimal() +
+  theme(
+    strip.text = element_text(size = 12, face = "bold"),  # Facet label adjustments
+    plot.title = element_text(hjust = 0.5, face = "bold"),
+    axis.title = element_text(size = 12),
+    axis.text = element_text(size = 10)
+  ) +
+  facet_wrap(~ item.f * condition,ncol = 2) +
+  ylim(0, 150)
+
+```
+
+**Distribution of Mean Drag Order**
+
+
+```{r}
+mean_order.subj_Prob <- touch_order_analysis.long_Prob %>%
+  filter(ResponseId%notin%Prob_tau_less0)%>%
+  group_by(ResponseId)%>%
+  mutate(mean_order = mean(order),
+         condition="Prob")%>%
+  ungroup()
+mean_order.subj_Amount<- touch_order_analysis.long_Amount %>%
+  filter(ResponseId%notin%Amount_tau_less0)%>%
+  group_by(ResponseId)%>%
+  mutate(mean_order = mean(order),
+         condition="Amount")%>%
+  ungroup()
+
+
+mean_order.subj_combined<-rbind(mean_order.subj_Amount,mean_order.subj_Prob)
+
+ggplot(mean_order.subj_combined, aes(x = mean_order)) +
+  geom_density(fill = "lightblue", color = "black", alpha = 0.5) +
+  geom_rug(sides = "b", color = "blue") +  # Rug plot along the bottom (x-axis) for individual data points
+  labs(
+    title = "Density Plot of Mean Drag Order",
+    x = "Mean Drag Order",
+    y = "Density"
+  ) +
+  facet_grid(~condition)
+
+
+```
+
+### Regressions
+
+Amount and Prob Attribute values are centered before being entered into the model.
+
+```{r}
+
+touch_order_analysis.long_Amount$condition<-"Amount"
+touch_order_analysis.long_Prob$condition<-"Prob"
+
+touch_order_analysis.long.combined<-rbind(touch_order_analysis.long_Prob%>%filter(ResponseId%notin%Prob_tau_less0), touch_order_analysis.long_Amount%>%filter(ResponseId%notin%Amount_tau_less0))%>%
+  mutate(Prob.c=Prob-mean(Prob),
+         Amount.c=Amt-mean(Amt))
+
+```
+
+
+**Nested Models**
+
+```{r}
+##### Nested Model
+touch_order_analysis.long.combined<-touch_order_analysis.long.combined%>%
+  mutate(Amt.Nested_Amount=case_when(
+    condition == "Amount" ~Amt,
+    condition == "Prob" ~ 0
+  ),
+  Amt.Nested_Prob=case_when(
+    condition == "Amount" ~ 0,
+    condition == "Prob" ~ Amt
+  ),
+  Prob.Nested_Amount=case_when(
+    condition == "Amount" ~Prob,
+    condition == "Prob" ~ 0
+  ),
+  Prob.Nested_Prob=case_when(
+    condition == "Amount" ~ 0,
+    condition == "Prob" ~ Prob
+  ),
+  Amt.Nested_Amount.c=case_when(
+    condition == "Amount" ~Amount.c,
+    condition == "Prob" ~ 0
+  ),
+  Amt.Nested_Prob.c=case_when(
+    condition == "Amount" ~ 0,
+    condition == "Prob" ~ Amount.c
+  ),
+  Prob.Nested_Amount.c=case_when(
+    condition == "Amount" ~Prob.c,
+    condition == "Prob" ~ 0
+  ),
+  Prob.Nested_Prob.c=case_when(
+    condition == "Amount" ~ 0,
+    condition == "Prob" ~ Prob.c
+   ),
+  Amt.Nested_Amount.z=case_when(
+    condition == "Amount" ~scale(Amt),
+    condition == "Prob" ~ 0
+  ),
+  Amt.Nested_Prob.z=case_when(
+    condition == "Amount" ~ 0,
+    condition == "Prob" ~ scale(Amt),
+  ),
+  Prob.Nested_Amount.z=case_when(
+    condition == "Amount" ~ scale(Prob),
+    condition == "Prob" ~ 0
+  ),
+  Prob.Nested_Prob.z=case_when(
+    condition == "Amount" ~ 0,
+    condition == "Prob" ~ scale(Prob)
+  ),
+  initial.rank.f=as.factor(initial.rank))
+touch_order_analysis.long.combined$order<-ordered(as.numeric(touch_order_analysis.long.combined$order))
+
+
+M_DragOrder<-ordinal::clm(order~Amt.Nested_Amount.z+Amt.Nested_Prob.z+Prob.Nested_Amount.z+Prob.Nested_Prob.z+condition+initial.rank.f,data=touch_order_analysis.long.combined)
+tab_model(M_DragOrder,transform = NULL)
+car::vif(M_DragOrder)
+```
+
+## DV3: Drag Distance
+
+**Coding of Distance**
+
+After each dragging item, the distance is calculated as **Last Position - Current Position** of the dragged item. **Positive values** indicate that the item was ranked up (e.g., moved from 2nd place to the 1st place), and positive values indicate that the item is ranked down (e.g., moved from 1st place to the second place). items that are not dragged for each respondent are assigned a distance of 0
+
+
+### Distribution of Drag Distance
+
+```{r fig.width=10, fig.height=5}
+summary_stats <- Distance_Amount.cleanup.df %>%
+  group_by(item.f) %>%
+  dplyr::summarize(
+    mean_distance = mean(distance, na.rm = TRUE),
+    median_distance = median(distance, na.rm = TRUE)
+  )
+
+Distance_Amount.cleanup.df$item.f<- factor(Distance_Amount.cleanup.df$item.f, levels = rev(c(  "Pr6_Amt1","Pr5_Amt2", "Pr4_Amt3","Pr3_Amt4", "Pr2_Amt5","Pr1_Amt6")), ordered = TRUE)
+
+
+
+
+ggplot(Distance_Amount.cleanup.df ,
+       aes(x = -distance, fill = item.f)) +
+  geom_histogram(binwidth = 1, alpha = 0.3, position = "identity") +
+  labs(
+    title = "Distribution of Drag Distance - Amount Task",
+    x = "Distance",
+    y = "Count",
+    fill = "item"
+  ) +
+  theme_minimal()+
+  facet_grid(~item.f)+
+  xlim(6,-6)
+
+
+```
+
+
+
+```{r fig.width=8, fig.height=5}
+summary_stats <- Distance_Prob.cleanup.df %>%
+  group_by(item.f) %>%
+  dplyr::summarize(
+    mean_distance = mean(distance, na.rm = TRUE),
+    median_distance = median(distance, na.rm = TRUE)
+  )
+
+
+ Distance_Prob.cleanup.df$item.f<- factor(Distance_Prob.cleanup.df$item.f, levels = rev(c(  "Pr6_Amt1","Pr5_Amt2", "Pr4_Amt3","Pr3_Amt4", "Pr2_Amt5","Pr1_Amt6")), ordered = TRUE)
+
+ggplot(Distance_Prob.cleanup.df ,
+       aes(x = -distance, fill = item.f)) +
+  geom_histogram(binwidth = 1, alpha = 0.3, position = "identity") +
+  labs(
+    title = "Distribution of Drag Distance - Prob Task",
+    x = "Distance",
+    y = "Count",
+    fill = "item"
+  ) +
+  theme_minimal()+
+  facet_grid(~item.f)+
+  xlim(6,-6)
+
+```
+
+```{r}
+Distance_Amount.cleanup.df<-Distance_Amount.cleanup.df%>%
+    filter(ResponseId%notin%Amount_tau_less0)%>%
+  mutate(rank.Amount=case_when(
+    item.f=="Pr6_Amt1" ~1,
+    item.f=="Pr5_Amt2" ~ 2,
+    item.f== "Pr4_Amt3" ~ 3,
+    item.f== "Pr3_Amt4" ~ 4,
+    item.f == "Pr2_Amt5" ~ 5,
+    item.f == "Pr1_Amt6" ~6
+  ),
+  rank.Prob=case_when(
+    item.f=="Pr6_Amt1" ~6,
+    item.f=="Pr5_Amt2" ~ 5,
+    item.f== "Pr4_Amt3" ~ 4,
+    item.f== "Pr3_Amt4" ~ 3,
+    item.f == "Pr2_Amt5" ~ 2,
+    item.f == "Pr1_Amt6" ~1))%>%
+  left_join(initial.dat_amount%>%select(ResponseId,starts_with("initial.items_")),by="ResponseId")%>%
+  mutate(initial.rank=case_when(
+    item.f=="Pr6_Amt1" ~ initial.items_49,
+    item.f=="Pr5_Amt2" ~ initial.items_50,
+    item.f=="Pr4_Amt3" ~ initial.items_64,
+    item.f=="Pr3_Amt4" ~ initial.items_65,
+    item.f=="Pr2_Amt5" ~ initial.items_67,
+    item.f=="Pr1_Amt6" ~ initial.items_68
+  ),
+  initial.rank.r=7-initial.rank,
+  initial.rank.r = relevel(factor(initial.rank.r), ref = 6)
+  )%>%
+  select(-c(starts_with("initial.items_")))%>%
+  left_join(dat_long1%>%select(ResponseId,item.f,Prob,Amt),by=c("ResponseId","item.f"))
+
+
+Distance_Prob.cleanup.df<-Distance_Prob.cleanup.df%>%
+  filter(ResponseId%notin%Prob_tau_less0)%>%
+  mutate(rank.Amount=case_when(
+    item.f=="Pr6_Amt1" ~1,
+    item.f=="Pr5_Amt2" ~ 2,
+    item.f== "Pr4_Amt3" ~ 3,
+    item.f== "Pr3_Amt4" ~ 4,
+    item.f == "Pr2_Amt5" ~ 5,
+    item.f == "Pr1_Amt6" ~6
+  ),
+  rank.Prob=case_when(
+    item.f=="Pr6_Amt1" ~6,
+    item.f=="Pr5_Amt2" ~ 5,
+    item.f== "Pr4_Amt3" ~ 4,
+    item.f== "Pr3_Amt4" ~ 3,
+    item.f == "Pr2_Amt5" ~ 2,
+    item.f == "Pr1_Amt6" ~1))%>%
+  left_join(initial.dat_prob%>%select(ResponseId,starts_with("initial.items_")),by="ResponseId")%>%
+  mutate(initial.rank=case_when(
+    item.f=="Pr6_Amt1" ~ initial.items_49,
+    item.f=="Pr5_Amt2" ~ initial.items_50,
+    item.f=="Pr4_Amt3" ~ initial.items_64,
+    item.f=="Pr3_Amt4" ~ initial.items_65,
+    item.f=="Pr2_Amt5" ~ initial.items_67,
+    item.f=="Pr1_Amt6" ~ initial.items_68
+  ),
+  initial.rank.r=7-initial.rank,
+  initial.rank.r = relevel(factor(initial.rank.r), ref = 6)
+  )%>%
+  select(-c(starts_with("initial.items_")))%>%
+  left_join(dat_long1%>%select(ResponseId,item.f,Prob,Amt),by=c("ResponseId","item.f"))
+
+
+```
+
+* Model Specification: Drag Count predicted by Amount and Prob attribute rank
+* **Note**: A negative sign was added to the distance DV. So a positive coefficient indicates that a higher value of the predictor contributes to the item being ranked **further up**
+
+### Regressions
+
+Amount and Prob Attribute Ranks are centered before being entered into the model.
+
+```{r}
+Distance_Amount.cleanup.df$condition<-"Amount"
+Distance_Prob.cleanup.df$condition<-"Prob"
+Distance.cleanup.combined<-rbind(Distance_Amount.cleanup.df,Distance_Prob.cleanup.df)%>%
+  mutate(Prob.c=Prob-mean(Prob),
+         Amount.c=Amt-mean(Amt))
+```
+
+**Nested Models**
+
+```{r}
+##### Nested Model
+
+Distance.cleanup.combined<-Distance.cleanup.combined%>%
+  mutate(Amt.Nested_Amount=case_when(
+    condition == "Amount" ~Amt,
+    condition == "Prob" ~ 0
+  ),
+  Amt.Nested_Prob=case_when(
+    condition == "Amount" ~ 0,
+    condition == "Prob" ~ Amt
+  ),
+  Prob.Nested_Amount=case_when(
+    condition == "Amount" ~Prob,
+    condition == "Prob" ~ 0
+  ),
+  Prob.Nested_Prob=case_when(
+    condition == "Amount" ~ 0,
+    condition == "Prob" ~ Prob
+  ),
+  Amt.Nested_Amount.c=case_when(
+    condition == "Amount" ~Amount.c,
+    condition == "Prob" ~ 0
+  ),
+  Amt.Nested_Prob.c=case_when(
+    condition == "Amount" ~ 0,
+    condition == "Prob" ~ Amount.c
+  ),
+  Prob.Nested_Amount.c=case_when(
+    condition == "Amount" ~ Prob.c,
+    condition == "Prob" ~ 0
+  ),
+  Prob.Nested_Prob.c=case_when(
+    condition == "Amount" ~ 0,
+    condition == "Prob" ~ Prob.c
+  ),
+  Amt.Nested_Amount.z=case_when(
+    condition == "Amount" ~scale(Amt),
+    condition == "Prob" ~ 0
+  ),
+  Amt.Nested_Prob.z=case_when(
+    condition == "Amount" ~ 0,
+    condition == "Prob" ~ scale(Amt),
+  ),
+  Prob.Nested_Amount.z=case_when(
+    condition == "Amount" ~ scale(Prob),
+    condition == "Prob" ~ 0
+  ),
+  Prob.Nested_Prob.z=case_when(
+    condition == "Amount" ~ 0,
+    condition == "Prob" ~ scale(Prob)
+  ),
+  initial.rank.f=as.factor(initial.rank))
+
+M_DragDistance<-lmer(distance.r~Amt.Nested_Amount.z+Amt.Nested_Prob.z+Prob.Nested_Amount.z+Prob.Nested_Prob.z+condition+initial.rank.f+(1|ResponseId),Distance.cleanup.combined)
+tab_model(M_DragDistance)
+car::vif(M_DragDistance)
+drag_and_drop_count_Prob
+length(unique(drag_and_drop_count_Prob$ResponseId))
+```
+
+## Regression Outputs and Plot Across DVs
+
+```{r}
+
+tab_model(
+  M_DragCount,
+  M_DragOrder,
+  M_DragDistance,
+  dv.labels = c("Drag Count", "Drag Order", "Drag Distance"),
+    pred.labels = c(
+    "Intercept",
+    "Amt. [Amt.] (z)",
+    "Amt. [Prob.] (z)",
+    "Prob. [Amt.] (z)",
+    "Prob. [Prob.] (z)",
+    "Condition [Prob.]",
+    "Initial Rank [2]",
+    "Initial Rank [3]",
+    "Initial Rank [4]",
+    "Initial Rank [5]",
+    "Initial Rank [6]"
+  ),
+   rm.terms = c(
+    "1|2","2|3","3|4","4|5","5|6"
+  ),
+  transform = NULL,
+  show.se = TRUE,
+  show.ci = FALSE
+)
+```
+
+
+```{r}
+DragCount_est <- broom.mixed::tidy(M_DragCount, effects = "fixed") %>% mutate(DV = "Drag Count")
+DragOrder_est <- broom.mixed::tidy(M_DragOrder, effects = "fixed") %>% mutate(DV = "Drag Order")
+DragDistance_est  <- broom.mixed::tidy(M_DragDistance, effects = "fixed") %>% mutate(DV = "Drag Distance")
+
+combined_est <- bind_rows(DragCount_est, DragOrder_est, DragDistance_est)
+```
+
+
+```{r}
+plot_data.Study2 <- combined_est %>%
+  filter(term %in% c("Amt.Nested_Amount.z", "Amt.Nested_Prob.z",
+                     "Prob.Nested_Amount.z", "Prob.Nested_Prob.z")) %>%
+    mutate(Predictor = case_when(
+    term == "Amt.Nested_Amount.z"  ~ "Payoff [Payoff] (z)",
+    term == "Amt.Nested_Prob.z" ~ "Payoff [Prob.] (z)",
+    term == "Prob.Nested_Amount.z"  ~ "Prob. [Payoff] (z)",
+    term == "Prob.Nested_Prob.z" ~ "Prob. [Prob.] (z)"
+  ),
+    Type = case_when(
+      term %in% c("Amt.Nested_Amount.z", "Prob.Nested_Prob.z") ~ "Concordant",
+      term %in% c("Amt.Nested_Prob.z", "Prob.Nested_Amount.z") ~ "Discordant"
+    )
+  )%>%
+  mutate(DV = factor(DV, levels = c("Drag Count", "Drag Order", "Drag Distance")))%>%
+  mutate(Study="2",
+         PredictorLabel = case_when(
+    term == "Amt.Nested_Amount.z"  ~ "<span style='color:black'><b>Payoff [Payoff]</b></span>",
+    term == "Prob.Nested_Prob.z" ~ "<span style='color:black'><b>Prob. [Prob.]</b></span>",
+    term == "Amt.Nested_Prob.z"  ~ "<span style='color:black'><b>Payoff [Prob.]</b></span>",
+    term == "Prob.Nested_Amount.z" ~ "<span style='color:black'><b>Prob. [Payoff]</b></span>"
+  ))
+
+
+
+plot_data.Study2<-plot_data.Study2%>%
+  mutate(sig_label = case_when(
+    p.value < 0.001 ~ "***",
+    p.value < 0.01  ~ "**",
+    p.value < 0.05  ~ "*",
+    TRUE            ~ "ns"
+  ),
+  y_sig = case_when(
+    Study == "2" ~ 0.65
+  ))
+
+
+plot_data.Study2$PredictorLabel<-as.factor(plot_data.Study2$PredictorLabel)
+plot_data.Study2$PredictorLabel<-factor(plot_data.Study2$PredictorLabel, levels = c("<span style='color:black'><b>Payoff [Payoff]</b></span>", "<span style='color:black'><b>Prob. [Prob.]</b></span>", "<span style='color:black'><b>Payoff [Prob.]</b></span>","<span style='color:black'><b>Prob. [Payoff]</b></span>"))
+
+plot_data.Study2<-plot_data.Study2%>%
+  mutate(DV = factor(DV, levels = c("Drag Count", "Drag Order", "Drag Distance")))
+library(ggtext)
+(Study2_Plot.Model <- ggplot(plot_data.Study2,
+                            aes(x = PredictorLabel, y = estimate, fill = Type)) +
+  geom_bar(stat = "identity", width = 0.7, color = "black", alpha = 0.5) +
+  geom_errorbar(aes(ymin = estimate - std.error,
+                    ymax = estimate + std.error),
+                width = 0.2) +
+  geom_text(aes(label = sig_label, y = 0.8),
+            vjust = 0, fontface = "bold", size = 6) +
+  facet_grid(Study ~ DV) +
+  scale_fill_manual(values = c("Concordant" = "#3B6CA8",
+                               "Discordant" = "#C93312")) +
+  labs(
+    x   = "Nested Predictor",
+    y   = "Estimate",
+    fill = "Nested predictor type"
+  ) +
+  theme_minimal(base_size = 15) +
+  scale_y_continuous(limits = c(-1.7, 1),
+                     breaks = c(-1, -0.5, 0, 0.5)) +
+theme(
+  axis.text.x  = element_markdown(angle = 45, hjust = 1, size = 13),
+  axis.text.y  = element_markdown(size = 15),
+  axis.title.x = element_text(face = "bold", size = 15),
+  axis.title.y = element_text(face = "bold", size = 15),
+  legend.position = "none",
+  strip.background = element_blank(),
+  strip.text.y = element_blank(),      # <-- hides the "2"
+    strip.text.x = element_text(face = "bold", size = 15),
+  panel.grid.minor = element_blank(),
+  panel.grid.major.y = element_line(color = "grey80", size = 0.5),
+  panel.border = element_rect(color = "black", fill = NA, size = 1)
+)
+)
+
+ggsave("Model_Output_Plot_study2.svg", plot = Study2_Plot.Model, width = 12, height = 4, units = "in", dpi = 300)
+
+
+```
+
+
+## Ranking Over Time
+
+```{r fig.width=10, fig.height=8}
+
+Distance_Amount<-RankProcess_Amount %>%
+  group_by(ResponseId)%>%
+  mutate(
+    parts = str_split(order, ",")
+  ) %>%
+  mutate(
+    Rank1 = sapply(parts, function(x) x[1]),  # Extract before 1st comma
+    Rank2 = sapply(parts, function(x) x[2]),  # Extract before 2nd comma
+    Rank3 = sapply(parts, function(x) x[3]),  # Extract before 3rd comma
+    Rank4 = sapply(parts, function(x) x[4]),  # Extract before 4th comma
+    Rank5 = sapply(parts, function(x) x[5]),  # Extract before 5th comma
+    Rank6 = sapply(parts, function(x) ifelse(length(x) > 5, x[6], NA))  # Extract after 5th comma
+  ) %>%
+  select(-parts)
+
+items_Amount <- c("49", "50", "64", "65", "67", "68")
+for (item in items_Amount) {
+  Distance_Amount[[paste0("current_", item)]] <- NA_integer_
+}
+
+
+Distance_Amount <- Distance_Amount %>%
+  rowwise() %>%
+  mutate(
+    across(
+      starts_with("current_"),
+      ~ {
+        item_number <- str_remove(cur_column(), "current_")  # Extract the item number
+        case_when(
+          Rank1 == item_number ~ 1,
+          Rank2 == item_number ~ 2,
+          Rank3 == item_number ~ 3,
+          Rank4 == item_number ~ 4,
+          Rank5 == item_number ~ 5,
+          Rank6 == item_number ~ 6,
+          TRUE ~ 1
+        )
+      }
+    )
+  ) %>%
+  ungroup()
+
+
+for (item in items_Amount) {
+  Distance_Amount[[paste0("last_", item)]] <- lag(Distance_Amount[[paste0("current_", item)]])
+}
+
+
+Distance_Amount<-Distance_Amount%>%
+  group_by(ResponseId)%>%
+  rowwise() %>%
+  mutate(
+    current_item_moved = get(paste0("current_", item_moved)),  
+    last_item_moved = get(paste0("last_", item_moved)),        
+    move_direction = case_when(
+      is.na(last_item_moved) ~ "no_change",  
+      current_item_moved < last_item_moved ~ "up",
+      current_item_moved > last_item_moved ~ "down",
+      TRUE ~ "no_change"
+    )
+  ) %>%
+  ungroup()
+
+Distance_Amount <- Distance_Amount %>%
+  group_by(ResponseId)%>%
+  filter(step!=0)
+
+Distance_Prob<-RankProcess_Prob %>%
+  group_by(ResponseId)%>%
+  mutate(
+    # Split the string into parts based on commas
+    parts = str_split(order, ",")
+  ) %>%
+  mutate(
+    Rank1 = sapply(parts, function(x) x[1]),  # Extract before 1st comma
+    Rank2 = sapply(parts, function(x) x[2]),  # Extract before 2nd comma
+    Rank3 = sapply(parts, function(x) x[3]),  # Extract before 3rd comma
+    Rank4 = sapply(parts, function(x) x[4]),  # Extract before 4th comma
+    Rank5 = sapply(parts, function(x) x[5]),  # Extract before 5th comma
+    Rank6 = sapply(parts, function(x) ifelse(length(x) > 5, x[6], NA))  # Extract after 5th comma
+  ) %>%
+  select(-parts)
+
+items_Prob <- c("49", "50", "64", "65", "67", "68")
+for (item in items_Prob) {
+  Distance_Prob[[paste0("current_", item)]] <- NA_integer_
+}
+
+
+Distance_Prob <- Distance_Prob %>%
+  rowwise() %>%
+  mutate(
+    across(
+      starts_with("current_"),
+      ~ {
+        item_number <- str_remove(cur_column(), "current_")  # Extract the item number
+        case_when(
+          Rank1 == item_number ~ 1,
+          Rank2 == item_number ~ 2,
+          Rank3 == item_number ~ 3,
+          Rank4 == item_number ~ 4,
+          Rank5 == item_number ~ 5,
+          Rank6 == item_number ~ 6,
+          TRUE ~ 1 # Distance_A %>% mutate(NA_count = rowSums(is.na(select(., starts_with("current_"))))); this code somehow results in the first item always gets an NA, so manually fix this error
+        )
+      }
+    )
+  ) %>%
+  ungroup()
+
+
+for (item in items_Prob) {
+  Distance_Prob[[paste0("last_", item)]] <- lag(Distance_Prob[[paste0("current_", item)]])
+}
+
+
+Distance_Prob<-Distance_Prob%>%
+  group_by(ResponseId)%>%
+  rowwise() %>%
+  mutate(
+    current_item_moved = get(paste0("current_", item_moved)),  # Get the rank of the moved item from current columns
+    last_item_moved = get(paste0("last_", item_moved)),        # Get the rank of the moved item from last columns
+    # Determine the movement direction; we should not see any "no_change"
+    move_direction = case_when(
+      is.na(last_item_moved) ~ "no_change",  
+      current_item_moved < last_item_moved ~ "up",
+      current_item_moved > last_item_moved ~ "down",
+      TRUE ~ "no_change"
+    )
+  ) %>%
+  ungroup()
+
+
+Distance_Prob <- Distance_Prob %>%
+  group_by(ResponseId)%>%
+  filter(step!=0) # need to retain step 0 for steps that come before
+
+
+```
+
+## Plot
+
+```{r fig.width=10, fig.height=8}
+# Figure 8
+
+library(ggimage)
+library(ggtext)
+
+TimeAnalysis.Amount<-Distance_Amount%>%
+  separate(timing, into = c("drag_time", "drop_time"), sep = ", ", convert = TRUE)%>%
+  mutate(DD_diff=drop_time-drag_time,
+         condition="Amount")%>%
+  select(step,ResponseId,condition,item.f,drag_time,drop_time,DD_diff,current_49:current_68)
+
+
+duplicated.n<-nrow(TimeAnalysis.Amount)
+item<-c("Pr6_Amt1", "Pr5_Amt2","Pr4_Amt3","Pr3_Amt4","Pr2_Amt5","Pr1_Amt6")
+TimeAnalysis.Amount <- TimeAnalysis.Amount %>%
+  uncount(weights = 6) 
+
+TimeAnalysis.Amount$item.f<- rep(item, times = duplicated.n)
+TimeAnalysis.Amount<-TimeAnalysis.Amount%>%
+  mutate(current_rank=case_when(
+    item.f=="Pr6_Amt1" ~ current_49,
+    item.f=="Pr5_Amt2" ~ current_50,
+    item.f=="Pr4_Amt3" ~ current_64,
+    item.f=="Pr3_Amt4" ~ current_65,
+    item.f=="Pr2_Amt5" ~ current_67,
+    item.f=="Pr1_Amt6" ~ current_68
+  ))%>%
+  select(-c(current_49:current_68))
+
+
+TimeAnalysis.Amount.expand <- expand_grid(
+  ResponseId = unique(TimeAnalysis.Amount$ResponseId),
+  step = unique(TimeAnalysis.Amount$step),
+  item.f = unique(TimeAnalysis.Amount$item.f)
+) %>%
+  left_join(
+    TimeAnalysis.Amount %>% select(ResponseId, step, item.f, current_rank),
+    by = c("ResponseId", "step", "item.f")
+  ) %>%
+  arrange(ResponseId, item.f, step) %>%
+  group_by(ResponseId, item.f) %>%
+  fill(current_rank, .direction = "down")%>%
+  ungroup()
+
+
+Summary.Amount <- TimeAnalysis.Amount.expand %>%
+  group_by(step, item.f) %>%
+  summarize(mean.current_rank = mean(current_rank),
+            sd.current_rank = sd(current_rank),
+            n = n(),  
+            se = sd.current_rank / sqrt(n),  
+            .groups = "drop")
+
+initial.rank<-touch_order_analysis.long_Amount%>%
+  group_by(item.f)%>%
+  mutate(initial.rank=as.numeric(initial.rank))%>%
+  summarize(mean.current_rank = mean(initial.rank),
+            sd.current_rank = sd(initial.rank),
+            n = n(),  
+            se = sd.current_rank / sqrt(n),  
+            .groups = "drop")%>%
+  mutate(step=0)
+
+Summary.Amount<-rbind(Summary.Amount,
+                     initial.rank)
+
+Summary.Amount <- Summary.Amount %>%
+  mutate(image = case_when(
+    item.f == "Pr6_Amt1" ~ "Stimuli/Pr6_Amt1.png",
+    item.f == "Pr5_Amt2" ~ "Stimuli/Pr5_Amt2.png",
+    item.f == "Pr4_Amt3" ~ "Stimuli/Pr4_Amt3.png",
+    item.f == "Pr3_Amt4" ~ "Stimuli/Pr3_Amt4.png",
+    item.f == "Pr2_Amt5" ~ "Stimuli/Pr2_Amt5.png",
+    item.f == "Pr1_Amt6" ~ "Stimuli/Pr1_Amt6.png"
+  ))
+
+
+Summary.Amount <- Summary.Amount %>%
+  mutate(errorbar_color = case_when(
+    item.f %in% c("Pr6_Amt1", "Pr5_Amt2", "Pr4_Amt3") ~ "black",   
+    item.f %in% c("Pr3_Amt4", "Pr2_Amt5","Pr1_Amt6" ) ~ "black",  
+  ))
+
+
+image_labels <- Summary.Amount %>%
+  filter(step == 4) %>%
+  mutate(step = 4.3)
+
+Amount_Plot<-ggplot(Summary.Amount %>% filter(step <= 4),
+                     aes(x = step, y = mean.current_rank, group = item.f, color = item.f)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2.5) +
+  geom_errorbar(aes(ymin = mean.current_rank - se,
+                    ymax = mean.current_rank + se),
+                width = 0.2, size = 0.6, alpha = 0.9) +
+  scale_color_manual(values = c("black","black","black","black","black","black")) +
+  scale_fill_manual(values = c("black","black","black","black","black","black")) +
+  scale_y_continuous(
+  trans = "reverse",
+  breaks = 1:6,
+  limits = c(6.1, 0.9),  
+  expand = c(0, 0))+
+  scale_x_continuous(breaks = 0:5, limits = c(-0.1, 5.5)) +
+  labs(title = "Rank by Payoff", x = "Step", y = "Mean Rank",subtitle = "*Largest (at the top)* to *Smallest (at the bottom)*") +
+  theme_classic(base_size = 13) +
+  theme(
+    axis.title.x = element_text(face = "bold"),
+    axis.title.y = element_text(face = "bold"),
+    axis.text.x = element_text(size = 13),
+    axis.text.y = element_text(size = 13),
+    plot.title = element_text(face = "bold", hjust = 0.5),
+    plot.subtitle = element_markdown(hjust = 0.5, size=13),
+    legend.position = "none"
+  ) +
+  geom_image(data = image_labels,
+             aes(x = step+0.15, y = mean.current_rank, image = image),
+             size = 0.14, inherit.aes = FALSE)
+Amount_Plot
+
+```
+
+
+```{r fig.width=10, fig.height=8}
+# this dataset contains observation of items being moved multiple times!
+
+TimeAnalysis.Prob<-Distance_Prob%>%
+  separate(timing, into = c("drag_time", "drop_time"), sep = ", ", convert = TRUE)%>%
+  mutate(DD_diff=drop_time-drag_time,
+         condition="Probability")%>%
+  select(step,ResponseId,condition,item.f,drag_time,drop_time,DD_diff,current_49:current_68)
+
+duplicated.n<-nrow(TimeAnalysis.Prob)
+
+TimeAnalysis.Prob <- TimeAnalysis.Prob %>%
+  uncount(weights = 6) 
+TimeAnalysis.Prob$item.f<- rep(item, times = duplicated.n)
+TimeAnalysis.Prob<-TimeAnalysis.Prob%>%
+  mutate(current_rank=case_when(
+    item.f=="Pr6_Amt1" ~ current_49,
+    item.f=="Pr5_Amt2" ~ current_50,
+    item.f=="Pr4_Amt3" ~ current_64,
+    item.f=="Pr3_Amt4" ~ current_65,
+    item.f=="Pr2_Amt5" ~ current_67,
+    item.f=="Pr1_Amt6" ~ current_68
+  ))%>%
+  select(-c(current_49:current_68))
+
+
+TimeAnalysis.Prob.expand <- expand_grid(
+  ResponseId = unique(TimeAnalysis.Prob$ResponseId),
+  step = unique(TimeAnalysis.Prob$step),
+  item.f = unique(TimeAnalysis.Prob$item.f)
+) %>%
+  left_join(
+    TimeAnalysis.Prob %>% select(ResponseId, step, item.f, current_rank),
+    by = c("ResponseId", "step", "item.f")
+  ) %>%
+  arrange(ResponseId, item.f, step) %>%
+  group_by(ResponseId, item.f) %>%
+  fill(current_rank, .direction = "down")%>%
+  ungroup()
+
+Summary.Prob <- TimeAnalysis.Prob.expand %>%
+  group_by(step, item.f) %>%
+  summarize(mean.current_rank = mean(current_rank),
+            sd.current_rank = sd(current_rank),
+            n = n(),  
+            se = sd.current_rank / sqrt(n),  
+            .groups = "drop")
+
+
+initial.rank<-touch_order_analysis.long_Prob%>%
+  group_by(item.f)%>%
+  mutate(initial.rank=as.numeric(initial.rank))%>%
+  summarize(mean.current_rank = mean(initial.rank),
+            sd.current_rank = sd(initial.rank),
+            n = n(),  
+            se = sd.current_rank / sqrt(n),  
+            .groups = "drop")%>%
+  mutate(step=0)
+
+Summary.Prob<-rbind(Summary.Prob,
+                     initial.rank)
+Summary.Prob <- Summary.Prob %>%
+  mutate(image = case_when(
+    item.f == "Pr6_Amt1" ~ "Stimuli/Pr6_Amt1.png",
+    item.f == "Pr5_Amt2" ~ "Stimuli/Pr5_Amt2.png",
+    item.f == "Pr4_Amt3" ~ "Stimuli/Pr4_Amt3.png",
+    item.f == "Pr3_Amt4" ~ "Stimuli/Pr3_Amt4.png",
+    item.f == "Pr2_Amt5" ~ "Stimuli/Pr2_Amt5.png",
+    item.f == "Pr1_Amt6" ~ "Stimuli/Pr1_Amt6.png"
+  ))
+
+
+image_labels_prob <- Summary.Prob %>%
+  filter(step == 4) %>%
+  mutate(step = 4.3)
+
+Prob_Plot<-ggplot(Summary.Prob %>% filter(step <= 4),
+                     aes(x = step, y = mean.current_rank, group = item.f, color = item.f)) +
+  geom_line(linewidth = 1) +
+  geom_point(size = 2.5) +
+  geom_errorbar(aes(ymin = mean.current_rank - se,
+                    ymax = mean.current_rank + se),
+                width = 0.2, size = 0.6, alpha = 0.9) +
+  scale_color_manual(values = c("black","black","black","black","black","black")) +
+  scale_fill_manual(values = c("black","black","black","black","black","black")) +
+  scale_y_continuous(
+  trans = "reverse",
+  breaks = 1:6,
+  limits = c(6.1, 0.9),  
+  expand = c(0, 0))+
+  scale_x_continuous(breaks = 0:5, limits = c(-0.1, 5.5)) +
+  labs(title = "Rank by Probability of Winning", x = "Step", y = "Mean Rank",subtitle="*Highest (at the top)* to *Lowest (at the bottom)*") +
+  theme_classic(base_size = 13) +
+  theme(
+    axis.title.x = element_text(face = "bold"),
+    axis.title.y = element_blank(),
+    axis.text.x = element_text(size = 13),
+    axis.text.y = element_blank(),
+    axis.ticks.y = element_blank(),
+    plot.title = element_text(face = "bold", hjust = 0.5),
+    plot.subtitle = element_markdown(hjust = 0.5, size=13),
+    legend.position = "none"
+  ) +
+  geom_image(data = image_labels_prob,
+             aes(x = step+0.15, y = mean.current_rank+0.1, image = image),
+             size = 0.14, inherit.aes = FALSE)
+Prob_Plot
+
+
+step_labels <- c("0" = "Initial", "1" = "1", "2" = "2", "3" = "3", "4" = "4")
+
+Prob_Plot <- Prob_Plot +
+  scale_x_continuous(breaks = 0:4, labels = step_labels) +
+  annotate("text", x = -0.2, y = 1.2, label = "A",
+           fontface = "bold", size = 8.5) +
+  coord_cartesian(clip = "off") +
+theme(
+  axis.title.y = element_text(
+    face = "bold",
+    angle = 90,
+    vjust = 0.5
+  ),
+  axis.text.y = element_text(size = 13),
+  axis.ticks.y = element_line()
+)
+
+Amount_Plot <- Amount_Plot +
+  scale_x_continuous(breaks = 0:4, labels = step_labels) +
+  annotate("text", x = -0.2, y = 1.2, label = "B",
+           fontface = "bold", size = 8.5) +
+  coord_cartesian(clip = "off") +
+  theme(
+    plot.margin = margin(t = 5.5, r = 20, b = 5.5, l = 5.5),
+    axis.title.y = element_blank(),
+    axis.text.y = element_blank(),
+    axis.ticks.y = element_blank()
+  )
+
+Study2_Plot <- Prob_Plot + Amount_Plot +
+  plot_annotation(
+    title = "Dynamic Ranking Across Steps",
+    theme = theme(
+      plot.title = element_text(
+        hjust = 0.5,
+        face = "bold",
+        size = 16
+      )
+    )
+  )
+Study2_Plot
+ggsave("Mean_Rank_Plot.svg", plot = Study2_Plot,
+       width = 12, height = 6, units = "in", dpi = 300)
+```
+
+## Correlation Across Drag and Drag Measures
+
+```{r}
+# Same approach as in Study 1
+
+attribute_rank_master_df <- drag_and_drop_count_long.combined %>% 
+  select(ResponseId,item.f,condition,N_ind,initial.rank) %>% 
+  left_join(touch_order_analysis.long.combined %>% 
+              select(ResponseId,item.f,order,condition),
+             by = c("ResponseId","item.f","condition"))%>% 
+  left_join(Distance.cleanup.combined %>% 
+              select(ResponseId,item.f,distance.r,condition),
+            by = c("ResponseId","item.f","condition"))
+
+attribute_rank_master_df.Payoff <- attribute_rank_master_df %>% 
+  filter( condition =="Amount")
+
+attribute_rank_master_df.Prob <-attribute_rank_master_df %>% 
+  filter( condition =="Prob")
+
+  
+# Payoff
+distance_lmer <- lmer(
+  distance.r~ as.factor(initial.rank) +
+    (1 | ResponseId),
+  data = attribute_rank_master_df.Payoff
+)
+attribute_rank_master_df.Payoff$distance_resid <- resid(distance_lmer)
+
+# order
+attribute_rank_master_df.Payoff$order <- as.numeric(attribute_rank_master_df.Payoff$order)
+order_lmer <- lmer(
+  order ~ as.factor(initial.rank) +
+    (1 | ResponseId),
+  data = attribute_rank_master_df.Payoff
+)
+attribute_rank_master_df.Payoff$order_resid <- resid(order_lmer)
+
+
+
+# count
+drag_lmer <- lmer(
+  N_ind ~ as.factor(initial.rank) +
+    (1 | ResponseId),
+  data = attribute_rank_master_df.Payoff
+)
+attribute_rank_master_df.Payoff$drag_count_resid <- resid(drag_lmer)
+
+
+# correlations
+Payoff_correlations_2 <- attribute_rank_master_df.Payoff %>%
+  dplyr::select(
+    ResponseId,
+    distance_resid,
+    order_resid,
+    drag_count_resid
+  ) %>%
+  group_by(ResponseId) %>%
+  summarise(
+    cor_distance_order = cor(distance_resid, order_resid, use = "complete.obs"),
+    cor_distance_drag  = cor(distance_resid, drag_count_resid, use = "complete.obs"),
+    cor_order_drag     = cor(order_resid, drag_count_resid, use = "complete.obs"),
+    .groups = "drop"
+  ) %>%
+  summarise(
+    Mean_cor_distance_order = mean(cor_distance_order, na.rm = TRUE),
+    SD_cor_distance_order   = sd(cor_distance_order, na.rm = TRUE),
+    Mean_cor_distance_drag  = mean(cor_distance_drag, na.rm = TRUE),
+    SD_cor_distance_drag    = sd(cor_distance_drag, na.rm = TRUE),
+    Mean_cor_order_drag     = mean(cor_order_drag, na.rm = TRUE),
+    SD_cor_order_drag       = sd(cor_order_drag, na.rm = TRUE)
+  ) %>%
+  mutate(across(everything(), ~ round(.x, 2)))
+
+cat("Payoff Task:")
+Payoff_correlations_2
+
+
+# Prob
+distance_lmer <- lmer(
+  distance.r~ as.factor(initial.rank) +
+    (1 | ResponseId),
+  data = attribute_rank_master_df.Prob
+)
+attribute_rank_master_df.Prob$distance_resid <- resid(distance_lmer)
+
+# order
+attribute_rank_master_df.Prob$order <- as.numeric(attribute_rank_master_df.Prob$order)
+order_lmer <- lmer(
+  order ~ as.factor(initial.rank) +
+    (1 | ResponseId),
+  data = attribute_rank_master_df.Prob
+)
+attribute_rank_master_df.Prob$order_resid <- resid(order_lmer)
+
+
+# count
+drag_lmer <- lmer(
+  N_ind ~ as.factor(initial.rank) +
+    (1 | ResponseId),
+  data = attribute_rank_master_df.Prob
+)
+attribute_rank_master_df.Prob$drag_count_resid <- resid(drag_lmer)
+
+
+# correlations
+Prob_correlations_2 <- attribute_rank_master_df.Prob %>%
+  dplyr::select(
+    ResponseId,
+    distance_resid,
+    order_resid,
+    drag_count_resid
+  ) %>%
+  group_by(ResponseId) %>%
+  summarise(
+    cor_distance_order = cor(distance_resid, order_resid, use = "complete.obs"),
+    cor_distance_drag  = cor(distance_resid, drag_count_resid, use = "complete.obs"),
+    cor_order_drag     = cor(order_resid, drag_count_resid, use = "complete.obs"),
+    .groups = "drop"
+  ) %>%
+  summarise(
+    Mean_cor_distance_order = mean(cor_distance_order, na.rm = TRUE),
+    SD_cor_distance_order   = sd(cor_distance_order, na.rm = TRUE),
+    Mean_cor_distance_drag  = mean(cor_distance_drag, na.rm = TRUE),
+    SD_cor_distance_drag    = sd(cor_distance_drag, na.rm = TRUE),
+    Mean_cor_order_drag     = mean(cor_order_drag, na.rm = TRUE),
+    SD_cor_order_drag       = sd(cor_order_drag, na.rm = TRUE)
+  ) %>%
+  mutate(across(everything(), ~ round(.x, 2)))
+
+
+cat("Probability Task:")
+Prob_correlations_2
+
+```
+
+
+
+# Ranking by Preference Analysis
+
+## Descriptives - Estimation Preference Task
+
+```{r}
+
+rank_data <- dat %>%
+  select(
+    `49` = rank_pref1_49,
+    `50` = rank_pref1_50,
+    `64` = rank_pref1_64,
+    `65` = rank_pref1_65,
+    `67` = rank_pref1_67,
+    `68` = rank_pref1_68
+  ) %>%
+  pivot_longer(
+    everything(),
+    names_to = "item_moved",
+    values_to = "Subj_rank"
+  ) %>%
+  mutate(
+    item_moved = as.integer(item_moved),
+    item_label = case_when(
+      item_moved == 49 ~ "Pr6_Amt1",
+      item_moved == 50 ~ "Pr5_Amt2",
+      item_moved == 64 ~ "Pr4_Amt3",
+      item_moved == 65 ~ "Pr3_Amt4",
+      item_moved == 67 ~ "Pr2_Amt5",
+      item_moved == 68 ~ "Pr1_Amt6"
+    ),
+    item_label = factor(item_label, levels = c("Pr6_Amt1", "Pr5_Amt2", "Pr4_Amt3", "Pr3_Amt4", "Pr2_Amt5", "Pr1_Amt6"))
+  )
+
+
+ggplot(rank_data, aes(x = item_label, y = Subj_rank)) +  # reverse coded so 6 = top rank
+  geom_violin(trim = FALSE, fill = "lightblue", color = "darkblue", alpha = 0.5) +
+  geom_jitter(width = 0.15, height = 0, alpha = 0.6, size = 1.5, color = "black") +
+  stat_summary(fun = mean, geom = "point", shape = 21, size = 3, fill = "red", color = "red") +
+  labs(
+    title = "Distribution of pref1 Ranks by Item",
+    x = "Item",
+    y = "Rank"
+  ) +
+  scale_y_continuous(breaks = 1:6, limits = c(1, 6)) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+rank_data %>%
+  group_by(item_label) %>%
+  summarize(mean_rank = mean(Subj_rank),   # 1 = most preferred
+            sd_rank   = sd(Subj_rank))
+
+```
+
+**What's the distribution of final ranks?**
+
+```{r}
+
+bet_colors <- c(
+  "Pr6_Amt1" = "#d73027",  # Strong red
+  "Pr5_Amt2" = "#f46d43",  # Medium red
+  "Pr4_Amt3" = "#fdae61",  # Light red (orange-ish)
+  "Pr3_Amt4" = "#a6d96a",  # Light green
+  "Pr2_Amt5" = "#66bd63",  # Medium green
+  "Pr1_Amt6" = "#1a9850"   # Strong green
+)
+
+
+### Figure 9 ###
+
+## Step 1: Item/Label Maps
+id_to_item <- c(
+  "49" = "Pr6_Amt1",
+  "50" = "Pr5_Amt2",
+  "64" = "Pr4_Amt3",
+  "65" = "Pr3_Amt4",
+  "67" = "Pr2_Amt5",
+  "68" = "Pr1_Amt6"
+)
+
+label_map <- c(
+  "Pr6_Amt1" = "P<sub>1</sub>$<sub>6</sub>",
+  "Pr5_Amt2" = "P<sub>2</sub>$<sub>5</sub>",
+  "Pr4_Amt3" = "P<sub>3</sub>$<sub>4</sub>",
+  "Pr3_Amt4" = "P<sub>4</sub>$<sub>3</sub>",
+  "Pr2_Amt5" = "P<sub>5</sub>$<sub>2</sub>",
+  "Pr1_Amt6" = "P<sub>6</sub>$<sub>1</sub>"
+)
+
+## Step 2: Select relevant columns and count number of 1s
+rank_counts1 <- dat %>%
+  # filter (ResponseId %in% master_df$ResponseId) %>% 
+  select(starts_with("rank_pref1_")) %>%
+  summarise(across(everything(), ~ sum(. == 1, na.rm = TRUE))) %>%
+  pivot_longer(cols = everything(), names_to = "column", values_to = "n_order_1") %>%
+  mutate(
+    id        = sub("rank_pref1_", "", column),
+    item_code = id_to_item[id],            # e.g., "Pr6_Amt1"
+    item.f    = label_map[item_code]       # e.g., "P<sub>6</sub>$<sub>1</sub>"
+  ) %>%
+  filter(!is.na(item.f)) %>%
+  mutate(
+    prop   = n_order_1 / sum(n_order_1),
+    # keep order consistent with id_to_item
+    item.f = factor(item.f, levels = label_map[unname(id_to_item)])
+  )
+
+# Build color vector aligned with HTML labels
+ordered_items   <- unname(id_to_item)
+label_levels    <- label_map[ordered_items]
+colors_for_labels <- setNames(
+  bet_colors[ordered_items],
+  label_levels
+)
+library(scales)
+## Step 3: Plot
+final_ranks_1 <- ggplot(rank_counts1, aes(x = item.f, y = prop, fill = item.f)) +
+  geom_col(color = "black", size = 0.6) +
+  geom_text(
+    aes(label = percent(prop, accuracy = 0.1)),
+    vjust = -0.3,
+    size = 5,
+    color = "black"
+  ) +
+  scale_y_continuous(
+    labels = percent_format(accuracy = 1),
+    expand = expansion(mult = c(0, 0.1))
+  ) +
+  scale_fill_manual(values = colors_for_labels) +
+  labs(
+    title = "<b>Percent of Participants Ranking Lotteries First</b><br><i>Estimation Ranking</i>",
+    x = "Item",
+    y = "Percent"
+  ) +
+  theme_classic() +
+  theme(
+    # Global text
+    text = element_text(color = "black", size = 16),
+    
+    # Axis titles and text
+    axis.title = element_text(color = "black", size = 18, face = "bold"),
+    axis.text = element_text(color = "black", size = 14),
+    axis.text.x = element_markdown(
+      color = "black",
+      angle = 45,
+      hjust = 1,
+      size = 14
+    ),
+    
+    # Axis lines and ticks
+    axis.line = element_line(color = "black", linewidth = 0.8),
+    axis.ticks = element_line(color = "black", linewidth = 0.6),
+    axis.ticks.length = unit(0.25, "cm"),
+    
+    # Plot title
+    plot.title = element_markdown(
+      color = "black",
+      hjust = 0.5,
+      size = 20
+    ),
+    
+    # No legend
+    legend.position = "none"
+  )
+
+final_ranks_1
+
+```
+
+
+**How do the ranking Profiles for these people look like?**
+
+```{r fig.width=10, fig.height=8}
+# Only consider participants in the same "category", i.e., who arrived at the same final ranking. Let's look at the ones who ranked the highest amount/probability highest
+
+# Only consider participants who ranked the highest Amount first
+selected_ids_Pr1_Amt6 <- dat %>%
+  filter(rank_pref1_68 == 1) %>%
+  pull(ResponseId)
+
+# Only consider participants who ranked the highest Probability first
+selected_ids_Pr6_Amt1 <- dat %>%
+  filter(rank_pref1_49 == 1) %>%
+  pull(ResponseId)
+
+# Remaining IDs
+excluded_ids <- union(selected_ids_Pr1_Amt6, selected_ids_Pr6_Amt1)
+remaining_ids <- dat %>%
+  filter(!ResponseId %in% excluded_ids) %>%
+  pull(ResponseId)
+
+
+# Create Distance_Prefer2
+Distance_Prefer1<-RankProcess_Prefer1 %>%
+  group_by(ResponseId)%>%
+  mutate(
+    # Split the string into parts based on commas
+    parts = str_split(order, ",")
+  ) %>%
+  mutate(
+    Rank1 = sapply(parts, function(x) x[1]),  # Extract before 1st comma
+    Rank2 = sapply(parts, function(x) x[2]),  # Extract before 2nd comma
+    Rank3 = sapply(parts, function(x) x[3]),  # Extract before 3rd comma
+    Rank4 = sapply(parts, function(x) x[4]),  # Extract before 4th comma
+    Rank5 = sapply(parts, function(x) x[5]),  # Extract before 5th comma
+    Rank6 = sapply(parts, function(x) ifelse(length(x) > 5, x[6], NA))  # Extract after 5th comma
+  ) %>%
+  select(-parts)
+
+items_Prefer1 <- c("49", "50", "64", "65", "67", "68")
+for (item in items_Prefer1) {
+  Distance_Prefer1[[paste0("current_", item)]] <- NA_integer_
+}
+
+Distance_Prefer1 <- Distance_Prefer1 %>%
+  rowwise() %>%
+  mutate(
+    across(
+      starts_with("current_"),
+      ~ {
+        item_number <- str_remove(cur_column(), "current_")  # Extract the item number
+        case_when(
+          Rank1 == item_number ~ 1,
+          Rank2 == item_number ~ 2,
+          Rank3 == item_number ~ 3,
+          Rank4 == item_number ~ 4,
+          Rank5 == item_number ~ 5,
+          Rank6 == item_number ~ 6,
+          TRUE ~ 1 
+        )
+      }
+    )
+  ) %>%
+  ungroup()
+
+for (item in items_Prefer1) {
+  Distance_Prefer1[[paste0("last_", item)]] <- lag(Distance_Prefer1[[paste0("current_", item)]])
+}
+
+Distance_Prefer1<-Distance_Prefer1%>%
+  group_by(ResponseId)%>%
+  rowwise() %>%
+  mutate(
+    current_item_moved = get(paste0("current_", item_moved)),  # Get the rank of the moved item from current columns
+    last_item_moved = get(paste0("last_", item_moved)),        # Get the rank of the moved item from last columns
+    # Determine the movement direction; we should not see any "no_change"
+    move_direction = case_when(
+      is.na(last_item_moved) ~ "no_change",  
+      current_item_moved < last_item_moved ~ "up",
+      current_item_moved > last_item_moved ~ "down",
+      TRUE ~ "no_change"
+    )
+  ) %>%
+  ungroup()
+
+
+# Filter Distance_Prefer2 for those ResponseIds
+Ranking_per_Step_Pr1_Amt6 <- Distance_Prefer1 %>%
+  filter(ResponseId %in% selected_ids_Pr1_Amt6)
+
+Ranking_per_Step_Pr6_Amt1 <- Distance_Prefer1 %>%
+  filter(ResponseId %in% selected_ids_Pr6_Amt1)
+
+Ranking_per_Step_remaining <- Distance_Prefer1 %>%
+  filter(ResponseId %in% remaining_ids)
+
+
+## Create new R columns
+# Initialize R columns
+Ranking_per_Step_Pr1_Amt6 <- Ranking_per_Step_Pr1_Amt6 %>% 
+  mutate(Pr1_Amt6 = NA, Pr2_Amt5 = NA, Pr3_Amt4 = NA, Pr4_Amt3 = NA, Pr5_Amt2 = NA, Pr6_Amt1 = NA)
+
+Ranking_per_Step_Pr6_Amt1 <- Ranking_per_Step_Pr6_Amt1 %>% 
+  mutate(Pr1_Amt6 = NA, Pr2_Amt5 = NA, Pr3_Amt4 = NA, Pr4_Amt3 = NA, Pr5_Amt2 = NA, Pr6_Amt1 = NA)
+
+Ranking_per_Step_remaining <- Ranking_per_Step_remaining %>% 
+  mutate(Pr1_Amt6 = NA, Pr2_Amt5 = NA, Pr3_Amt4 = NA, Pr4_Amt3 = NA, Pr5_Amt2 = NA, Pr6_Amt1 = NA)
+
+# Function to fill R columns
+fill_R_columns <- function(order_string, target_value) {
+  order_string <- gsub("[[:space:][:cntrl:]]", "", order_string)  # Clean spaces and newlines
+  order_numbers <- strsplit(order_string, ",")[[1]]
+  position_of_value <- which(order_numbers == as.character(target_value))
+  
+  if (length(position_of_value) == 0) {
+    return(NA)
+  } else if (position_of_value == 1) {
+    return(1)
+  } else {
+    return(position_of_value)
+  }
+}
+
+# Apply function to fill R columns
+Ranking_per_Step_Pr1_Amt6 <- Ranking_per_Step_Pr1_Amt6 %>% 
+  mutate(
+    Pr6_Amt1 = sapply(order, fill_R_columns, target_value = 49),
+    Pr5_Amt2 = sapply(order, fill_R_columns, target_value = 50),
+    Pr4_Amt3 = sapply(order, fill_R_columns, target_value = 64),
+    Pr3_Amt4 = sapply(order, fill_R_columns, target_value = 65),
+    Pr2_Amt5 = sapply(order, fill_R_columns, target_value = 67),
+    Pr1_Amt6 = sapply(order, fill_R_columns, target_value = 68),
+  )
+
+Ranking_per_Step_Pr6_Amt1 <- Ranking_per_Step_Pr6_Amt1 %>% 
+  mutate(
+    Pr6_Amt1 = sapply(order, fill_R_columns, target_value = 49),
+    Pr5_Amt2 = sapply(order, fill_R_columns, target_value = 50),
+    Pr4_Amt3 = sapply(order, fill_R_columns, target_value = 64),
+    Pr3_Amt4 = sapply(order, fill_R_columns, target_value = 65),
+    Pr2_Amt5 = sapply(order, fill_R_columns, target_value = 67),
+    Pr1_Amt6 = sapply(order, fill_R_columns, target_value = 68),
+  )
+
+Ranking_per_Step_remaining <- Ranking_per_Step_remaining %>% 
+  mutate(
+    Pr6_Amt1 = sapply(order, fill_R_columns, target_value = 49),
+    Pr5_Amt2 = sapply(order, fill_R_columns, target_value = 50),
+    Pr4_Amt3 = sapply(order, fill_R_columns, target_value = 64),
+    Pr3_Amt4 = sapply(order, fill_R_columns, target_value = 65),
+    Pr2_Amt5 = sapply(order, fill_R_columns, target_value = 67),
+    Pr1_Amt6 = sapply(order, fill_R_columns, target_value = 68),
+  )
+
+
+# Ensure at least 9 rows per ResponseId
+Ranking_per_Step_Pr1_Amt6 <- Ranking_per_Step_Pr1_Amt6 %>% group_by(ResponseId) %>% 
+  group_modify(~ {
+    while (nrow(.x) < 10) {
+      max_step_row <- .x %>% filter(step == max(step))
+      .x <- bind_rows(.x, max_step_row %>% mutate(step = max(step) + 1))
+    }
+    return(.x)
+  }) %>% ungroup()
+
+Ranking_per_Step_Pr6_Amt1 <- Ranking_per_Step_Pr6_Amt1 %>% group_by(ResponseId) %>% 
+  group_modify(~ {
+    while (nrow(.x) < 10) {
+      max_step_row <- .x %>% filter(step == max(step))
+      .x <- bind_rows(.x, max_step_row %>% mutate(step = max(step) + 1))
+    }
+    return(.x)
+  }) %>% ungroup()
+
+Ranking_per_Step_remaining <- Ranking_per_Step_remaining %>% group_by(ResponseId) %>% 
+  group_modify(~ {
+    while (nrow(.x) < 8) {
+      max_step_row <- .x %>% filter(step == max(step))
+      .x <- bind_rows(.x, max_step_row %>% mutate(step = max(step) + 1))
+    }
+    return(.x)
+  }) %>% ungroup()
+
+
+## Summary DFs
+summary_ranks_step_Pr1_Amt6 <- Ranking_per_Step_Pr1_Amt6 %>%
+  filter(step < 10) %>%
+  group_by(step) %>%
+  dplyr::summarise(
+    mean_Pr6_Amt1 = mean(Pr6_Amt1, na.rm = TRUE),
+    se_Pr6_Amt1 = sd(Pr6_Amt1, na.rm = TRUE) / sqrt(n()),
+
+    mean_Pr5_Amt2 = mean(Pr5_Amt2, na.rm = TRUE),
+    se_Pr5_Amt2 = sd(Pr5_Amt2, na.rm = TRUE) / sqrt(n()),
+    
+    mean_Pr4_Amt3 = mean(Pr4_Amt3, na.rm = TRUE),
+    se_Pr4_Amt3 = sd(Pr4_Amt3, na.rm = TRUE) / sqrt(n()),
+    
+    mean_Pr3_Amt4 = mean(Pr3_Amt4, na.rm = TRUE),
+    se_Pr3_Amt4 = sd(Pr3_Amt4, na.rm = TRUE) / sqrt(n()),
+    
+    mean_Pr2_Amt5 = mean(Pr2_Amt5, na.rm = TRUE),
+    se_Pr2_Amt5 = sd(Pr2_Amt5, na.rm = TRUE) / sqrt(n()),
+    
+    mean_Pr1_Amt6 = mean(Pr1_Amt6, na.rm = TRUE),
+    se_Pr1_Amt6 = sd(Pr1_Amt6, na.rm = TRUE) / sqrt(n()),
+    
+    .groups = "drop"
+  )
+
+summary_ranks_step_Pr6_Amt1 <- Ranking_per_Step_Pr6_Amt1 %>%
+  filter(step < 10) %>%
+  group_by(step) %>%
+  dplyr::summarise(
+    mean_Pr6_Amt1 = mean(Pr6_Amt1, na.rm = TRUE),
+    se_Pr6_Amt1 = sd(Pr6_Amt1, na.rm = TRUE) / sqrt(n()),
+
+    mean_Pr5_Amt2 = mean(Pr5_Amt2, na.rm = TRUE),
+    se_Pr5_Amt2 = sd(Pr5_Amt2, na.rm = TRUE) / sqrt(n()),
+    
+    mean_Pr4_Amt3 = mean(Pr4_Amt3, na.rm = TRUE),
+    se_Pr4_Amt3 = sd(Pr4_Amt3, na.rm = TRUE) / sqrt(n()),
+    
+    mean_Pr3_Amt4 = mean(Pr3_Amt4, na.rm = TRUE),
+    se_Pr3_Amt4 = sd(Pr3_Amt4, na.rm = TRUE) / sqrt(n()),
+    
+    mean_Pr2_Amt5 = mean(Pr2_Amt5, na.rm = TRUE),
+    se_Pr2_Amt5 = sd(Pr2_Amt5, na.rm = TRUE) / sqrt(n()),
+    
+    mean_Pr1_Amt6 = mean(Pr1_Amt6, na.rm = TRUE),
+    se_Pr1_Amt6 = sd(Pr1_Amt6, na.rm = TRUE) / sqrt(n()),
+    
+    .groups = "drop"
+  )
+
+summary_ranks_step_remaining <- Ranking_per_Step_remaining %>%
+  filter(step < 8) %>%
+  group_by(step) %>%
+  dplyr::summarise(
+    mean_Pr6_Amt1 = mean(Pr6_Amt1, na.rm = TRUE),
+    se_Pr6_Amt1 = sd(Pr6_Amt1, na.rm = TRUE) / sqrt(n()),
+
+    mean_Pr5_Amt2 = mean(Pr5_Amt2, na.rm = TRUE),
+    se_Pr5_Amt2 = sd(Pr5_Amt2, na.rm = TRUE) / sqrt(n()),
+    
+    mean_Pr4_Amt3 = mean(Pr4_Amt3, na.rm = TRUE),
+    se_Pr4_Amt3 = sd(Pr4_Amt3, na.rm = TRUE) / sqrt(n()),
+    
+    mean_Pr3_Amt4 = mean(Pr3_Amt4, na.rm = TRUE),
+    se_Pr3_Amt4 = sd(Pr3_Amt4, na.rm = TRUE) / sqrt(n()),
+    
+    mean_Pr2_Amt5 = mean(Pr2_Amt5, na.rm = TRUE),
+    se_Pr2_Amt5 = sd(Pr2_Amt5, na.rm = TRUE) / sqrt(n()),
+    
+    mean_Pr1_Amt6 = mean(Pr1_Amt6, na.rm = TRUE),
+    se_Pr1_Amt6 = sd(Pr1_Amt6, na.rm = TRUE) / sqrt(n()),
+    
+    .groups = "drop"
+  )
+
+## Long DFs
+summary_ranks_step_Pr1_Amt6_long <- summary_ranks_step_Pr1_Amt6 %>%
+  pivot_longer(
+    cols = -step,
+    names_to = c(".value", "label"),
+    names_pattern = "^(mean|se)_(.*)$"
+  ) %>%
+  rename(
+    mean_rank = mean,
+    mean_se = se
+  )
+
+summary_ranks_step_Pr6_Amt1_long <- summary_ranks_step_Pr6_Amt1 %>%
+  pivot_longer(
+    cols = -step,
+    names_to = c(".value", "label"),
+    names_pattern = "^(mean|se)_(.*)$"
+  ) %>%
+  rename(
+    mean_rank = mean,
+    mean_se = se
+  )
+
+summary_ranks_step_remaining_long <- summary_ranks_step_remaining %>%
+  pivot_longer(
+    cols = -step,
+    names_to = c(".value", "label"),
+    names_pattern = "^(mean|se)_(.*)$"
+  ) %>%
+  rename(
+    mean_rank = mean,
+    mean_se = se
+  )
+```
+
+
+```{r fig.width=10, fig.height=8}
+# Figure 10
+
+P_Bet_Est <- ggplot(summary_ranks_step_Pr6_Amt1_long, 
+                    aes(x = step, y = mean_rank, color = label)) +   
+  geom_line(size = 1) +
+  geom_point(shape = 21, size = 3, fill = "white") +
+  geom_errorbar(aes(ymin = mean_rank - mean_se, ymax = mean_rank + mean_se), 
+                width = 0.2, color = "black") +
+  geom_text_repel(
+    data = summary_ranks_step_Pr6_Amt1_long |>
+      dplyr::group_by(label) |>
+      dplyr::filter(step == max(step)),
+    aes(label = label),
+    nudge_x = 0.2,
+    hjust = 0,
+    direction = "y",
+    segment.color = NA,
+    size = 3.5,
+    show.legend = FALSE
+  ) +
+  scale_color_manual(values = bet_colors) +
+  scale_x_continuous(
+    limits = c(0, 5.8),
+    breaks = 0:5,
+    labels = c("Initial", "1", "2", "3", "4", "5")
+  ) +
+  scale_y_reverse(limits = c(6, 1), breaks = 1:6) +  
+  labs(
+    x = "**Ranking Step**",
+    y = "**Mean Rank**",
+    title = "**'P-Bet' Ranking Profile**<br><i>Estimation Ranking</i>"
+  ) +
+  theme(
+    panel.background = element_rect(fill = "white", color = NA),
+    plot.background = element_rect(fill = "white", color = NA),
+    panel.grid = element_blank(),
+    axis.line = element_line(color = "black"),
+    legend.position = "none",
+    plot.title = element_markdown(hjust = 0.5, size = 14),
+    axis.title.x = element_markdown(face = "bold", size = 11),
+    axis.title.y = element_markdown(face = "bold", size = 11),
+    axis.text.x = element_text(size = 11),
+    axis.text.y = element_text(size = 11)
+  ) +
+  coord_fixed()
+
+P_Bet_Est
+
+
+S_Bet_Est <- ggplot(summary_ranks_step_Pr1_Amt6_long, 
+                    aes(x = step, y = mean_rank, color = label)) +   
+  geom_line(size = 1) +
+  geom_point(shape = 21, size = 3, fill = "white") +
+  geom_errorbar(aes(ymin = mean_rank - mean_se, ymax = mean_rank + mean_se), 
+                width = 0.2, color = "black") +
+  geom_text_repel(
+    data = summary_ranks_step_Pr6_Amt1_long |>
+      dplyr::group_by(label) |>
+      dplyr::filter(step == max(step)),
+    aes(label = label),
+    nudge_x = 0.2,
+    hjust = 0,
+    direction = "y",
+    segment.color = NA,
+    size = 3.5,
+    show.legend = FALSE
+  ) +
+  scale_color_manual(values = bet_colors) +
+  scale_x_continuous(
+    limits = c(0, 5.8),
+    breaks = 0:5,
+    labels = c("Initial", "1", "2", "3", "4", "5")
+  ) +
+  scale_y_reverse(limits = c(6, 1), breaks = 1:6) +  
+  labs(
+    x = "**Ranking Step**",
+    y = "**Mean Rank**",
+    title = "**'$-Bet' Ranking Profile**<br><i>Estimation Ranking</i>"
+  ) +
+  theme(
+    panel.background = element_rect(fill = "white", color = NA),
+    plot.background = element_rect(fill = "white", color = NA),
+    panel.grid = element_blank(),
+    axis.line = element_line(color = "black"),
+    legend.position = "none",
+    plot.title = element_markdown(hjust = 0.5, size = 14),
+    axis.title.x = element_markdown(face = "bold", size = 11),
+    axis.title.y = element_markdown(face = "bold", size = 11),
+    axis.text.x = element_text(size = 11),
+    axis.text.y = element_text(size = 11)
+  ) +
+  coord_fixed()
+
+S_Bet_Est
+
+
+```
+
+### Distribution of Drag Count by item
+
+The following set of histograms illustrates the number of times each item is touched.
+
+```{r fig.width=11.5, fig.height=15}
+
+drag_drop_counts_Prefer1 <- drag_and_drop_count_Prefer1_long %>%
+  count(item.f,N) %>%
+  group_by(item.f)%>%
+  mutate(percentage = n / sum(n) * 100,
+         condition="Amount")%>%
+  ungroup()
+
+
+ggplot(drag_drop_counts_Prefer1, aes(x = factor(N), y = n)) +
+  geom_bar(
+    stat = "identity",
+    color = "black"
+  ) +
+  geom_text(
+    aes(
+      label = paste0(n, " (", round(percentage, 1), "%)")
+    ),
+    vjust = -0.5,
+    size = 5,
+    fontface="bold") +
+  labs(
+    title = "Drag Count by item and Quiz Condition",
+    x = "Drag Count",
+    y = "Frequency"
+  ) +
+  theme_minimal() +
+  theme(
+    strip.text = element_text(size = 12, face = "bold"),  # Increased size and bold text
+    plot.title = element_text(hjust = 0.5),
+    axis.title = element_text(size = 12),  # Adjust axis titles size if needed
+    axis.text = element_text(size = 10)    # Adjust axis labels size if needed
+  ) +
+  facet_wrap(~ item.f,ncol=2) +
+  ylim(0, 150)
+
+```
+
+### Distribution of Drag Order by item
+
+
+```{r fig.width=11.5, fig.height=15}
+
+touch_order_pref1 <- touch_order_analysis.long_pref1 %>%
+  count(item.f,order,condition) %>%
+  group_by(item.f)%>%
+  mutate(percentage = n / sum(n) * 100)%>%
+  ungroup()
+
+ggplot(touch_order_pref1, aes(x = factor(order), y = n)) +
+  geom_bar(
+    stat = "identity",
+    color = "black"
+  ) +
+  geom_text(
+    aes(
+      label = paste0(n, " (", round(percentage, 1), "%)")
+    ),
+    vjust = -0.5,
+    size = 5,
+    fontface="bold"
+  ) +
+  labs(
+    title = "Drag Order by item and Condition",
+    x = "Drag Order",
+    y = "Frequency"
+  ) +
+  theme_minimal() +
+  theme(
+    strip.text = element_text(size = 12, face = "bold"),  # Facet label adjustments
+    plot.title = element_text(hjust = 0.5, face = "bold"),
+    axis.title = element_text(size = 12),
+    axis.text = element_text(size = 10)
+  ) +
+  facet_wrap(~ item.f ,ncol = 2) +
+  ylim(0, 100)
+
+```
+
+
+### Distribution of Drag Distance
+
+
+```{r fig.width=10, fig.height=5}
+
+summary_stats <- Distance_pref1.cleanup.df %>%
+  group_by(item.f) %>%
+  dplyr::summarize(
+    mean_distance = mean(distance, na.rm = TRUE),
+    median_distance = median(distance, na.rm = TRUE)
+  )
+
+Distance_pref1.cleanup.df$item.f<- factor(Distance_pref2.cleanup.df$item.f, levels = rev(c(  "Pr6_Amt1","Pr5_Amt2", "Pr4_Amt3","Pr3_Amt4", "Pr2_Amt5","Pr1_Amt6")), ordered = TRUE)
+
+
+
+ggplot(Distance_pref1.cleanup.df ,
+       aes(x = -distance, fill = item.f)) +
+  geom_histogram(binwidth = 1, alpha = 0.3, position = "identity") +
+  labs(
+    title = "Distribution of Drag Distance - pref1 Task",
+    x = "Distance",
+    y = "Count",
+    fill = "item"
+  ) +
+  theme_minimal()+
+  facet_grid(~item.f)+
+  xlim(6,-6)+
+    scale_fill_manual(values = bet_colors)
+
+
+```
+
+
+## Descriptives - Validation Preference Task
+
+```{r}
+
+rank_data2 <- dat %>%
+  select(
+    `49` = rank_pref2_49,
+    `50` = rank_pref2_50,
+    `64` = rank_pref2_64,
+    `65` = rank_pref2_65,
+    `67` = rank_pref2_67,
+    `68` = rank_pref2_68
+  ) %>%
+  pivot_longer(
+    everything(),
+    names_to = "item_moved",
+    values_to = "Subj_rank"
+  ) %>%
+  mutate(
+    item_moved = as.integer(item_moved),
+    item_label = case_when(
+      item_moved == 49 ~ "Pr6_Amt1",
+      item_moved == 50 ~ "Pr5_Amt2",
+      item_moved == 64 ~ "Pr4_Amt3",
+      item_moved == 65 ~ "Pr3_Amt4",
+      item_moved == 67 ~ "Pr2_Amt5",
+      item_moved == 68 ~ "Pr1_Amt6"
+    ),
+    item_label = factor(item_label, levels = c("Pr6_Amt1", "Pr5_Amt2", "Pr4_Amt3", "Pr3_Amt4", "Pr2_Amt5", "Pr1_Amt6"))
+  )
+
+
+ggplot(rank_data2, aes(x = item_label, y = Subj_rank)) +  # reverse coded so 6 = top rank
+  geom_violin(trim = FALSE, fill = "lightblue", color = "darkblue", alpha = 0.5) +
+  geom_jitter(width = 0.15, height = 0, alpha = 0.6, size = 1.5, color = "black") +
+  stat_summary(fun = mean, geom = "point", shape = 21, size = 3, fill = "red", color = "red") +
+  labs(
+    title = "Distribution of pref2 Ranks by Item",
+    x = "Item",
+    y = "Rank"
+  ) +
+  scale_y_continuous(breaks = 1:6, limits = c(1, 6)) +
+  theme_minimal() +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+rank_data2 %>%
+  group_by(item_label) %>%
+  summarize(mean_rank = mean(Subj_rank),   # 1 = most preferred
+            sd_rank   = sd(Subj_rank))
+
+
+```
+
+**What's the distribution of final ranks?**
+
+```{r}
+
+# Step 1: Define the mapping
+id_to_label <- c(
+  "49" = "Pr6_Amt1",
+  "50" = "Pr5_Amt2",
+  "64" = "Pr4_Amt3",
+  "65" = "Pr3_Amt4",
+  "67" = "Pr2_Amt5",
+  "68" = "Pr1_Amt6"
+)
+
+# Step 2: Select relevant columns and count number of 1s
+rank_counts <- dat %>%
+  select(starts_with("rank_pref2_")) %>%
+  summarise(across(everything(), ~ sum(. == 1, na.rm = TRUE))) %>%
+  pivot_longer(cols = everything(), names_to = "column", values_to = "n_order_1") %>%
+  mutate(
+    id = sub("rank_pref2_", "", column),
+    item.f = id_to_label[id]
+  ) %>%
+  filter(!is.na(item.f))  # Only keep mapped items
+
+
+# Step 3: Plot
+ggplot(rank_counts, aes(x = item.f, y = n_order_1, fill = item.f)) +
+  geom_col() +
+  scale_fill_manual(values = bet_colors) +
+  labs(
+    title = "Count of Participants ranking the\nItems on first Position",
+    x = "Item",
+    y = "Count (Rank = 1)"
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    plot.title = element_text(face = "bold", hjust = 0.5),
+    legend.position = "none"
+  )
+
+```
+
+**How many people touched which lottery first?**
+
+```{r}
+
+order1_counts <- touch_order_analysis.long_pref2 %>%
+  filter(order == 1) %>%            # Keep only rows where order == 1
+  count(item.f, name = "n_order_1") # Count how many times each item.f appears
+
+# Plot
+ggplot(order1_counts, aes(x = item.f, y = n_order_1, fill = item.f)) +
+  geom_col() +
+  scale_fill_manual(values = bet_colors) +
+  labs(
+    title = "Count of Participants touching\neach Item first",
+    x = "Item",
+    y = "Count (Order = 1)"
+  ) +
+  theme_minimal() +
+  theme(
+    axis.text.x = element_text(angle = 45, hjust = 1),
+    plot.title = element_text(face = "bold", hjust = 0.5),
+    legend.position = "none"
+  )
+
+```
+
+**How do the ranking Profiles for these people look like?**
+
+```{r fig.width=10, fig.height=8}
+
+# Only consider participants in the same "category", i.e., who arrived at the same final ranking. Let's look at the ones who ranked the highest amount/probability highest
+
+# Only consider participants who ranked the highest Amount first
+selected_ids_Pr1_Amt6 <- dat %>%
+  filter(rank_pref2_68 == 1) %>%
+  pull(ResponseId)
+
+# Only consider participants who ranked the highest Probability first
+selected_ids_Pr6_Amt1 <- dat %>%
+  filter(rank_pref2_49 == 1) %>%
+  pull(ResponseId)
+
+# Remaining IDs
+excluded_ids <- union(selected_ids_Pr1_Amt6, selected_ids_Pr6_Amt1)
+remaining_ids <- dat %>%
+  filter(!ResponseId %in% excluded_ids) %>%
+  pull(ResponseId)
+
+
+# Create Distance_Prefer2
+Distance_Prefer2<-RankProcess_Prefer2 %>%
+  group_by(ResponseId)%>%
+  mutate(
+    # Split the string into parts based on commas
+    parts = str_split(order, ",")
+  ) %>%
+  mutate(
+    Rank1 = sapply(parts, function(x) x[1]),  # Extract before 1st comma
+    Rank2 = sapply(parts, function(x) x[2]),  # Extract before 2nd comma
+    Rank3 = sapply(parts, function(x) x[3]),  # Extract before 3rd comma
+    Rank4 = sapply(parts, function(x) x[4]),  # Extract before 4th comma
+    Rank5 = sapply(parts, function(x) x[5]),  # Extract before 5th comma
+    Rank6 = sapply(parts, function(x) ifelse(length(x) > 5, x[6], NA))  # Extract after 5th comma
+  ) %>%
+  select(-parts)
+
+items_Prefer2 <- c("49", "50", "64", "65", "67", "68")
+for (item in items_Prefer2) {
+  Distance_Prefer2[[paste0("current_", item)]] <- NA_integer_
+}
+
+Distance_Prefer2 <- Distance_Prefer2 %>%
+  rowwise() %>%
+  mutate(
+    across(
+      starts_with("current_"),
+      ~ {
+        item_number <- str_remove(cur_column(), "current_")  # Extract the item number
+        case_when(
+          Rank1 == item_number ~ 1,
+          Rank2 == item_number ~ 2,
+          Rank3 == item_number ~ 3,
+          Rank4 == item_number ~ 4,
+          Rank5 == item_number ~ 5,
+          Rank6 == item_number ~ 6,
+          TRUE ~ 1 
+        )
+      }
+    )
+  ) %>%
+  ungroup()
+
+for (item in items_Prefer2) {
+  Distance_Prefer2[[paste0("last_", item)]] <- lag(Distance_Prefer2[[paste0("current_", item)]])
+}
+
+Distance_Prefer2<-Distance_Prefer2%>%
+  group_by(ResponseId)%>%
+  rowwise() %>%
+  mutate(
+    current_item_moved = get(paste0("current_", item_moved)),  # Get the rank of the moved item from current columns
+    last_item_moved = get(paste0("last_", item_moved)),        # Get the rank of the moved item from last columns
+    # Determine the movement direction; we should not see any "no_change"
+    move_direction = case_when(
+      is.na(last_item_moved) ~ "no_change",  
+      current_item_moved < last_item_moved ~ "up",
+      current_item_moved > last_item_moved ~ "down",
+      TRUE ~ "no_change"
+    )
+  ) %>%
+  ungroup()
+
+
+# Filter Distance_Prefer2 for those ResponseIds
+Ranking_per_Step_Pr1_Amt6 <- Distance_Prefer2 %>%
+  filter(ResponseId %in% selected_ids_Pr1_Amt6)
+
+Ranking_per_Step_Pr6_Amt1 <- Distance_Prefer2 %>%
+  filter(ResponseId %in% selected_ids_Pr6_Amt1)
+
+Ranking_per_Step_remaining <- Distance_Prefer2 %>%
+  filter(ResponseId %in% remaining_ids)
+
+
+## Create new R columns
+# Initialize R columns
+Ranking_per_Step_Pr1_Amt6 <- Ranking_per_Step_Pr1_Amt6 %>% 
+  mutate(Pr1_Amt6 = NA, Pr2_Amt5 = NA, Pr3_Amt4 = NA, Pr4_Amt3 = NA, Pr5_Amt2 = NA, Pr6_Amt1 = NA)
+
+Ranking_per_Step_Pr6_Amt1 <- Ranking_per_Step_Pr6_Amt1 %>% 
+  mutate(Pr1_Amt6 = NA, Pr2_Amt5 = NA, Pr3_Amt4 = NA, Pr4_Amt3 = NA, Pr5_Amt2 = NA, Pr6_Amt1 = NA)
+
+Ranking_per_Step_remaining <- Ranking_per_Step_remaining %>% 
+  mutate(Pr1_Amt6 = NA, Pr2_Amt5 = NA, Pr3_Amt4 = NA, Pr4_Amt3 = NA, Pr5_Amt2 = NA, Pr6_Amt1 = NA)
+
+# Function to fill R columns
+fill_R_columns <- function(order_string, target_value) {
+  order_string <- gsub("[[:space:][:cntrl:]]", "", order_string)  # Clean spaces and newlines
+  order_numbers <- strsplit(order_string, ",")[[1]]
+  position_of_value <- which(order_numbers == as.character(target_value))
+  
+  if (length(position_of_value) == 0) {
+    return(NA)
+  } else if (position_of_value == 1) {
+    return(1)
+  } else {
+    return(position_of_value)
+  }
+}
+
+# Apply function to fill R columns
+Ranking_per_Step_Pr1_Amt6 <- Ranking_per_Step_Pr1_Amt6 %>% 
+  mutate(
+    Pr6_Amt1 = sapply(order, fill_R_columns, target_value = 49),
+    Pr5_Amt2 = sapply(order, fill_R_columns, target_value = 50),
+    Pr4_Amt3 = sapply(order, fill_R_columns, target_value = 64),
+    Pr3_Amt4 = sapply(order, fill_R_columns, target_value = 65),
+    Pr2_Amt5 = sapply(order, fill_R_columns, target_value = 67),
+    Pr1_Amt6 = sapply(order, fill_R_columns, target_value = 68),
+  )
+
+Ranking_per_Step_Pr6_Amt1 <- Ranking_per_Step_Pr6_Amt1 %>% 
+  mutate(
+    Pr6_Amt1 = sapply(order, fill_R_columns, target_value = 49),
+    Pr5_Amt2 = sapply(order, fill_R_columns, target_value = 50),
+    Pr4_Amt3 = sapply(order, fill_R_columns, target_value = 64),
+    Pr3_Amt4 = sapply(order, fill_R_columns, target_value = 65),
+    Pr2_Amt5 = sapply(order, fill_R_columns, target_value = 67),
+    Pr1_Amt6 = sapply(order, fill_R_columns, target_value = 68),
+  )
+
+Ranking_per_Step_remaining <- Ranking_per_Step_remaining %>% 
+  mutate(
+    Pr6_Amt1 = sapply(order, fill_R_columns, target_value = 49),
+    Pr5_Amt2 = sapply(order, fill_R_columns, target_value = 50),
+    Pr4_Amt3 = sapply(order, fill_R_columns, target_value = 64),
+    Pr3_Amt4 = sapply(order, fill_R_columns, target_value = 65),
+    Pr2_Amt5 = sapply(order, fill_R_columns, target_value = 67),
+    Pr1_Amt6 = sapply(order, fill_R_columns, target_value = 68),
+  )
+
+
+
+
+# Ensure at least 9 rows per ResponseId
+Ranking_per_Step_Pr1_Amt6 <- Ranking_per_Step_Pr1_Amt6 %>% group_by(ResponseId) %>% 
+  group_modify(~ {
+    while (nrow(.x) < 10) {
+      max_step_row <- .x %>% filter(step == max(step))
+      .x <- bind_rows(.x, max_step_row %>% mutate(step = max(step) + 1))
+    }
+    return(.x)
+  }) %>% ungroup()
+
+Ranking_per_Step_Pr6_Amt1 <- Ranking_per_Step_Pr6_Amt1 %>% group_by(ResponseId) %>% 
+  group_modify(~ {
+    while (nrow(.x) < 10) {
+      max_step_row <- .x %>% filter(step == max(step))
+      .x <- bind_rows(.x, max_step_row %>% mutate(step = max(step) + 1))
+    }
+    return(.x)
+  }) %>% ungroup()
+
+Ranking_per_Step_remaining <- Ranking_per_Step_remaining %>% group_by(ResponseId) %>% 
+  group_modify(~ {
+    while (nrow(.x) < 8) {
+      max_step_row <- .x %>% filter(step == max(step))
+      .x <- bind_rows(.x, max_step_row %>% mutate(step = max(step) + 1))
+    }
+    return(.x)
+  }) %>% ungroup()
+
+
+## Summary DFs
+summary_ranks_step_Pr1_Amt6 <- Ranking_per_Step_Pr1_Amt6 %>%
+  filter(step < 10) %>%
+  group_by(step) %>%
+  dplyr::summarise(
+    mean_Pr6_Amt1 = mean(Pr6_Amt1, na.rm = TRUE),
+    se_Pr6_Amt1 = sd(Pr6_Amt1, na.rm = TRUE) / sqrt(n()),
+
+    mean_Pr5_Amt2 = mean(Pr5_Amt2, na.rm = TRUE),
+    se_Pr5_Amt2 = sd(Pr5_Amt2, na.rm = TRUE) / sqrt(n()),
+    
+    mean_Pr4_Amt3 = mean(Pr4_Amt3, na.rm = TRUE),
+    se_Pr4_Amt3 = sd(Pr4_Amt3, na.rm = TRUE) / sqrt(n()),
+    
+    mean_Pr3_Amt4 = mean(Pr3_Amt4, na.rm = TRUE),
+    se_Pr3_Amt4 = sd(Pr3_Amt4, na.rm = TRUE) / sqrt(n()),
+    
+    mean_Pr2_Amt5 = mean(Pr2_Amt5, na.rm = TRUE),
+    se_Pr2_Amt5 = sd(Pr2_Amt5, na.rm = TRUE) / sqrt(n()),
+    
+    mean_Pr1_Amt6 = mean(Pr1_Amt6, na.rm = TRUE),
+    se_Pr1_Amt6 = sd(Pr1_Amt6, na.rm = TRUE) / sqrt(n()),
+    
+    .groups = "drop"
+  )
+
+summary_ranks_step_Pr6_Amt1 <- Ranking_per_Step_Pr6_Amt1 %>%
+  filter(step < 10) %>%
+  group_by(step) %>%
+  dplyr::summarise(
+    mean_Pr6_Amt1 = mean(Pr6_Amt1, na.rm = TRUE),
+    se_Pr6_Amt1 = sd(Pr6_Amt1, na.rm = TRUE) / sqrt(n()),
+
+    mean_Pr5_Amt2 = mean(Pr5_Amt2, na.rm = TRUE),
+    se_Pr5_Amt2 = sd(Pr5_Amt2, na.rm = TRUE) / sqrt(n()),
+    
+    mean_Pr4_Amt3 = mean(Pr4_Amt3, na.rm = TRUE),
+    se_Pr4_Amt3 = sd(Pr4_Amt3, na.rm = TRUE) / sqrt(n()),
+    
+    mean_Pr3_Amt4 = mean(Pr3_Amt4, na.rm = TRUE),
+    se_Pr3_Amt4 = sd(Pr3_Amt4, na.rm = TRUE) / sqrt(n()),
+    
+    mean_Pr2_Amt5 = mean(Pr2_Amt5, na.rm = TRUE),
+    se_Pr2_Amt5 = sd(Pr2_Amt5, na.rm = TRUE) / sqrt(n()),
+    
+    mean_Pr1_Amt6 = mean(Pr1_Amt6, na.rm = TRUE),
+    se_Pr1_Amt6 = sd(Pr1_Amt6, na.rm = TRUE) / sqrt(n()),
+    
+    .groups = "drop"
+  )
+
+summary_ranks_step_remaining <- Ranking_per_Step_remaining %>%
+  filter(step < 8) %>%
+  group_by(step) %>%
+  dplyr::summarise(
+    mean_Pr6_Amt1 = mean(Pr6_Amt1, na.rm = TRUE),
+    se_Pr6_Amt1 = sd(Pr6_Amt1, na.rm = TRUE) / sqrt(n()),
+
+    mean_Pr5_Amt2 = mean(Pr5_Amt2, na.rm = TRUE),
+    se_Pr5_Amt2 = sd(Pr5_Amt2, na.rm = TRUE) / sqrt(n()),
+    
+    mean_Pr4_Amt3 = mean(Pr4_Amt3, na.rm = TRUE),
+    se_Pr4_Amt3 = sd(Pr4_Amt3, na.rm = TRUE) / sqrt(n()),
+    
+    mean_Pr3_Amt4 = mean(Pr3_Amt4, na.rm = TRUE),
+    se_Pr3_Amt4 = sd(Pr3_Amt4, na.rm = TRUE) / sqrt(n()),
+    
+    mean_Pr2_Amt5 = mean(Pr2_Amt5, na.rm = TRUE),
+    se_Pr2_Amt5 = sd(Pr2_Amt5, na.rm = TRUE) / sqrt(n()),
+    
+    mean_Pr1_Amt6 = mean(Pr1_Amt6, na.rm = TRUE),
+    se_Pr1_Amt6 = sd(Pr1_Amt6, na.rm = TRUE) / sqrt(n()),
+    
+    .groups = "drop"
+  )
+
+## Long DFs
+summary_ranks_step_Pr1_Amt6_long <- summary_ranks_step_Pr1_Amt6 %>%
+  pivot_longer(
+    cols = -step,
+    names_to = c(".value", "label"),
+    names_pattern = "^(mean|se)_(.*)$"
+  ) %>%
+  rename(
+    mean_rank = mean,
+    mean_se = se
+  )
+
+summary_ranks_step_Pr6_Amt1_long <- summary_ranks_step_Pr6_Amt1 %>%
+  pivot_longer(
+    cols = -step,
+    names_to = c(".value", "label"),
+    names_pattern = "^(mean|se)_(.*)$"
+  ) %>%
+  rename(
+    mean_rank = mean,
+    mean_se = se
+  )
+
+summary_ranks_step_remaining_long <- summary_ranks_step_remaining %>%
+  pivot_longer(
+    cols = -step,
+    names_to = c(".value", "label"),
+    names_pattern = "^(mean|se)_(.*)$"
+  ) %>%
+  rename(
+    mean_rank = mean,
+    mean_se = se
+  )
+
+# Shapes
+bet_shapes <-  c("Pr6_Amt1" = 21, "Pr5_Amt2" = 22, "Pr4_Amt3" = 23, "Pr3_Amt4" = 24, "Pr2_Amt5" = 25, "Pr1_Amt6" = 11)
+
+# Create plot
+S_Bet_Profile <- ggplot(summary_ranks_step_Pr1_Amt6_long, 
+                        aes(x = step, y = mean_rank)) +   
+  geom_line(aes(color = label), size = 1) +
+  geom_point(aes(fill = label, shape = label), size = 3) +
+  geom_errorbar(aes(ymin = mean_rank - mean_se, ymax = mean_rank + mean_se), 
+                width = 0.2, color = "black") +
+  scale_color_manual(values = bet_colors) +
+  scale_fill_manual(values = bet_colors) +
+  scale_shape_manual(values = bet_shapes) +
+  scale_x_continuous(breaks = 0:9) +
+  scale_y_continuous(limits = c(1, 6), breaks = 1:6) +  # 👈 Fixed y-axis
+  labs(x = "Ranking Step", y = "Mean Rank", 
+       title = "Mean of Ranks by Step - $-Bet Profile", 
+       color = "Label", shape = "Label", fill = "Label") +
+  theme_minimal() +
+  theme(legend.position = "bottom", 
+        plot.title = element_text(hjust = 0.5))
+
+
+P_Bet_Profile <- ggplot(summary_ranks_step_Pr6_Amt1_long, 
+                        aes(x = step, y = mean_rank)) +   
+  geom_line(aes(color = label), size = 1) +
+  geom_point(aes(fill = label, shape = label), size = 3) +
+  geom_errorbar(aes(ymin = mean_rank - mean_se, ymax = mean_rank + mean_se), 
+                width = 0.2, color = "black") +
+  scale_color_manual(values = bet_colors) +
+  scale_fill_manual(values = bet_colors) +
+  scale_shape_manual(values = bet_shapes) +
+  scale_x_continuous(breaks = 0:9) +
+  scale_y_continuous(limits = c(1, 6), breaks = 1:6) +  # Fixed y-axis
+  labs(x = "Ranking Step", y = "Mean Rank", 
+       title = "Mean of Ranks by Step - P-Bet Profile", 
+       color = "Label", shape = "Label", fill = "Label") +
+  theme_minimal() +
+  theme(legend.position = "bottom", 
+        plot.title = element_text(hjust = 0.5))
+
+
+remaining_Profile <- ggplot(summary_ranks_step_remaining_long, 
+                        aes(x = step, y = mean_rank)) +   
+  geom_line(aes(color = label), size = 1) +
+  geom_point(aes(fill = label, shape = label), size = 3) +
+  geom_errorbar(aes(ymin = mean_rank - mean_se, ymax = mean_rank + mean_se), 
+                width = 0.2, color = "black") +
+  scale_color_manual(values = bet_colors) +
+  scale_fill_manual(values = bet_colors) +
+  scale_shape_manual(values = bet_shapes) +
+  scale_x_continuous(breaks = 0:9) +
+  scale_y_continuous(limits = c(1, 6), breaks = 1:6) +  # 👈 Fixed y-axis
+  labs(x = "Ranking Step", y = "Mean Rank", 
+       title = "Mean of Ranks by Step - Unclear Profile", 
+       color = "Label", shape = "Label", fill = "Label") +
+  theme_minimal() +
+  theme(legend.position = "bottom", 
+        plot.title = element_text(hjust = 0.5))
+
+
+# Suppress individual legends
+S_Bet_Profile <- S_Bet_Profile + theme(legend.position = "bottom")
+P_Bet_Profile <- P_Bet_Profile + theme(legend.position = "bottom")
+
+# Combine the plots with shared legend
+combined_plot <- S_Bet_Profile + P_Bet_Profile +
+  plot_layout(guides = "collect") & 
+  theme(legend.position = "bottom")
+
+# Display combined plot
+combined_plot
+remaining_Profile
+
+```
+
+### Distribution of Drag Count by item
+
+The following set of histograms illustrates the number of times each item is touched.
+
+```{r fig.width=11.5, fig.height=15}
+
+drag_drop_counts_Prefer2 <- drag_and_drop_count_Prefer2_long %>%
+  count(item.f,N) %>%
+  group_by(item.f)%>%
+  mutate(percentage = n / sum(n) * 100,
+         condition="Amount")%>%
+  ungroup()
+
+
+ggplot(drag_drop_counts_Prefer2, aes(x = factor(N), y = n)) +
+  geom_bar(
+    stat = "identity",
+    color = "black"
+  ) +
+  geom_text(
+    aes(
+      label = paste0(n, " (", round(percentage, 1), "%)")
+    ),
+    vjust = -0.5,
+    size = 5,
+    fontface="bold") +
+  labs(
+    title = "Drag Count by item and Quiz Condition",
+    x = "Drag Count",
+    y = "Frequency"
+  ) +
+  theme_minimal() +
+  theme(
+    strip.text = element_text(size = 12, face = "bold"),  # Increased size and bold text
+    plot.title = element_text(hjust = 0.5),
+    axis.title = element_text(size = 12),  # Adjust axis titles size if needed
+    axis.text = element_text(size = 10)    # Adjust axis labels size if needed
+  ) +
+  facet_wrap(~ item.f,ncol=2) +
+  ylim(0, 150)
+
+```
+
+### Distribution of Drag Order by item
+
+
+```{r fig.width=11.5, fig.height=15}
+
+touch_order_pref2 <- touch_order_analysis.long_pref2 %>%
+  count(item.f,order,condition) %>%
+  group_by(item.f)%>%
+  mutate(percentage = n / sum(n) * 100)%>%
+  ungroup()
+
+ggplot(touch_order_pref2, aes(x = factor(order), y = n)) +
+  geom_bar(
+    stat = "identity",
+    color = "black"
+  ) +
+  geom_text(
+    aes(
+      label = paste0(n, " (", round(percentage, 1), "%)")
+    ),
+    vjust = -0.5,
+    size = 5,
+    fontface="bold"
+  ) +
+  labs(
+    title = "Drag Order by item and Condition",
+    x = "Drag Order",
+    y = "Frequency"
+  ) +
+  theme_minimal() +
+  theme(
+    strip.text = element_text(size = 12, face = "bold"),  # Facet label adjustments
+    plot.title = element_text(hjust = 0.5, face = "bold"),
+    axis.title = element_text(size = 12),
+    axis.text = element_text(size = 10)
+  ) +
+  facet_wrap(~ item.f ,ncol = 2) +
+  ylim(0, 100)
+
+```
+
+### Distribution of Drag Distance
+
+
+```{r fig.width=10, fig.height=5}
+
+summary_stats <- Distance_pref2.cleanup.df %>%
+  group_by(item.f) %>%
+  dplyr::summarize(
+    mean_distance = mean(distance, na.rm = TRUE),
+    median_distance = median(distance, na.rm = TRUE)
+  )
+
+Distance_pref2.cleanup.df$item.f<- factor(Distance_pref2.cleanup.df$item.f, levels = rev(c(  "Pr6_Amt1","Pr5_Amt2", "Pr4_Amt3","Pr3_Amt4", "Pr2_Amt5","Pr1_Amt6")), ordered = TRUE)
+
+
+
+ggplot(Distance_pref2.cleanup.df ,
+       aes(x = -distance, fill = item.f)) +
+  geom_histogram(binwidth = 1, alpha = 0.3, position = "identity") +
+  labs(
+    title = "Distribution of Drag Distance - pref2 Task",
+    x = "Distance",
+    y = "Count",
+    fill = "item"
+  ) +
+  theme_minimal()+
+  facet_grid(~item.f)+
+  xlim(6,-6)+
+    scale_fill_manual(values = bet_colors)
+
+
+```
+
+
+# Predict Validation Ranking Task  
+
+```{r}
+
+Vald_Task_Tau<-master_df %>%
+  mutate(
+    amount_rank = case_when(
+      bet_label == "Pr6_Amt1" ~ 1,
+      bet_label == "Pr5_Amt2" ~ 2,
+      bet_label == "Pr4_Amt3" ~ 3,
+      bet_label == "Pr3_Amt4" ~ 4,
+      bet_label == "Pr2_Amt5" ~ 5,
+      bet_label == "Pr1_Amt6" ~ 6
+    )
+  )%>%
+  group_by(ResponseId) %>%
+  summarise(
+    Tau.amt_set1 = cor(set1_rank, amount_rank, method = "kendall"),
+    .groups = "drop"
+  )
+
+```
+
+* Descriptive of choices and ranking process over time
+
+```{r fig.width=12, fig.height=12}
+Ranking_Steps <- Distance_Prefer2
+Ranking_Steps <- Ranking_Steps %>%
+  left_join(Vald_Task_Tau %>% select(ResponseId, Tau.amt_set1), by = "ResponseId")
+
+## Create new R columns
+# Initialize R columns
+Ranking_Steps <- Ranking_Steps %>% 
+  mutate(Pr1_Amt6 = NA, Pr2_Amt5 = NA, Pr3_Amt4 = NA, Pr4_Amt3 = NA, Pr5_Amt2 = NA, Pr6_Amt1 = NA)
+
+# Function to fill R columns
+fill_R_columns <- function(order_string, target_value) {
+  order_string <- gsub("[[:space:][:cntrl:]]", "", order_string)  # Clean spaces and newlines
+  order_numbers <- strsplit(order_string, ",")[[1]]
+  position_of_value <- which(order_numbers == as.character(target_value))
+  
+  if (length(position_of_value) == 0) {
+    return(NA)
+  } else if (position_of_value == 1) {
+    return(1)
+  } else {
+    return(position_of_value)
+  }
+}
+
+Ranking_Steps <- Ranking_Steps %>% 
+  mutate(
+    Pr6_Amt1 = sapply(order, fill_R_columns, target_value = 49),
+    Pr5_Amt2 = sapply(order, fill_R_columns, target_value = 50),
+    Pr4_Amt3 = sapply(order, fill_R_columns, target_value = 64),
+    Pr3_Amt4 = sapply(order, fill_R_columns, target_value = 65),
+    Pr2_Amt5 = sapply(order, fill_R_columns, target_value = 67),
+    Pr1_Amt6 = sapply(order, fill_R_columns, target_value = 68),
+  )
+
+
+# Ensure at least 9 rows per ResponseId
+Ranking_Steps <- Ranking_Steps %>% group_by(ResponseId) %>% 
+  group_modify(~ {
+    while (nrow(.x) < 10) {
+      max_step_row <- .x %>% filter(step == max(step))
+      .x <- bind_rows(.x, max_step_row %>% mutate(step = max(step) + 1))
+    }
+    return(.x)
+  }) %>% ungroup()
+
+
+
+## Summary DFs
+summary_ranks_step_split_by_tau <- Ranking_Steps %>%
+  filter(step < 10) %>%
+  group_by(step, Tau.amt_set1) %>%
+  summarise(
+    mean_Pr6_Amt1 = mean(Pr6_Amt1, na.rm = TRUE),
+    se_Pr6_Amt1 = sd(Pr6_Amt1, na.rm = TRUE) / sqrt(n()),
+    
+    mean_Pr5_Amt2 = mean(Pr5_Amt2, na.rm = TRUE),
+    se_Pr5_Amt2 = sd(Pr5_Amt2, na.rm = TRUE) / sqrt(n()),
+    
+    mean_Pr4_Amt3 = mean(Pr4_Amt3, na.rm = TRUE),
+    se_Pr4_Amt3 = sd(Pr4_Amt3, na.rm = TRUE) / sqrt(n()),
+    
+    mean_Pr3_Amt4 = mean(Pr3_Amt4, na.rm = TRUE),
+    se_Pr3_Amt4 = sd(Pr3_Amt4, na.rm = TRUE) / sqrt(n()),
+    
+    mean_Pr2_Amt5 = mean(Pr2_Amt5, na.rm = TRUE),
+    se_Pr2_Amt5 = sd(Pr2_Amt5, na.rm = TRUE) / sqrt(n()),
+    
+    mean_Pr1_Amt6 = mean(Pr1_Amt6, na.rm = TRUE),
+    se_Pr1_Amt6 = sd(Pr1_Amt6, na.rm = TRUE) / sqrt(n()),
+    
+    .groups = "drop"
+  )
+
+## Long format
+summary_ranks_step_split_by_tau_long <- summary_ranks_step_split_by_tau %>%
+  pivot_longer(
+    cols = -c(step, Tau.amt_set1),
+    names_to = c(".value", "label"),
+    names_pattern = "^(mean|se)_(.*)$"
+  ) %>%
+  rename(
+    mean_rank = mean,
+    mean_se = se
+  )
+
+## Add N and reorder tau levels
+tau_counts <- Ranking_Steps %>%
+  distinct(ResponseId, Tau.amt_set1) %>%
+  count(Tau.amt_set1, name = "N")
+
+summary_ranks_step_split_by_tau_long <- summary_ranks_step_split_by_tau_long %>%
+  left_join(tau_counts, by = "Tau.amt_set1") %>%
+  mutate(
+    Tau.amt_set1 = factor(Tau.amt_set1, levels = sort(unique(Tau.amt_set1), decreasing = TRUE)),
+    facet_label = paste0("τ = ", Tau.amt_set1, " (N = ", N, ")"),
+    facet_label = factor(facet_label, levels = rev(unique(facet_label)))  # ✅ use rev()
+  )
+
+## Define shapes (you can define `bet_colors` separately)
+bet_shapes <- c(
+  "Pr6_Amt1" = 21, "Pr5_Amt2" = 22, "Pr4_Amt3" = 23,
+  "Pr3_Amt4" = 24, "Pr2_Amt5" = 25, "Pr1_Amt6" = 11
+)
+
+## Plot
+ggplot(summary_ranks_step_split_by_tau_long,
+       aes(x = step, y = mean_rank)) +
+  geom_line(aes(color = label), size = 1) +
+  geom_point(aes(fill = label, shape = label), size = 3) +
+  geom_errorbar(aes(ymin = mean_rank - mean_se, ymax = mean_rank + mean_se),
+                width = 0.2, color = "black") +
+  facet_wrap(~ facet_label, labeller = label_wrap_gen(width = 20)) +
+  scale_color_manual(values = bet_colors) +
+  scale_fill_manual(values = bet_colors) +
+  scale_shape_manual(values = bet_shapes) +
+  scale_x_continuous(breaks = 0:9) +
+  scale_y_continuous(limits = c(1, 6), breaks = 1:6) +
+  labs(
+    x = "Ranking Step",
+    y = "Mean Rank",
+    title = "Mean Rank Trajectories by Kendall's Tau Group (N per Panel)",
+    color = "Label", shape = "Label", fill = "Label"
+  ) +
+  theme_minimal() +
+  theme(
+    legend.position = "bottom",
+    plot.title = element_text(hjust = 0.5)
+  )+
+  scale_y_reverse(breaks = 1:6)
+```
+
+
+* **Standardization:** Both probability and amount are standardized before being entered into the regression
+  * **Accuracy Calculation**
+    * For each participant, we compare the predicted rank with the true rank using both Pearson’s r and Kendall’s τ. This yields 182 data points per model, shown in the plot below.
+  * black line represents median and red dot mean
+  * **Significance Testing**
+  * We then test whether M2 (distance FE only) or M3 (adding distance RE) improves the correlation distribution compared to M1 (prob & amt RE only).
+  * considered a Fisher transformation for r and Kendall’s τ , but many values equal 1, producing undefined (infinite) results.
+  * Instead, for robustness, we applied three complementary tests: (1) paired t-test, (2) paired Wilcoxon signed-rank test
+
+```{r fig.width=14.5, fig.height=7}
+
+master_df<-master_df%>% # 182
+  mutate(set1_prob.z=scale(set1_prob),
+         set1_amt.z=scale(set1_amt),
+         set2_prob.z=scale(set2_prob),
+         set2_amt.z=scale(set2_amt))
+```
+
+
+
+```{r}
+set1.lm <- lmer(set1_drag_distance.r ~ as.factor(set1_initial_order)+(1|ResponseId)+(1|bet_label), data = master_df)
+master_df$set1_drag_distance_resid <- resid(set1.lm)
+set2.lm <- lmer(set2_drag_distance.r ~ as.factor(set2_initial_order)+(1|ResponseId)+(1|bet_label), data = master_df)
+master_df$set2_drag_distance_resid <- resid(set2.lm)
+
+
+set1.distance.RE <- lmer(
+  set1_drag_distance_resid ~ set1_prob.z + set1_amt.z + 
+    (set1_prob.z + set1_amt.z | ResponseId),
+  data = master_df
+)
+re_ResponseId <- ranef(set1.distance.RE)$ResponseId
+re_ResponseId <- data.frame(
+  ResponseId = rownames(re_ResponseId),
+  slope_distance.prob = re_ResponseId[,"set1_prob.z"],
+  slope_distance.amt  = re_ResponseId[,"set1_amt.z"],
+  row.names = NULL
+)
+master_df <- master_df %>%
+  dplyr::left_join(re_ResponseId, by = "ResponseId")
+
+master_df$set1_rank.r <- 7-master_df$set1_rank
+master_df$set2_rank.r <- 7-master_df$set2_rank
+
+
+M0 <- clmm(
+  as.factor(set1_rank.r) ~ set1_prob.z + set1_amt.z + (1|bet_label)+
+    (1| ResponseId),
+  data = master_df
+)
+
+M1 <- clmm(
+  as.factor(set1_rank.r) ~ set1_prob.z + set1_amt.z + (1|bet_label)+
+    (set1_prob.z + set1_amt.z | ResponseId),
+  data = master_df
+)
+M2<-clmm(
+  as.factor(set1_rank.r) ~ set1_prob.z*slope_distance.prob+set1_amt.z*slope_distance.amt+
+    (set1_prob.z + set1_amt.z| ResponseId) + (1|bet_label),
+  data = master_df
+)
+
+M3 <- clmm(
+  as.factor(set1_rank.r) ~ set1_prob.z + set1_amt.z +set1_drag_distance_resid +  (1|bet_label)+
+    (set1_prob.z + set1_amt.z | ResponseId),
+  data = master_df
+)
+
+
+tab_model(
+  M0,
+  M1,
+  M2,
+  M3,
+  dv.labels  = c("FE: Prob & Amt (Aggregate)", "RE: Prob & Amt", "Augment Distance Weights FE","Augment Distance FE"),
+  pred.labels = c("(Intercept)", "Prob (z)", "Amt (z)", "Drag distance"),
+  drop = c("as.factor\\(set1_initial_order\\)", "\\|"),
+  show.re.var = TRUE,   # show random-effects variances
+  show.icc    = TRUE,   # show ICC
+  digits = 2,
+  transform= NULL
+)
+
+data.frame(
+  Model = c("FE: Prob & Amt (Aggregate)","RE: Prob & Amt","Augment Distance Weights FE", "Augment Distance FE"),
+  AIC = c(AIC(M0),
+          AIC(M1),
+          AIC(M2),
+          AIC(M3)),
+  BIC = c(BIC(M0),
+          BIC(M1),
+          BIC(M2),
+          BIC(M3)),
+  logLik = c(logLik(M0),
+             logLik(M1),
+             logLik(M2),
+             logLik(M3))
+)
+
+
+re_ResponseId <- ranef(M1)$ResponseId
+re_ResponseId <- data.frame(
+  ResponseId = rownames(re_ResponseId),
+  slope_final_rank.prob = re_ResponseId[,"set1_prob.z"],
+  slope_final_rank.amt  = re_ResponseId[,"set1_amt.z"],
+  row.names = NULL
+)
+
+master_df <- master_df %>%
+  dplyr::left_join(re_ResponseId, by = "ResponseId")
+
+write.csv(master_df,"master_df.csv")
+```
+
+## Predict Validation Ranking Task  
+
+```{r}
+predict_Validation_Choice.clmm  <- function(model, data, label) {
+
+  # --- 1) Random effects (ResponseId intercept and slopes)
+  re_df <- ranef(model)$ResponseId
+  re_df <- data.frame(re_df, ResponseId = rownames(re_df), check.names = FALSE)
+
+  # Fill missing columns with 0 if some models don't have slopes
+  if (!"(Intercept)" %in% colnames(re_df)) re_df$`(Intercept)` <- 0
+  if (!"set1_prob.z" %in% colnames(re_df)) re_df$`set1_prob.z` <- 0
+  if (!"set1_amt.z" %in% colnames(re_df)) re_df$`set1_amt.z` <- 0
+
+  # Rename for clarity
+  colnames(re_df)[colnames(re_df) == "(Intercept)"] <- "b_intercept"
+  colnames(re_df)[colnames(re_df) == "set1_prob.z"] <- "b_prob"
+  colnames(re_df)[colnames(re_df) == "set1_amt.z"] <- "b_amt"
+
+  # --- 2) Fixed effects
+  fe <- model$beta
+
+  # Main fixed effects
+  fe_prob <- if ("set1_prob.z" %in% names(fe)) fe["set1_prob.z"] else 0
+  fe_amt  <- if ("set1_amt.z"  %in% names(fe)) fe["set1_amt.z"] else 0
+  fe_drag <- if ("set1_drag_distance_resid" %in% names(fe)) fe["set1_drag_distance_resid"] else 0
+
+  # Fixed slope_distance main effects (if present)
+  fe_dist_prob <- if ("slope_distance.prob" %in% names(fe)) fe["slope_distance.prob"] else 0
+  fe_dist_amt  <- if ("slope_distance.amt"  %in% names(fe)) fe["slope_distance.amt"]  else 0
+
+  # Interaction effects
+  fe_int_prob <- if ("set1_prob.z:slope_distance.prob" %in% names(fe)) fe["set1_prob.z:slope_distance.prob"] else 0
+  fe_int_amt  <- if ("set1_amt.z:slope_distance.amt"   %in% names(fe)) fe["set1_amt.z:slope_distance.amt"]   else 0
+
+  # --- 3) Compute latent score (explicit)
+  df_pred <- data %>%
+    left_join(re_df, by = "ResponseId") %>%
+    mutate(
+      latent_score = b_intercept +
+                     (fe_prob + b_prob) * set2_prob.z +
+                     (fe_amt  + b_amt)  * set2_amt.z +
+                     fe_drag * set2_drag_distance_resid +
+                     fe_dist_prob * slope_distance.prob +
+                     fe_dist_amt  * slope_distance.amt +
+                     fe_int_prob  * set2_prob.z * slope_distance.prob +
+                     fe_int_amt   * set2_amt.z  * slope_distance.amt
+    )
+
+  # --- 4) Ranking and tie handling
+  df_pred <- df_pred %>%
+    group_by(ResponseId) %>%
+    mutate(
+      set2_rank_pred_rank = rank(-latent_score, ties.method = "average"),
+      has_tie = n_distinct(latent_score[is.finite(latent_score)]) < sum(is.finite(latent_score))
+    ) %>%
+    ungroup()
+
+  tie_summary <- df_pred %>%
+    distinct(ResponseId, has_tie) %>%
+    summarise(n_ids = n(), n_ties = sum(has_tie), .groups = "drop")
+  cat(sprintf(
+    "Tie handling: %d of %d participants had tied predicted scores; average ranks were used.\n",
+    tie_summary$n_ties, tie_summary$n_ids
+  ))
+
+  # --- 5) Per-participant correlations
+  df_pred %>%
+    group_by(ResponseId) %>%
+    summarise(
+      tau_kendall    = cor(set2_rank_pred_rank, set2_rank, method = "kendall", use = "complete.obs"),
+      mse_rank       = mean((set2_rank_pred_rank - set2_rank)^2, na.rm = TRUE),
+      rmse_rank      = sqrt(mse_rank),
+      pearson_latent = -cor(latent_score, set2_rank, method = "pearson", use = "pairwise.complete.obs"),
+      .groups = "drop"
+    ) %>%
+    mutate(model = label)
+}
+
+
+
+cor_M0 <- predict_Validation_Choice.clmm(M0, master_df, "Aggregate")%>%
+  mutate(pearson_latent.z = atanh(pearson_latent))
+cor_M1 <- predict_Validation_Choice.clmm(M1, master_df, "Individual Random Effects")%>%
+  mutate(pearson_latent.z = atanh(pearson_latent))
+cor_M2 <- predict_Validation_Choice.clmm(M2, master_df, "Resid. Distance-Weight Augmented")%>%
+  mutate(pearson_latent.z = atanh(pearson_latent))
+cor_M3 <- predict_Validation_Choice.clmm(M3, master_df, "Resid. Distance Augmented")%>%
+  mutate(pearson_latent.z = atanh(pearson_latent))
+
+
+t.test(cor_M1$tau_kendall,cor_M3$tau_kendall,paired=TRUE)
+wilcox.test(
+  cor_M1$tau_kendall,
+  cor_M3$tau_kendall,
+  paired = TRUE,
+  exact = FALSE
+)
+
+t.test(cor_M1$pearson_latent.z,cor_M3$pearson_latent.z,paired=TRUE)
+wilcox.test(
+  cor_M1$pearson_latent.z,
+  cor_M3$pearson_latent.z,
+  paired = TRUE,
+  exact = FALSE
+)
+
+t.test(cor_M1$tau_kendall,cor_M2$tau_kendall,paired=TRUE)
+wilcox.test(
+  cor_M1$tau_kendall,
+  cor_M2$tau_kendall,
+  paired = TRUE,
+  exact = FALSE
+)
+
+t.test(cor_M1$pearson_latent.z,cor_M2$pearson_latent.z,paired=TRUE)
+wilcox.test(
+  cor_M1$pearson_latent.z,
+  cor_M2$pearson_latent.z,
+  paired = TRUE,
+  exact = FALSE
+)
+```
+
+### Performances
+
+```{r}
+make_violin <- function(df, col, title,
+                        ylab = "Correlation",
+                        digits = 2,
+                        base_size = 14,
+                        model_label_size = 14,
+                        point_alpha = 0.45,
+                        violin_alpha = 0.35) {
+
+  stopifnot(col %in% names(df), "model" %in% names(df))
+
+  # Ensure stable ordering (optional: keep current factor order if already set)
+  if (!is.factor(df$model)) df$model <- factor(df$model)
+
+  # Per-model means
+  stats <- df %>%
+    dplyr::group_by(model) %>%
+    dplyr::summarise(
+      mean_val = mean(.data[[col]], na.rm = TRUE),
+      .groups = "drop"
+    )
+
+  # Caption: means only
+  cap_text <- paste0(
+    "Means: ",
+    paste0(stats$model, " = ", sprintf(paste0("%.", digits, "f"), stats$mean_val),
+           collapse = " | ")
+  )
+
+  ggplot2::ggplot(df, ggplot2::aes(x = model, y = .data[[col]], fill = model)) +
+    ggplot2::geom_violin(alpha = violin_alpha, width = 0.9, color = "black", linewidth = 0.4) +
+    ggplot2::geom_jitter(width = 0.12, alpha = point_alpha, size = 1.6) +
+    ggplot2::geom_point(
+      data = stats,
+      ggplot2::aes(x = model, y = mean_val),
+      color="red",
+      inherit.aes = FALSE,
+      size = 3.2
+    ) +
+    ggplot2::labs(x = NULL, y = ylab, title = title, caption = cap_text) +
+    ggplot2::theme_minimal(base_size = base_size) +
+    ggplot2::theme(
+      legend.position = "none",
+      axis.text.x = ggplot2::element_text(size = model_label_size, face = "bold"),
+      plot.title = ggplot2::element_text(face = "bold"),
+      plot.caption = ggplot2::element_text(size = 12, face = "bold", margin = ggplot2::margin(t = 6))
+    )
+}
+
+```
+
+
+```{r fig.width=14.5, fig.height=7}
+
+cor_all <- bind_rows(cor_M0, cor_M1, cor_M2,cor_M3) %>%
+  mutate(model = factor(model, levels = c("Aggregate","Individual Random Effects","Resid. Distance-Weight Augmented","Resid. Distance Augmented"))# Apply Fisher z-transform for Pearson r
+    # Fisher z transforms
+  )
+
+
+p_tau.Distance_clmm <- make_violin(
+  cor_all,
+  "tau_kendall",
+  expression("Kendall's " * italic(tau))
+)
+
+r_tau.Distance_clmm <- make_violin(
+  cor_all,
+  "pearson_latent.z",
+  expression("Pearson's " * italic(r))
+)
+
+p_tau.Distance_clmm
+r_tau.Distance_clmm
+
+combined_plot <- p_tau.Distance_clmm / r_tau.Distance_clmm +
+  plot_layout(ncol = 1) +
+  plot_annotation(
+    tag_levels = "A",
+    theme = theme(
+      plot.tag = element_text(face = "bold", size = 16)  # bold A/B
+    )
+  )
+
+ggsave(
+  filename = "correlation_violin_combined.svg",
+  plot = combined_plot,
+  device = svglite::svglite,
+  width = 15, height = 9, units = "in"
+)
+```
+
+* **CI Intervals**
+
+```{r}
+raw_ci <- function(x, conf = 0.95) {
+  x <- x[is.finite(x)]
+  n <- length(x)
+  m <- mean(x)
+  se <- sd(x) / sqrt(n)
+  crit <- qnorm(1 - (1 - conf) / 2)
+
+  tibble(
+    mean = m,
+    ci_low = m - crit * se,
+    ci_high = m + crit * se,
+    n = n
+  )
+}
+
+
+
+ci_kendall_raw <- cor_all %>%
+  group_by(model) %>%
+  summarise(raw_ci(tau_kendall), .groups = "drop")
+
+ci_pearson_raw <- cor_all %>%
+  group_by(model) %>%
+  summarise(raw_ci(pearson_latent), .groups = "drop")
+
+ci_raw_summary <- ci_pearson_raw %>%
+  rename(
+    pearson_mean = mean,
+    pearson_low  = ci_low,
+    pearson_high = ci_high
+  ) %>%
+  left_join(
+    ci_kendall_raw %>%
+      rename(
+        kendall_mean = mean,
+        kendall_low  = ci_low,
+        kendall_high = ci_high
+      ),
+    by = "model"
+  )
+ci_raw_summary
+
+# Need to double check the significance
+```
+
+## Exploratory Subgroup Analysis
+
+### P or $ Bet Lovers
+
+* Defined as having a Tau =1 with how you would expect someone who weigh probability 100% in generating their ranking
+
+```{r}
+Cor_Obj_Subj <- master_df %>%
+  mutate(Objective_rank = case_when(
+    bet_label == "Pr6_Amt1" ~ 6,
+    bet_label == "Pr5_Amt2" ~ 5,
+    bet_label == "Pr4_Amt3" ~ 4,
+    bet_label == "Pr3_Amt4" ~ 3,
+    bet_label == "Pr2_Amt5" ~ 2,
+    bet_label == "Pr1_Amt6" ~ 1
+  )) %>%
+  group_by(ResponseId)  %>%
+  summarise(
+    Cor_Obj_Subj = cor(
+      Objective_rank, set1_rank,
+      method = "kendall",
+      use = "complete.obs"
+    )
+  )
+Cor_Obj_Subj.PS.lovers<-Cor_Obj_Subj%>%filter(Cor_Obj_Subj%in%c(-1,1))
+Cor_Obj_Subj.nonPS.lovers<-Cor_Obj_Subj%>%filter(Cor_Obj_Subj%notin%c(-1,1))
+cor_all_PS.lovers<-cor_all%>%filter(ResponseId%in%Cor_Obj_Subj.PS.lovers$ResponseId)
+cor_all_nonPS.lovers<-cor_all%>%filter(ResponseId%in%Cor_Obj_Subj.nonPS.lovers$ResponseId)
+
+p_tau.Distance_clmm <- make_violin(cor_all_PS.lovers, "tau_kendall", "Per-participant Kendall \u03C4")
+r_fisher.Distance_clmm <- make_violin(cor_all_PS.lovers, "pearson_latent.z", "Latent pearson r")
+p_tau.Distance_clmm
+r_fisher.Distance_clmm
+```
+
+
+```{r}
+
+
+ci_kendall_raw_PS.lovers <- cor_all_PS.lovers %>%
+  group_by(model) %>%
+  summarise(raw_ci(tau_kendall), .groups = "drop")
+
+ci_pearson_raw_PS.lovers <- cor_all_PS.lovers %>%
+  group_by(model) %>%
+  summarise(raw_ci(pearson_latent), .groups = "drop")
+
+ci_raw_summary_PS.lovers <- ci_pearson_raw_PS.lovers %>%
+  rename(
+    pearson_mean = mean,
+    pearson_low  = ci_low,
+    pearson_high = ci_high
+  ) %>%
+  left_join(
+    ci_kendall_raw_PS.lovers %>%
+      rename(
+        kendall_mean = mean,
+        kendall_low  = ci_low,
+        kendall_high = ci_high
+      ),
+    by = "model"
+  )
+ci_raw_summary_PS.lovers
+```
+
+
+### Non-P or $ Bet Lovers
+
+```{r}
+p_tau.Distance_clmm <- make_violin(cor_all_nonPS.lovers, "tau_kendall", "Per-participant Kendall \u03C4")
+r_fisher.Distance_clmm <- make_violin(cor_all_nonPS.lovers, "pearson_latent.z", "Latent pearson r")
+p_tau.Distance_clmm
+r_fisher.Distance_clmm
+```
+
+```{r}
+ci_kendall_raw_nonPS.lovers <- cor_all_nonPS.lovers %>%
+  group_by(model) %>%
+  summarise(raw_ci(tau_kendall), .groups = "drop")
+
+ci_pearson_raw_nonPS.lovers <- cor_all_nonPS.lovers %>%
+  group_by(model) %>%
+  summarise(raw_ci(pearson_latent), .groups = "drop")
+
+ci_raw_summary_nonPS.lovers <- ci_pearson_raw_nonPS.lovers %>%
+  rename(
+    pearson_mean = mean,
+    pearson_low  = ci_low,
+    pearson_high = ci_high
+  ) %>%
+  left_join(
+    ci_kendall_raw_nonPS.lovers %>%
+      rename(
+        kendall_mean = mean,
+        kendall_low  = ci_low,
+        kendall_high = ci_high
+      ),
+    by = "model"
+  )
+ci_raw_summary_nonPS.lovers
+```
+# Exploratory analysis for DROPT2
+```{r}
+# Add EV to master df
+master_df <- master_df %>%
+  mutate(
+    set1_EV = (set1_prob/100) * set1_amt,
+    set2_EV = (set2_prob/100) * set2_amt
+  ) %>%
+  group_by(ResponseId) %>%
+  mutate(
+    set1_EV_total = sum(set1_EV),
+    set2_EV_total = sum(set2_EV),
+    set1_EV_mean  = mean(set1_EV),
+    set2_EV_mean  = mean(set2_EV)
+  ) %>%
+  ungroup() 
+
+
+# Tau of EV: Do people rank by EV?
+tau_EV <- master_df %>%
+  group_by(ResponseId) %>%
+  summarize(tau_EV = cor(set1_EV, set1_rank.r, method = "kendall"), .groups = "drop")
+
+summary(tau_EV$tau_EV)
+wilcox.test(tau_EV$tau_EV)   # is the typical person's tau > 0? Significantly greater than 0.. But the tau is pretty low at 0.2
+
+# some respondents might have relatively flat EV among the set(s) they see, whereas there might be a clear EV winner for other sets.. does this impact rankings?
+ev_long <- master_df %>%
+  select(ResponseId, bet_label,
+         set1_prob, set1_amt, set1_EV, set1_rank,
+         set2_prob, set2_amt, set2_EV, set2_rank) %>%
+  pivot_longer(-c(ResponseId, bet_label),
+               names_to = c("set", ".value"),
+               names_pattern = "(set[12])_(.*)") %>%        # -> prob, amt, EV, rank
+  group_by(ResponseId, set) %>%
+  mutate(
+    EV_mean   = mean(EV),
+    EV_rel    = EV / EV_mean - 1,                          # e.g. 0.10 = 10% above this person's set average
+    EV_cv     = sd(EV) / EV_mean,                          # how un-flat the whole set is
+    EV_order  = min_rank(desc(EV)),                        # 1 = highest EV in the set
+    EV_gap    = (sort(EV, TRUE)[1] - sort(EV, TRUE)[2]) / EV_mean,  # how much the top lottery stands out
+    is_max_EV = EV_order == 1
+  ) %>%
+  ungroup()
+
+# Look before picking a cutoff
+ev_sets <- ev_long %>% distinct(ResponseId, set, EV_cv, EV_gap)
+summary(ev_sets$EV_cv)
+ggplot(ev_sets, aes(EV_cv)) + geom_histogram(bins = 40) + facet_wrap(~set)
+
+
+flat_cut <- 0.25  # set from histogram.. roughly splitting EV variance in half
+ev_long <- ev_long %>%
+  mutate(EV_profile = if_else(EV_cv < flat_cut, "Flat", "Varied"))
+
+count(distinct(ev_long, ResponseId, set, EV_profile), set, EV_profile)
+
+# Whole ranking: mean rank by lottery
+ev_long %>%
+  filter(EV_profile == "Flat") %>%
+  group_by(set, bet_label) %>%
+  summarize(mean_rank = mean(rank), se = sd(rank) / sqrt(n()), .groups = "drop")
+
+# calculate the proportion of times a lottery is ranked first, according to how varied the EVs are, and whether a lottery had the highest EV in the set. 
+first_rates <- ev_long %>%
+  mutate(group = case_when(
+    EV_profile == "Flat" ~ "Flat set (baseline)",
+    is_max_EV            ~ "Varied: this lottery has highest EV",
+    TRUE                 ~ "Varied: not highest EV"
+  )) %>%
+  group_by(bet_label, group) %>%
+  summarize(p_first = mean(rank == 1), n = n(), .groups = "drop")
+
+first_rates <- first_rates %>%
+  mutate(se = sqrt(p_first * (1 - p_first) / n),
+         lo = pmax(p_first - 1.96 * se, 0),
+         hi = pmin(p_first + 1.96 * se, 1))
+
+ggplot(first_rates, aes(bet_label, p_first, color = group, group = group)) +
+  geom_pointrange(aes(ymin = lo, ymax = hi), position = position_dodge(width = 0.4)) +
+  geom_line(position = position_dodge(width = 0.4)) +
+  labs(x = NULL, y = "P(ranked first)", color = NULL) +
+  theme_classic()
+
+# Does the mean rank of a lottery shift according to whether it has the highest EV and is in a set with higher variance in EV? 
+# One row per respondent × set: the highest-EV lottery and the rank it got
+# 1. Quartiles of EV variability, computed once per respondent × set
+set_q <- ev_long %>%
+  distinct(set_id, set, EV_cv) %>%
+  group_by(set) %>%
+  mutate(EV_quartile = ntile(EV_cv, 4)) %>%
+  ungroup() %>%
+  select(set_id, EV_quartile)
+
+ev_q <- ev_long %>%
+  select(-any_of("EV_quartile")) %>%
+  left_join(set_q, by = "set_id")
+
+# 2. Mean rank of each lottery in the sets where it has the highest EV, by quartile
+top_df <- ev_q %>%
+  filter(is_max_EV) %>%
+  group_by(bet_label, EV_quartile) %>%
+  summarize(mean_rank = mean(rank),
+            se        = sd(rank) / sqrt(n()),
+            n         = n(),
+            .groups = "drop")
+
+# 3. Reference: the same lottery's mean rank when it is NOT the highest EV
+ref_df <- ev_q %>%
+  filter(!is_max_EV) %>%
+  group_by(bet_label) %>%
+  summarize(ref_rank = mean(rank), .groups = "drop")
+
+# 4. Plot
+ggplot(top_df, aes(factor(EV_quartile), mean_rank, group = 1)) +
+  geom_hline(data = ref_df, aes(yintercept = ref_rank),
+             linetype = "dashed", color = "grey50") +
+  geom_line() +
+  geom_pointrange(aes(ymin = mean_rank - 1.96 * se, ymax = mean_rank + 1.96 * se)) +
+  geom_text(aes(y = 6.4, label = paste0("n=", n)), size = 3, color = "grey40") +
+  scale_y_reverse(breaks = 1:6) +
+  expand_limits(y = c(1, 6.4)) +
+  facet_wrap(~ bet_label, nrow = 1) +
+  labs(x = "EV variability within the set (Q1 = flattest → Q4 = most varied)",
+       y = "Mean rank when this lottery has the highest EV",
+       caption = "Dashed line = the lottery's mean rank when it is not the highest-EV option. Bars = 95% CI.") +
+  theme_classic(base_size = 12)
+
+```
+
+Despite very low sample sizes.. it might be looking to see if EV does have an effect in a DROPT 2 study.. 
