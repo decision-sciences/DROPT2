@@ -2613,15 +2613,15 @@ initial.rank<-touch_order_analysis.long_Amount%>%
 Summary.Amount<-rbind(Summary.Amount,
                      initial.rank)
 
-Summary.Amount <- Summary.Amount %>%
-  mutate(image = case_when(
-    item.f == "Pr6_Amt1" ~ "Stimuli/Pr6_Amt1.png",
-    item.f == "Pr5_Amt2" ~ "Stimuli/Pr5_Amt2.png",
-    item.f == "Pr4_Amt3" ~ "Stimuli/Pr4_Amt3.png",
-    item.f == "Pr3_Amt4" ~ "Stimuli/Pr3_Amt4.png",
-    item.f == "Pr2_Amt5" ~ "Stimuli/Pr2_Amt5.png",
-    item.f == "Pr1_Amt6" ~ "Stimuli/Pr1_Amt6.png"
-  ))
+# Summary.Amount <- Summary.Amount %>%
+#   mutate(image = case_when(
+#     item.f == "Pr6_Amt1" ~ "Stimuli/Pr6_Amt1.png",
+#     item.f == "Pr5_Amt2" ~ "Stimuli/Pr5_Amt2.png",
+#     item.f == "Pr4_Amt3" ~ "Stimuli/Pr4_Amt3.png",
+#     item.f == "Pr3_Amt4" ~ "Stimuli/Pr3_Amt4.png",
+#     item.f == "Pr2_Amt5" ~ "Stimuli/Pr2_Amt5.png",
+#     item.f == "Pr1_Amt6" ~ "Stimuli/Pr1_Amt6.png"
+#   ))
 
 
 Summary.Amount <- Summary.Amount %>%
@@ -2660,10 +2660,11 @@ Amount_Plot<-ggplot(Summary.Amount %>% filter(step <= 4),
     plot.title = element_text(face = "bold", hjust = 0.5),
     plot.subtitle = element_markdown(hjust = 0.5, size=13),
     legend.position = "none"
-  ) +
-  geom_image(data = image_labels,
-             aes(x = step+0.15, y = mean.current_rank, image = image),
-             size = 0.14, inherit.aes = FALSE)
+  )
+#+
+  # geom_image(data = image_labels,
+  #            aes(x = step+0.15, y = mean.current_rank, image = image),
+  #            size = 0.14, inherit.aes = FALSE)
 Amount_Plot
 
 ```
@@ -2730,15 +2731,15 @@ initial.rank<-touch_order_analysis.long_Prob%>%
 
 Summary.Prob<-rbind(Summary.Prob,
                      initial.rank)
-Summary.Prob <- Summary.Prob %>%
-  mutate(image = case_when(
-    item.f == "Pr6_Amt1" ~ "Stimuli/Pr6_Amt1.png",
-    item.f == "Pr5_Amt2" ~ "Stimuli/Pr5_Amt2.png",
-    item.f == "Pr4_Amt3" ~ "Stimuli/Pr4_Amt3.png",
-    item.f == "Pr3_Amt4" ~ "Stimuli/Pr3_Amt4.png",
-    item.f == "Pr2_Amt5" ~ "Stimuli/Pr2_Amt5.png",
-    item.f == "Pr1_Amt6" ~ "Stimuli/Pr1_Amt6.png"
-  ))
+# Summary.Prob <- Summary.Prob %>%
+#   mutate(image = case_when(
+#     item.f == "Pr6_Amt1" ~ "Stimuli/Pr6_Amt1.png",
+#     item.f == "Pr5_Amt2" ~ "Stimuli/Pr5_Amt2.png",
+#     item.f == "Pr4_Amt3" ~ "Stimuli/Pr4_Amt3.png",
+#     item.f == "Pr3_Amt4" ~ "Stimuli/Pr3_Amt4.png",
+#     item.f == "Pr2_Amt5" ~ "Stimuli/Pr2_Amt5.png",
+#     item.f == "Pr1_Amt6" ~ "Stimuli/Pr1_Amt6.png"
+#   ))
 
 
 image_labels_prob <- Summary.Prob %>%
@@ -2771,10 +2772,11 @@ Prob_Plot<-ggplot(Summary.Prob %>% filter(step <= 4),
     plot.title = element_text(face = "bold", hjust = 0.5),
     plot.subtitle = element_markdown(hjust = 0.5, size=13),
     legend.position = "none"
-  ) +
-  geom_image(data = image_labels_prob,
-             aes(x = step+0.15, y = mean.current_rank+0.1, image = image),
-             size = 0.14, inherit.aes = FALSE)
+  ) 
+# +
+#   geom_image(data = image_labels_prob,
+#              aes(x = step+0.15, y = mean.current_rank+0.1, image = image),
+#              size = 0.14, inherit.aes = FALSE)
 Prob_Plot
 
 
@@ -4370,50 +4372,50 @@ summary_ranks_step_split_by_tau_long <- summary_ranks_step_split_by_tau %>%
     mean_se = se
   )
 
-## Add N and reorder tau levels
-tau_counts <- Ranking_Steps %>%
-  distinct(ResponseId, Tau.amt_set1) %>%
-  count(Tau.amt_set1, name = "N")
-
-summary_ranks_step_split_by_tau_long <- summary_ranks_step_split_by_tau_long %>%
-  left_join(tau_counts, by = "Tau.amt_set1") %>%
-  mutate(
-    Tau.amt_set1 = factor(Tau.amt_set1, levels = sort(unique(Tau.amt_set1), decreasing = TRUE)),
-    facet_label = paste0("τ = ", Tau.amt_set1, " (N = ", N, ")"),
-    facet_label = factor(facet_label, levels = rev(unique(facet_label)))  # ✅ use rev()
-  )
-
-## Define shapes (you can define `bet_colors` separately)
-bet_shapes <- c(
-  "Pr6_Amt1" = 21, "Pr5_Amt2" = 22, "Pr4_Amt3" = 23,
-  "Pr3_Amt4" = 24, "Pr2_Amt5" = 25, "Pr1_Amt6" = 11
-)
-
-## Plot
-ggplot(summary_ranks_step_split_by_tau_long,
-       aes(x = step, y = mean_rank)) +
-  geom_line(aes(color = label), size = 1) +
-  geom_point(aes(fill = label, shape = label), size = 3) +
-  geom_errorbar(aes(ymin = mean_rank - mean_se, ymax = mean_rank + mean_se),
-                width = 0.2, color = "black") +
-  facet_wrap(~ facet_label, labeller = label_wrap_gen(width = 20)) +
-  scale_color_manual(values = bet_colors) +
-  scale_fill_manual(values = bet_colors) +
-  scale_shape_manual(values = bet_shapes) +
-  scale_x_continuous(breaks = 0:9) +
-  scale_y_continuous(limits = c(1, 6), breaks = 1:6) +
-  labs(
-    x = "Ranking Step",
-    y = "Mean Rank",
-    title = "Mean Rank Trajectories by Kendall's Tau Group (N per Panel)",
-    color = "Label", shape = "Label", fill = "Label"
-  ) +
-  theme_minimal() +
-  theme(
-    legend.position = "bottom",
-    plot.title = element_text(hjust = 0.5)
-  )+
-  scale_y_reverse(breaks = 1:6)
+# ## Add N and reorder tau levels
+# tau_counts <- Ranking_Steps %>%
+#   distinct(ResponseId, Tau.amt_set1) %>%
+#   count(Tau.amt_set1, name = "N")
+# 
+# summary_ranks_step_split_by_tau_long <- summary_ranks_step_split_by_tau_long %>%
+#   left_join(tau_counts, by = "Tau.amt_set1") %>%
+#   mutate(
+#     Tau.amt_set1 = factor(Tau.amt_set1, levels = sort(unique(Tau.amt_set1), decreasing = TRUE)),
+#     facet_label = paste0("τ = ", Tau.amt_set1, " (N = ", N, ")"),
+#     facet_label = factor(facet_label, levels = rev(unique(facet_label)))  # ✅ use rev()
+#   )
+# 
+# ## Define shapes (you can define `bet_colors` separately)
+# bet_shapes <- c(
+#   "Pr6_Amt1" = 21, "Pr5_Amt2" = 22, "Pr4_Amt3" = 23,
+#   "Pr3_Amt4" = 24, "Pr2_Amt5" = 25, "Pr1_Amt6" = 11
+# )
+# 
+# ## Plot
+# ggplot(summary_ranks_step_split_by_tau_long,
+#        aes(x = step, y = mean_rank)) +
+#   geom_line(aes(color = label), size = 1) +
+#   geom_point(aes(fill = label, shape = label), size = 3) +
+#   geom_errorbar(aes(ymin = mean_rank - mean_se, ymax = mean_rank + mean_se),
+#                 width = 0.2, color = "black") +
+#   facet_wrap(~ facet_label, labeller = label_wrap_gen(width = 20)) +
+#   scale_color_manual(values = bet_colors) +
+#   scale_fill_manual(values = bet_colors) +
+#   scale_shape_manual(values = bet_shapes) +
+#   scale_x_continuous(breaks = 0:9) +
+#   scale_y_continuous(limits = c(1, 6), breaks = 1:6) +
+#   labs(
+#     x = "Ranking Step",
+#     y = "Mean Rank",
+#     title = "Mean Rank Trajectories by Kendall's Tau Group (N per Panel)",
+#     color = "Label", shape = "Label", fill = "Label"
+#   ) +
+#   theme_minimal() +
+#   theme(
+#     legend.position = "bottom",
+#     plot.title = element_text(hjust = 0.5)
+#   )+
+#   scale_y_reverse(breaks = 1:6)
 ```
 
 
@@ -4611,49 +4613,49 @@ predict_Validation_Choice.clmm  <- function(model, data, label) {
     mutate(model = label)
 }
 
-
-
-cor_M0 <- predict_Validation_Choice.clmm(M0, master_df, "Aggregate")%>%
-  mutate(pearson_latent.z = atanh(pearson_latent))
-cor_M1 <- predict_Validation_Choice.clmm(M1, master_df, "Individual Random Effects")%>%
-  mutate(pearson_latent.z = atanh(pearson_latent))
-cor_M2 <- predict_Validation_Choice.clmm(M2, master_df, "Resid. Distance-Weight Augmented")%>%
-  mutate(pearson_latent.z = atanh(pearson_latent))
-cor_M3 <- predict_Validation_Choice.clmm(M3, master_df, "Resid. Distance Augmented")%>%
-  mutate(pearson_latent.z = atanh(pearson_latent))
-
-
-t.test(cor_M1$tau_kendall,cor_M3$tau_kendall,paired=TRUE)
-wilcox.test(
-  cor_M1$tau_kendall,
-  cor_M3$tau_kendall,
-  paired = TRUE,
-  exact = FALSE
-)
-
-t.test(cor_M1$pearson_latent.z,cor_M3$pearson_latent.z,paired=TRUE)
-wilcox.test(
-  cor_M1$pearson_latent.z,
-  cor_M3$pearson_latent.z,
-  paired = TRUE,
-  exact = FALSE
-)
-
-t.test(cor_M1$tau_kendall,cor_M2$tau_kendall,paired=TRUE)
-wilcox.test(
-  cor_M1$tau_kendall,
-  cor_M2$tau_kendall,
-  paired = TRUE,
-  exact = FALSE
-)
-
-t.test(cor_M1$pearson_latent.z,cor_M2$pearson_latent.z,paired=TRUE)
-wilcox.test(
-  cor_M1$pearson_latent.z,
-  cor_M2$pearson_latent.z,
-  paired = TRUE,
-  exact = FALSE
-)
+# 
+# 
+# cor_M0 <- predict_Validation_Choice.clmm(M0, master_df, "Aggregate")%>%
+#   mutate(pearson_latent.z = atanh(pearson_latent))
+# cor_M1 <- predict_Validation_Choice.clmm(M1, master_df, "Individual Random Effects")%>%
+#   mutate(pearson_latent.z = atanh(pearson_latent))
+# cor_M2 <- predict_Validation_Choice.clmm(M2, master_df, "Resid. Distance-Weight Augmented")%>%
+#   mutate(pearson_latent.z = atanh(pearson_latent))
+# cor_M3 <- predict_Validation_Choice.clmm(M3, master_df, "Resid. Distance Augmented")%>%
+#   mutate(pearson_latent.z = atanh(pearson_latent))
+# 
+# 
+# t.test(cor_M1$tau_kendall,cor_M3$tau_kendall,paired=TRUE)
+# wilcox.test(
+#   cor_M1$tau_kendall,
+#   cor_M3$tau_kendall,
+#   paired = TRUE,
+#   exact = FALSE
+# )
+# 
+# t.test(cor_M1$pearson_latent.z,cor_M3$pearson_latent.z,paired=TRUE)
+# wilcox.test(
+#   cor_M1$pearson_latent.z,
+#   cor_M3$pearson_latent.z,
+#   paired = TRUE,
+#   exact = FALSE
+# )
+# 
+# t.test(cor_M1$tau_kendall,cor_M2$tau_kendall,paired=TRUE)
+# wilcox.test(
+#   cor_M1$tau_kendall,
+#   cor_M2$tau_kendall,
+#   paired = TRUE,
+#   exact = FALSE
+# )
+# 
+# t.test(cor_M1$pearson_latent.z,cor_M2$pearson_latent.z,paired=TRUE)
+# wilcox.test(
+#   cor_M1$pearson_latent.z,
+#   cor_M2$pearson_latent.z,
+#   paired = TRUE,
+#   exact = FALSE
+# )
 ```
 
 ### Performances
@@ -4711,91 +4713,91 @@ make_violin <- function(df, col, title,
 
 
 ```{r fig.width=14.5, fig.height=7}
-
-cor_all <- bind_rows(cor_M0, cor_M1, cor_M2,cor_M3) %>%
-  mutate(model = factor(model, levels = c("Aggregate","Individual Random Effects","Resid. Distance-Weight Augmented","Resid. Distance Augmented"))# Apply Fisher z-transform for Pearson r
-    # Fisher z transforms
-  )
-
-
-p_tau.Distance_clmm <- make_violin(
-  cor_all,
-  "tau_kendall",
-  expression("Kendall's " * italic(tau))
-)
-
-r_tau.Distance_clmm <- make_violin(
-  cor_all,
-  "pearson_latent.z",
-  expression("Pearson's " * italic(r))
-)
-
-p_tau.Distance_clmm
-r_tau.Distance_clmm
-
-combined_plot <- p_tau.Distance_clmm / r_tau.Distance_clmm +
-  plot_layout(ncol = 1) +
-  plot_annotation(
-    tag_levels = "A",
-    theme = theme(
-      plot.tag = element_text(face = "bold", size = 16)  # bold A/B
-    )
-  )
-
-ggsave(
-  filename = "correlation_violin_combined.svg",
-  plot = combined_plot,
-  device = svglite::svglite,
-  width = 15, height = 9, units = "in"
-)
+# 
+# cor_all <- bind_rows(cor_M0, cor_M1, cor_M2,cor_M3) %>%
+#   mutate(model = factor(model, levels = c("Aggregate","Individual Random Effects","Resid. Distance-Weight Augmented","Resid. Distance Augmented"))# Apply Fisher z-transform for Pearson r
+#     # Fisher z transforms
+#   )
+# 
+# 
+# p_tau.Distance_clmm <- make_violin(
+#   cor_all,
+#   "tau_kendall",
+#   expression("Kendall's " * italic(tau))
+# )
+# 
+# r_tau.Distance_clmm <- make_violin(
+#   cor_all,
+#   "pearson_latent.z",
+#   expression("Pearson's " * italic(r))
+# )
+# 
+# p_tau.Distance_clmm
+# r_tau.Distance_clmm
+# 
+# combined_plot <- p_tau.Distance_clmm / r_tau.Distance_clmm +
+#   plot_layout(ncol = 1) +
+#   plot_annotation(
+#     tag_levels = "A",
+#     theme = theme(
+#       plot.tag = element_text(face = "bold", size = 16)  # bold A/B
+#     )
+#   )
+# 
+# ggsave(
+#   filename = "correlation_violin_combined.svg",
+#   plot = combined_plot,
+#   device = svglite::svglite,
+#   width = 15, height = 9, units = "in"
+# )
 ```
 
 * **CI Intervals**
 
 ```{r}
-raw_ci <- function(x, conf = 0.95) {
-  x <- x[is.finite(x)]
-  n <- length(x)
-  m <- mean(x)
-  se <- sd(x) / sqrt(n)
-  crit <- qnorm(1 - (1 - conf) / 2)
-
-  tibble(
-    mean = m,
-    ci_low = m - crit * se,
-    ci_high = m + crit * se,
-    n = n
-  )
-}
-
-
-
-ci_kendall_raw <- cor_all %>%
-  group_by(model) %>%
-  summarise(raw_ci(tau_kendall), .groups = "drop")
-
-ci_pearson_raw <- cor_all %>%
-  group_by(model) %>%
-  summarise(raw_ci(pearson_latent), .groups = "drop")
-
-ci_raw_summary <- ci_pearson_raw %>%
-  rename(
-    pearson_mean = mean,
-    pearson_low  = ci_low,
-    pearson_high = ci_high
-  ) %>%
-  left_join(
-    ci_kendall_raw %>%
-      rename(
-        kendall_mean = mean,
-        kendall_low  = ci_low,
-        kendall_high = ci_high
-      ),
-    by = "model"
-  )
-ci_raw_summary
-
-# Need to double check the significance
+# raw_ci <- function(x, conf = 0.95) {
+#   x <- x[is.finite(x)]
+#   n <- length(x)
+#   m <- mean(x)
+#   se <- sd(x) / sqrt(n)
+#   crit <- qnorm(1 - (1 - conf) / 2)
+# 
+#   tibble(
+#     mean = m,
+#     ci_low = m - crit * se,
+#     ci_high = m + crit * se,
+#     n = n
+#   )
+# }
+# 
+# 
+# 
+# ci_kendall_raw <- cor_all %>%
+#   group_by(model) %>%
+#   summarise(raw_ci(tau_kendall), .groups = "drop")
+# 
+# ci_pearson_raw <- cor_all %>%
+#   group_by(model) %>%
+#   summarise(raw_ci(pearson_latent), .groups = "drop")
+# 
+# ci_raw_summary <- ci_pearson_raw %>%
+#   rename(
+#     pearson_mean = mean,
+#     pearson_low  = ci_low,
+#     pearson_high = ci_high
+#   ) %>%
+#   left_join(
+#     ci_kendall_raw %>%
+#       rename(
+#         kendall_mean = mean,
+#         kendall_low  = ci_low,
+#         kendall_high = ci_high
+#       ),
+#     by = "model"
+#   )
+# ci_raw_summary
+# 
+# # Need to double check the significance
 ```
 
 ## Exploratory Subgroup Analysis
@@ -4805,227 +4807,227 @@ ci_raw_summary
 * Defined as having a Tau =1 with how you would expect someone who weigh probability 100% in generating their ranking
 
 ```{r}
-Cor_Obj_Subj <- master_df %>%
-  mutate(Objective_rank = case_when(
-    bet_label == "Pr6_Amt1" ~ 6,
-    bet_label == "Pr5_Amt2" ~ 5,
-    bet_label == "Pr4_Amt3" ~ 4,
-    bet_label == "Pr3_Amt4" ~ 3,
-    bet_label == "Pr2_Amt5" ~ 2,
-    bet_label == "Pr1_Amt6" ~ 1
-  )) %>%
-  group_by(ResponseId)  %>%
-  summarise(
-    Cor_Obj_Subj = cor(
-      Objective_rank, set1_rank,
-      method = "kendall",
-      use = "complete.obs"
-    )
-  )
-Cor_Obj_Subj.PS.lovers<-Cor_Obj_Subj%>%filter(Cor_Obj_Subj%in%c(-1,1))
-Cor_Obj_Subj.nonPS.lovers<-Cor_Obj_Subj%>%filter(Cor_Obj_Subj%notin%c(-1,1))
-cor_all_PS.lovers<-cor_all%>%filter(ResponseId%in%Cor_Obj_Subj.PS.lovers$ResponseId)
-cor_all_nonPS.lovers<-cor_all%>%filter(ResponseId%in%Cor_Obj_Subj.nonPS.lovers$ResponseId)
-
-p_tau.Distance_clmm <- make_violin(cor_all_PS.lovers, "tau_kendall", "Per-participant Kendall \u03C4")
-r_fisher.Distance_clmm <- make_violin(cor_all_PS.lovers, "pearson_latent.z", "Latent pearson r")
-p_tau.Distance_clmm
-r_fisher.Distance_clmm
+# Cor_Obj_Subj <- master_df %>%
+#   mutate(Objective_rank = case_when(
+#     bet_label == "Pr6_Amt1" ~ 6,
+#     bet_label == "Pr5_Amt2" ~ 5,
+#     bet_label == "Pr4_Amt3" ~ 4,
+#     bet_label == "Pr3_Amt4" ~ 3,
+#     bet_label == "Pr2_Amt5" ~ 2,
+#     bet_label == "Pr1_Amt6" ~ 1
+#   )) %>%
+#   group_by(ResponseId)  %>%
+#   summarise(
+#     Cor_Obj_Subj = cor(
+#       Objective_rank, set1_rank,
+#       method = "kendall",
+#       use = "complete.obs"
+#     )
+#   )
+# Cor_Obj_Subj.PS.lovers<-Cor_Obj_Subj%>%filter(Cor_Obj_Subj%in%c(-1,1))
+# Cor_Obj_Subj.nonPS.lovers<-Cor_Obj_Subj%>%filter(Cor_Obj_Subj%notin%c(-1,1))
+# cor_all_PS.lovers<-cor_all%>%filter(ResponseId%in%Cor_Obj_Subj.PS.lovers$ResponseId)
+# cor_all_nonPS.lovers<-cor_all%>%filter(ResponseId%in%Cor_Obj_Subj.nonPS.lovers$ResponseId)
+# 
+# p_tau.Distance_clmm <- make_violin(cor_all_PS.lovers, "tau_kendall", "Per-participant Kendall \u03C4")
+# r_fisher.Distance_clmm <- make_violin(cor_all_PS.lovers, "pearson_latent.z", "Latent pearson r")
+# p_tau.Distance_clmm
+# r_fisher.Distance_clmm
 ```
 
 
 ```{r}
 
-
-ci_kendall_raw_PS.lovers <- cor_all_PS.lovers %>%
-  group_by(model) %>%
-  summarise(raw_ci(tau_kendall), .groups = "drop")
-
-ci_pearson_raw_PS.lovers <- cor_all_PS.lovers %>%
-  group_by(model) %>%
-  summarise(raw_ci(pearson_latent), .groups = "drop")
-
-ci_raw_summary_PS.lovers <- ci_pearson_raw_PS.lovers %>%
-  rename(
-    pearson_mean = mean,
-    pearson_low  = ci_low,
-    pearson_high = ci_high
-  ) %>%
-  left_join(
-    ci_kendall_raw_PS.lovers %>%
-      rename(
-        kendall_mean = mean,
-        kendall_low  = ci_low,
-        kendall_high = ci_high
-      ),
-    by = "model"
-  )
-ci_raw_summary_PS.lovers
+# 
+# ci_kendall_raw_PS.lovers <- cor_all_PS.lovers %>%
+#   group_by(model) %>%
+#   summarise(raw_ci(tau_kendall), .groups = "drop")
+# 
+# ci_pearson_raw_PS.lovers <- cor_all_PS.lovers %>%
+#   group_by(model) %>%
+#   summarise(raw_ci(pearson_latent), .groups = "drop")
+# 
+# ci_raw_summary_PS.lovers <- ci_pearson_raw_PS.lovers %>%
+#   rename(
+#     pearson_mean = mean,
+#     pearson_low  = ci_low,
+#     pearson_high = ci_high
+#   ) %>%
+#   left_join(
+#     ci_kendall_raw_PS.lovers %>%
+#       rename(
+#         kendall_mean = mean,
+#         kendall_low  = ci_low,
+#         kendall_high = ci_high
+#       ),
+#     by = "model"
+#   )
+# ci_raw_summary_PS.lovers
 ```
 
 
 ### Non-P or $ Bet Lovers
 
 ```{r}
-p_tau.Distance_clmm <- make_violin(cor_all_nonPS.lovers, "tau_kendall", "Per-participant Kendall \u03C4")
-r_fisher.Distance_clmm <- make_violin(cor_all_nonPS.lovers, "pearson_latent.z", "Latent pearson r")
-p_tau.Distance_clmm
-r_fisher.Distance_clmm
+# p_tau.Distance_clmm <- make_violin(cor_all_nonPS.lovers, "tau_kendall", "Per-participant Kendall \u03C4")
+# r_fisher.Distance_clmm <- make_violin(cor_all_nonPS.lovers, "pearson_latent.z", "Latent pearson r")
+# p_tau.Distance_clmm
+# r_fisher.Distance_clmm
 ```
 
 ```{r}
-ci_kendall_raw_nonPS.lovers <- cor_all_nonPS.lovers %>%
-  group_by(model) %>%
-  summarise(raw_ci(tau_kendall), .groups = "drop")
-
-ci_pearson_raw_nonPS.lovers <- cor_all_nonPS.lovers %>%
-  group_by(model) %>%
-  summarise(raw_ci(pearson_latent), .groups = "drop")
-
-ci_raw_summary_nonPS.lovers <- ci_pearson_raw_nonPS.lovers %>%
-  rename(
-    pearson_mean = mean,
-    pearson_low  = ci_low,
-    pearson_high = ci_high
-  ) %>%
-  left_join(
-    ci_kendall_raw_nonPS.lovers %>%
-      rename(
-        kendall_mean = mean,
-        kendall_low  = ci_low,
-        kendall_high = ci_high
-      ),
-    by = "model"
-  )
-ci_raw_summary_nonPS.lovers
+# ci_kendall_raw_nonPS.lovers <- cor_all_nonPS.lovers %>%
+#   group_by(model) %>%
+#   summarise(raw_ci(tau_kendall), .groups = "drop")
+# 
+# ci_pearson_raw_nonPS.lovers <- cor_all_nonPS.lovers %>%
+#   group_by(model) %>%
+#   summarise(raw_ci(pearson_latent), .groups = "drop")
+# 
+# ci_raw_summary_nonPS.lovers <- ci_pearson_raw_nonPS.lovers %>%
+#   rename(
+#     pearson_mean = mean,
+#     pearson_low  = ci_low,
+#     pearson_high = ci_high
+#   ) %>%
+#   left_join(
+#     ci_kendall_raw_nonPS.lovers %>%
+#       rename(
+#         kendall_mean = mean,
+#         kendall_low  = ci_low,
+#         kendall_high = ci_high
+#       ),
+#     by = "model"
+#   )
+# ci_raw_summary_nonPS.lovers
 ```
 # Exploratory analysis for DROPT2
 ```{r}
-# Add EV to master df
-master_df <- master_df %>%
-  mutate(
-    set1_EV = (set1_prob/100) * set1_amt,
-    set2_EV = (set2_prob/100) * set2_amt
-  ) %>%
-  group_by(ResponseId) %>%
-  mutate(
-    set1_EV_total = sum(set1_EV),
-    set2_EV_total = sum(set2_EV),
-    set1_EV_mean  = mean(set1_EV),
-    set2_EV_mean  = mean(set2_EV)
-  ) %>%
-  ungroup() 
-
-
-# Tau of EV: Do people rank by EV?
-tau_EV <- master_df %>%
-  group_by(ResponseId) %>%
-  summarize(tau_EV = cor(set1_EV, set1_rank.r, method = "kendall"), .groups = "drop")
-
-summary(tau_EV$tau_EV)
-wilcox.test(tau_EV$tau_EV)   # is the typical person's tau > 0? Significantly greater than 0.. But the tau is pretty low at 0.2
-
-# some respondents might have relatively flat EV among the set(s) they see, whereas there might be a clear EV winner for other sets.. does this impact rankings?
-ev_long <- master_df %>%
-  select(ResponseId, bet_label,
-         set1_prob, set1_amt, set1_EV, set1_rank,
-         set2_prob, set2_amt, set2_EV, set2_rank) %>%
-  pivot_longer(-c(ResponseId, bet_label),
-               names_to = c("set", ".value"),
-               names_pattern = "(set[12])_(.*)") %>%        # -> prob, amt, EV, rank
-  group_by(ResponseId, set) %>%
-  mutate(
-    EV_mean   = mean(EV),
-    EV_rel    = EV / EV_mean - 1,                          # e.g. 0.10 = 10% above this person's set average
-    EV_cv     = sd(EV) / EV_mean,                          # how un-flat the whole set is
-    EV_order  = min_rank(desc(EV)),                        # 1 = highest EV in the set
-    EV_gap    = (sort(EV, TRUE)[1] - sort(EV, TRUE)[2]) / EV_mean,  # how much the top lottery stands out
-    is_max_EV = EV_order == 1
-  ) %>%
-  ungroup()
-
-# Look before picking a cutoff
-ev_sets <- ev_long %>% distinct(ResponseId, set, EV_cv, EV_gap)
-summary(ev_sets$EV_cv)
-ggplot(ev_sets, aes(EV_cv)) + geom_histogram(bins = 40) + facet_wrap(~set)
-
-
-flat_cut <- 0.25  # set from histogram.. roughly splitting EV variance in half
-ev_long <- ev_long %>%
-  mutate(EV_profile = if_else(EV_cv < flat_cut, "Flat", "Varied"))
-
-count(distinct(ev_long, ResponseId, set, EV_profile), set, EV_profile)
-
-# Whole ranking: mean rank by lottery
-ev_long %>%
-  filter(EV_profile == "Flat") %>%
-  group_by(set, bet_label) %>%
-  summarize(mean_rank = mean(rank), se = sd(rank) / sqrt(n()), .groups = "drop")
-
-# calculate the proportion of times a lottery is ranked first, according to how varied the EVs are, and whether a lottery had the highest EV in the set. 
-first_rates <- ev_long %>%
-  mutate(group = case_when(
-    EV_profile == "Flat" ~ "Flat set (baseline)",
-    is_max_EV            ~ "Varied: this lottery has highest EV",
-    TRUE                 ~ "Varied: not highest EV"
-  )) %>%
-  group_by(bet_label, group) %>%
-  summarize(p_first = mean(rank == 1), n = n(), .groups = "drop")
-
-first_rates <- first_rates %>%
-  mutate(se = sqrt(p_first * (1 - p_first) / n),
-         lo = pmax(p_first - 1.96 * se, 0),
-         hi = pmin(p_first + 1.96 * se, 1))
-
-ggplot(first_rates, aes(bet_label, p_first, color = group, group = group)) +
-  geom_pointrange(aes(ymin = lo, ymax = hi), position = position_dodge(width = 0.4)) +
-  geom_line(position = position_dodge(width = 0.4)) +
-  labs(x = NULL, y = "P(ranked first)", color = NULL) +
-  theme_classic()
-
-# Does the mean rank of a lottery shift according to whether it has the highest EV and is in a set with higher variance in EV? 
-# One row per respondent × set: the highest-EV lottery and the rank it got
-# 1. Quartiles of EV variability, computed once per respondent × set
-set_q <- ev_long %>%
-  distinct(set_id, set, EV_cv) %>%
-  group_by(set) %>%
-  mutate(EV_quartile = ntile(EV_cv, 4)) %>%
-  ungroup() %>%
-  select(set_id, EV_quartile)
-
-ev_q <- ev_long %>%
-  select(-any_of("EV_quartile")) %>%
-  left_join(set_q, by = "set_id")
-
-# 2. Mean rank of each lottery in the sets where it has the highest EV, by quartile
-top_df <- ev_q %>%
-  filter(is_max_EV) %>%
-  group_by(bet_label, EV_quartile) %>%
-  summarize(mean_rank = mean(rank),
-            se        = sd(rank) / sqrt(n()),
-            n         = n(),
-            .groups = "drop")
-
-# 3. Reference: the same lottery's mean rank when it is NOT the highest EV
-ref_df <- ev_q %>%
-  filter(!is_max_EV) %>%
-  group_by(bet_label) %>%
-  summarize(ref_rank = mean(rank), .groups = "drop")
-
-# 4. Plot
-ggplot(top_df, aes(factor(EV_quartile), mean_rank, group = 1)) +
-  geom_hline(data = ref_df, aes(yintercept = ref_rank),
-             linetype = "dashed", color = "grey50") +
-  geom_line() +
-  geom_pointrange(aes(ymin = mean_rank - 1.96 * se, ymax = mean_rank + 1.96 * se)) +
-  geom_text(aes(y = 6.4, label = paste0("n=", n)), size = 3, color = "grey40") +
-  scale_y_reverse(breaks = 1:6) +
-  expand_limits(y = c(1, 6.4)) +
-  facet_wrap(~ bet_label, nrow = 1) +
-  labs(x = "EV variability within the set (Q1 = flattest → Q4 = most varied)",
-       y = "Mean rank when this lottery has the highest EV",
-       caption = "Dashed line = the lottery's mean rank when it is not the highest-EV option. Bars = 95% CI.") +
-  theme_classic(base_size = 12)
+# # Add EV to master df
+# master_df <- master_df %>%
+#   mutate(
+#     set1_EV = (set1_prob/100) * set1_amt,
+#     set2_EV = (set2_prob/100) * set2_amt
+#   ) %>%
+#   group_by(ResponseId) %>%
+#   mutate(
+#     set1_EV_total = sum(set1_EV),
+#     set2_EV_total = sum(set2_EV),
+#     set1_EV_mean  = mean(set1_EV),
+#     set2_EV_mean  = mean(set2_EV)
+#   ) %>%
+#   ungroup() 
+# 
+# 
+# # Tau of EV: Do people rank by EV?
+# tau_EV <- master_df %>%
+#   group_by(ResponseId) %>%
+#   summarize(tau_EV = cor(set1_EV, set1_rank.r, method = "kendall"), .groups = "drop")
+# 
+# summary(tau_EV$tau_EV)
+# wilcox.test(tau_EV$tau_EV)   # is the typical person's tau > 0? Significantly greater than 0.. But the tau is pretty low at 0.2
+# 
+# # some respondents might have relatively flat EV among the set(s) they see, whereas there might be a clear EV winner for other sets.. does this impact rankings?
+# ev_long <- master_df %>%
+#   select(ResponseId, bet_label,
+#          set1_prob, set1_amt, set1_EV, set1_rank,
+#          set2_prob, set2_amt, set2_EV, set2_rank) %>%
+#   pivot_longer(-c(ResponseId, bet_label),
+#                names_to = c("set", ".value"),
+#                names_pattern = "(set[12])_(.*)") %>%        # -> prob, amt, EV, rank
+#   group_by(ResponseId, set) %>%
+#   mutate(
+#     EV_mean   = mean(EV),
+#     EV_rel    = EV / EV_mean - 1,                          # e.g. 0.10 = 10% above this person's set average
+#     EV_cv     = sd(EV) / EV_mean,                          # how un-flat the whole set is
+#     EV_order  = min_rank(desc(EV)),                        # 1 = highest EV in the set
+#     EV_gap    = (sort(EV, TRUE)[1] - sort(EV, TRUE)[2]) / EV_mean,  # how much the top lottery stands out
+#     is_max_EV = EV_order == 1
+#   ) %>%
+#   ungroup()
+# 
+# # Look before picking a cutoff
+# ev_sets <- ev_long %>% distinct(ResponseId, set, EV_cv, EV_gap)
+# summary(ev_sets$EV_cv)
+# ggplot(ev_sets, aes(EV_cv)) + geom_histogram(bins = 40) + facet_wrap(~set)
+# 
+# 
+# flat_cut <- 0.25  # set from histogram.. roughly splitting EV variance in half
+# ev_long <- ev_long %>%
+#   mutate(EV_profile = if_else(EV_cv < flat_cut, "Flat", "Varied"))
+# 
+# count(distinct(ev_long, ResponseId, set, EV_profile), set, EV_profile)
+# 
+# # Whole ranking: mean rank by lottery
+# ev_long %>%
+#   filter(EV_profile == "Flat") %>%
+#   group_by(set, bet_label) %>%
+#   summarize(mean_rank = mean(rank), se = sd(rank) / sqrt(n()), .groups = "drop")
+# 
+# # calculate the proportion of times a lottery is ranked first, according to how varied the EVs are, and whether a lottery had the highest EV in the set. 
+# first_rates <- ev_long %>%
+#   mutate(group = case_when(
+#     EV_profile == "Flat" ~ "Flat set (baseline)",
+#     is_max_EV            ~ "Varied: this lottery has highest EV",
+#     TRUE                 ~ "Varied: not highest EV"
+#   )) %>%
+#   group_by(bet_label, group) %>%
+#   summarize(p_first = mean(rank == 1), n = n(), .groups = "drop")
+# 
+# first_rates <- first_rates %>%
+#   mutate(se = sqrt(p_first * (1 - p_first) / n),
+#          lo = pmax(p_first - 1.96 * se, 0),
+#          hi = pmin(p_first + 1.96 * se, 1))
+# 
+# ggplot(first_rates, aes(bet_label, p_first, color = group, group = group)) +
+#   geom_pointrange(aes(ymin = lo, ymax = hi), position = position_dodge(width = 0.4)) +
+#   geom_line(position = position_dodge(width = 0.4)) +
+#   labs(x = NULL, y = "P(ranked first)", color = NULL) +
+#   theme_classic()
+# 
+# # Does the mean rank of a lottery shift according to whether it has the highest EV and is in a set with higher variance in EV? 
+# # One row per respondent × set: the highest-EV lottery and the rank it got
+# # 1. Quartiles of EV variability, computed once per respondent × set
+# set_q <- ev_long %>%
+#   distinct(set_id, set, EV_cv) %>%
+#   group_by(set) %>%
+#   mutate(EV_quartile = ntile(EV_cv, 4)) %>%
+#   ungroup() %>%
+#   select(set_id, EV_quartile)
+# 
+# ev_q <- ev_long %>%
+#   select(-any_of("EV_quartile")) %>%
+#   left_join(set_q, by = "set_id")
+# 
+# # 2. Mean rank of each lottery in the sets where it has the highest EV, by quartile
+# top_df <- ev_q %>%
+#   filter(is_max_EV) %>%
+#   group_by(bet_label, EV_quartile) %>%
+#   summarize(mean_rank = mean(rank),
+#             se        = sd(rank) / sqrt(n()),
+#             n         = n(),
+#             .groups = "drop")
+# 
+# # 3. Reference: the same lottery's mean rank when it is NOT the highest EV
+# ref_df <- ev_q %>%
+#   filter(!is_max_EV) %>%
+#   group_by(bet_label) %>%
+#   summarize(ref_rank = mean(rank), .groups = "drop")
+# 
+# # 4. Plot
+# ggplot(top_df, aes(factor(EV_quartile), mean_rank, group = 1)) +
+#   geom_hline(data = ref_df, aes(yintercept = ref_rank),
+#              linetype = "dashed", color = "grey50") +
+#   geom_line() +
+#   geom_pointrange(aes(ymin = mean_rank - 1.96 * se, ymax = mean_rank + 1.96 * se)) +
+#   geom_text(aes(y = 6.4, label = paste0("n=", n)), size = 3, color = "grey40") +
+#   scale_y_reverse(breaks = 1:6) +
+#   expand_limits(y = c(1, 6.4)) +
+#   facet_wrap(~ bet_label, nrow = 1) +
+#   labs(x = "EV variability within the set (Q1 = flattest → Q4 = most varied)",
+#        y = "Mean rank when this lottery has the highest EV",
+#        caption = "Dashed line = the lottery's mean rank when it is not the highest-EV option. Bars = 95% CI.") +
+#   theme_classic(base_size = 12)
 
 ```
 

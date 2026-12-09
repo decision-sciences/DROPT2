@@ -954,8 +954,617 @@ rank_df <- process_dropt_sequence(dat_dropt, return_intermediate = TRUE)
 ```
 
 ## Individual drag trajectories
-Drag trajectories for single respondents for one ranking trial and one choice trial
+Drag trajectories for single respondents for one ranking trial and one choice trial (both set B, trial 7)
+Note that respondents either saw trial B7 under the choice or rank condition (but not both)
 ```{r}
+RankProcess.df <- rank_df$RankProcess.df
+
+traj.df <- RankProcess.df %>%
+  filter(task_id %in% c("CH_B7", "RK_B7"), valid_entry) %>%
+  mutate(condition = if_else(str_starts(task_id, "CH"), "choice", "rank"),
+         time_ms   = if_else(step == 0, 0, drag_end)) %>%
+  select(ResponseId, task_id, condition, step, time_ms, item_moved, order_list) %>%
+  unnest_longer(order_list, values_to = "item_id", indices_to = "position") %>%
+  mutate(item.f = paste0("Item_", item_id),
+         moved  = coalesce(item_id == item_moved, FALSE)) %>% 
+  arrange(ResponseId, task_id)
+
+plots <- traj.df %>%
+  split(.$ResponseId) %>%
+  imap(~ ggplot(.x, aes(step, position, color = item.f, group = item.f)) +
+         geom_line() +
+         geom_point(aes(shape = moved), size = 3) +
+         scale_y_reverse(breaks = seq_len(max(.x$position))) +
+         scale_x_continuous(breaks = scales::breaks_width(1)) +
+         labs(title = paste0(.y, " (", unique(.x$condition), ", ", unique(.x$task_id), ")"),
+              x = "Drag step", y = "Position (1 = top)",
+              color = NULL, shape = "Dragged") +
+         theme_minimal())
+
+walk(plots, print)
+```
+
+## Does the 3F hold? At least -- did respondents seem to drag their top item first and to the top?
+### Aggregate Trajectory Plot
+```{r}
+traj_all.df <- RankProcess.df %>%
+  filter(valid_entry) %>% # Do not filter by specific trial this time..
+  mutate(condition = if_else(str_starts(task_id, "CH"), "choice", "rank"),
+         time_ms   = if_else(step == 0, 0, drag_end)) %>%
+  select(ResponseId, task_id, condition, step, time_ms, item_moved, order_list) %>%
+  unnest_longer(order_list, values_to = "item_id", indices_to = "position") %>%
+  mutate(item.f = paste0("Item_", item_id),
+         moved  = coalesce(item_id == item_moved, FALSE)) %>% 
+  arrange(ResponseId, task_id)
+
+traj_aligned.df <- traj_all.df %>% 
+  mutate(step = as.integer(as.character(step))) %>% 
+  # each item's final rank, within person and trial
+  group_by(ResponseId, task_id, condition, item_id) %>% 
+  mutate(final_rank = position[which.max(step)]) %>% 
+  ungroup() %>% 
+  # finished early? carry the last position forward
+  complete(nesting(ResponseId, task_id, condition, item_id, final_rank), 
+           step = 0:max(step)) %>% 
+  arrange(step) %>% 
+  group_by(ResponseId, task_id, item_id) %>% 
+  fill(position) %>% 
+  ungroup()
+
+traj_summary.df <- traj_aligned.df %>% 
+  # average within person first, so each person counts once
+  filter(step <= 4) %>% 
+  group_by(ResponseId, condition, step, final_rank) %>% 
+  summarize(position = mean(position), .groups = "drop") %>% 
+  group_by(condition, step, final_rank) %>% 
+  summarize(mean_pos = mean(position),
+            se = sd(position) / sqrt(n()),
+            .groups = "drop") %>% 
+  mutate(final_rank = factor(final_rank))
+
+pd <- position_dodge(width = 0.2)
+
+ggplot(traj_summary.df, aes(step, mean_pos, color = final_rank)) +
+  geom_line(linewidth = 0.9, position = pd) +
+  geom_errorbar(aes(ymin = mean_pos - se, ymax = mean_pos + se),
+                width = 0.3, linewidth = 0.6, position = pd) +
+  geom_point(size = 1.8, position = pd) +
+  facet_wrap(~ condition) +
+  scale_y_reverse(breaks = 1:4) +      # 1 = top of list
+  scale_color_manual(values = c("#0f4a96", "#2370cd", "#519ced", "#84b9f3")) +
+  theme_minimal() +
+  theme(panel.grid.minor = element_blank()) +
+  labs(x = "Drag # (0 = initial order)", y = "Mean position (1 = top)",
+       color = "Final rank", caption = "Error bars: +/- 1 SE")
+
+```
+Some pretty compelling evidence that on the aggregate, the 3F pattern holds for this stimuli 
+
+### Illustrative heatmap
+```{r}
+final.df <- RankProcess.df %>%
+  group_by(ResponseId, task_id) %>%
+  slice_max(step, n = 1) %>%                       # last snapshot = final order
+  ungroup() %>%
+  select(ResponseId, task_id, order_list) %>%
+  unnest_longer(order_list, values_to = "item_id", indices_to = "final_rank")
+
+drags.df <- RankProcess.df %>%
+  filter(step >= 1) %>%
+  select(ResponseId, task_id, step, item_id = item_moved) %>%
+  left_join(final.df, by = c("ResponseId", "task_id", "item_id")) %>%
+  mutate(condition = if_else(str_starts(task_id, "CH"), "choice", "rank"))
+
+# count proportion of first drags that ended up as the top rank in the final ranking
+drags.df %>%
+  filter(step == 1) %>%
+  count(condition, final_rank) %>%
+  group_by(condition) %>%
+  mutate(prop = n / sum(n))
+# As expected for choice, the first dragged is 90% of the time the top position. For rank, this number is 62%
+## But does seeing the choice task first bias participants to rank by their most preferred first?
+condition_order.df <- dat %>% select(ResponseId, condition_order) %>% 
+  mutate(condition_order =case_when(
+    condition_order == "RKB_CHA" ~ "rank_first", 
+    condition_order == "RKA_CHB" ~ "rank_first", 
+    condition_order == "CHA_RKB" ~ "choice_first", 
+    condition_order == "CHB_RKA" ~ "choice_first"
+  ))
+
+drags.df <- drags.df %>% left_join(condition_order.df)
+
+drags.df %>%
+  filter(step == 1) %>%
+  count(condition, condition_order, final_rank) %>%
+  group_by(condition, condition_order) %>%
+  mutate(prop = n / sum(n)) # When the ranking conditin is shown first, the proportion of first dragged items that end up at top is still around 60%. 
+
+#What about for other steps 2-3?
+drags.df %>%
+  filter(step == 2) %>%
+  count(condition, condition_order, final_rank) %>%
+  group_by(condition, condition_order) %>%
+  mutate(prop = n / sum(n)) #Some evidence that the 2nd dragged item tends to be 2nd in the final ranking
+
+drags.df %>%
+  filter(step == 3) %>%
+  count(condition, condition_order, final_rank) %>%
+  group_by(condition, condition_order) %>%
+  mutate(prop = n / sum(n)) #Some evidence that the 3rd dragged item tends to be 3rd in the final ranking
+
+# aggregate visualization of these results
+## We should see sharp diagnol if the 3F holds
+## There shouldn;
+drags.df %>%
+  filter(step <= 4, condition == "rank") %>%
+  count(condition_order, step, final_rank) %>%
+  group_by(condition_order, step) %>%
+  mutate(prop = n / sum(n)) %>%
+  ggplot(aes(factor(step), factor(final_rank), fill = prop)) +
+  geom_tile(color = "white") +
+  geom_text(aes(label = scales::percent(prop, accuracy = 1))) +
+  scale_y_discrete(limits = rev) +                 # rank 1 at top
+  scale_fill_gradient(low = "white", high = "steelblue", limits = c(0, 1)) +
+  facet_wrap(~ condition_order) +
+  labs(x = "Drag number", y = "Final rank of dragged item", fill = "Share") +
+  theme_minimal() # Some evidence of a 3F pattern with some correction (dragging preferred phone upwards) in later steps.
+```
+
+## Does condition order affect the 3F trajectory plot? 
+```{r}
+traj_aligned.df %>% left_join(condition_order.df, by = "ResponseId") %>% 
+  filter(condition == "rank") %>% 
+  filter(step <= 4) %>% 
+  group_by(ResponseId, condition_order, step, final_rank) %>% 
+  summarize(position = mean(position), .groups = "drop") %>% 
+  group_by(condition_order, step, final_rank) %>% 
+  summarize(mean_pos = mean(position),
+            se = sd(position) / sqrt(n()),
+            .groups = "drop") %>% 
+  mutate(final_rank = factor(final_rank)) %>% 
+  ggplot(aes(step, mean_pos, color = final_rank)) +
+  geom_line(linewidth = 0.9, position = pd) +
+  geom_errorbar(aes(ymin = mean_pos - se, ymax = mean_pos + se),
+                width = 0.3, linewidth = 0.6, position = pd) +
+  geom_point(size = 1.8, position = pd) +
+  facet_wrap(~ condition_order) +
+  scale_y_reverse(breaks = 1:4) +      # 1 = top of list
+  scale_color_manual(values = c("#0f4a96", "#2370cd", "#519ced", "#84b9f3")) +
+  theme_minimal() +
+  theme(panel.grid.minor = element_blank()) +
+  labs(x = "Drag # (0 = initial order)", y = "Mean position (1 = top)",
+       color = "Final rank", caption = "Error bars: +/- 1 SE")
+```
+3F seems to hold even if respondents are exposed to the ranking format first, suggesting the choice format did not prime them to drag their most preferred to the top first. 
+
+Psychologically, this might suggest that both formats are similar.. but a ranking task just includes multiple choice stages.
+
+## Time taken to drag/ in between drags
+```{r}
+items <- read_csv("phone_item_lookup.csv", col_types = cols(trial = "i", item = "i"))
+
+drag_events <- dat %>%
+  select(PROLIFIC_PID, ResponseId, matches("^RankProcess_all_(RK|CH)_[AB]\\d+$")) %>%
+  mutate(across(-c(PROLIFIC_PID, ResponseId), as.character)) %>%
+  pivot_longer(-c(PROLIFIC_PID, ResponseId),
+               names_to = c("condition", "set", "trial"),
+               names_pattern = "RankProcess_all_(RK|CH)_([AB])(\\d+)",
+               values_to = "raw") %>%
+  filter(!is.na(raw), str_trim(raw) != "") %>%
+  mutate(trial = as.integer(trial),
+         event_txt = str_extract_all(raw, "\\{[^}]*\\}")) %>%        # one {...} per logged event
+  unnest_longer(event_txt) %>%
+  mutate(event_txt = str_remove_all(event_txt, "[{}\\s]"),
+         times     = str_extract(event_txt, "^[^;]*"),               # "start,end" (or "0" at page load)
+         order     = str_remove(event_txt, "^[^;]*;"),
+         tokens    = str_split(order, ","),
+         is_drag   = str_detect(times, ","),
+         # order AFTER this event: for a drag, move the dragged phone (listed first) into the empty slot
+         order_after = map2(tokens, is_drag, function(tok, drag) {
+           if (!drag) return(tok)                                    # page load: starting order
+           rest <- tok[-1]; rest[rest == ""] <- tok[1]; rest
+         })) %>%
+  group_by(ResponseId, condition, set, trial) %>%
+  mutate(order_before = lag(order_after)) %>%                        # order just before this event
+  ungroup() %>%
+  filter(is_drag) %>%                                                # keep drags; drop the page-load entry
+  separate_wider_delim(times, delim = ",", names = c("drag_start", "drag_end")) %>%
+  mutate(drag_start = as.numeric(drag_start),
+         drag_end   = as.numeric(drag_end),
+         item_moved = as.integer(str_extract(order, "^\\d+")),       # dragged phone is listed first
+         from_pos   = map2_int(order_before, item_moved, ~ match(as.character(.y), .x)),
+         to_pos     = map2_int(order_after,  item_moved, ~ match(as.character(.y), .x)),
+         positions_moved = from_pos - to_pos,                        # + = moved up, - = moved down
+         direction  = case_when(to_pos < from_pos ~ "up",
+                                to_pos > from_pos ~ "down",
+                                TRUE              ~ "dropped in place")) %>%
+  group_by(ResponseId, condition, set, trial) %>%
+  mutate(event = row_number()) %>%                                   # 1st, 2nd, ... drag in the trial
+  ungroup() %>%
+  left_join(items %>% select(condition, set, trial, item, item_label),
+            by = c("condition", "set", "trial", "item_moved" = "item")) %>%
+  select(-event_txt, -tokens, -is_drag)
+
+# Lookup to add direction to RankProcess.df (matched on each drag's start and end times)
+dir_lookup <- drag_events %>%
+  transmute(ResponseId,
+            task_id   = paste0(condition, "_", set, trial),
+            drag_start, drag_end,
+            dir_moved = item_moved,
+            direction)
+
+
+timeline_plots <- RankProcess.df %>%
+  filter(task_id == "RK_B7", step >= 1, valid_entry) %>%
+  left_join(dir_lookup, by = c("ResponseId", "task_id", "drag_start", "drag_end")) %>%
+  mutate(item_moved = factor(item_moved, levels = as.character(1:4)),
+         dir_symbol = case_when(direction == "up"   ~ "/\\",
+                                direction == "down" ~ "\\/",
+                                TRUE                ~ "=")) %>%
+  split(.$ResponseId) %>%
+  imap(~ ggplot(.x, aes(x = drag_start, xend = drag_end,
+                        y = factor(step), yend = factor(step),
+                        color = item_moved)) +
+         geom_segment(linewidth = 10, alpha = 0.85, show.legend = TRUE) +
+         geom_text(aes(x = (drag_start + drag_end) / 2, y = factor(step), label = dir_symbol),
+                   color = "white", size = 4, fontface = "bold", vjust = 0.5, inherit.aes = FALSE) +
+         scale_y_discrete(limits = rev) +
+         scale_color_brewer(palette = "Set1", drop = FALSE) +
+         expand_limits(x = 0) +
+         theme_minimal() +
+         labs(title = "Drag and Drop Timeline",
+              subtitle = paste("Response ID:", .y),
+              x = "Time into Trial (ms)", y = "Drag #", color = "Item"))
+
+walk(timeline_plots, print)
+  
+```
+What paradata would be most informative in a model? 
+* Given that there is some evidence for a 3F pattern, direction might be a candidate. 
+* Timing is another candidate. Bigger gaps (longer time) between two drags could = more uncertainty.. 
+  + Some caveats are that bigger gaps could also mean that a respondent is putting more effort into making their choice, vs. randomly picking. And we can't really know how long a respondent spent reading the instructions/ looking at all the alternatives, etc. before dragging the first item. 
+* Process data might be somewhat limited given that there are limited drags per trial
+* But we benefit from having multiple trials per participant, where we can directly compare process-data against a respondent's own behavior.. 
+
+# Models
+I use the apollo package for both the mnl and el models so the weights are estimated similarly, etc. 
+
+## Standard Choice-based conjoint MNL
+```{r}
+library(apollo)
+
+# Organize data frame with final rank of each item in each trial (with attributes of each item)
+final_ranks <- dat %>%
+  select(PROLIFIC_PID, matches("^RankProcess_(RK|CH)_[AB]\\d+$")) %>%
+  mutate(across(-PROLIFIC_PID, as.character)) %>%
+  pivot_longer(-PROLIFIC_PID,
+               names_to = c("condition", "set", "trial"),
+               names_pattern = "RankProcess_(RK|CH)_([AB])(\\d+)",
+               values_to = "raw") %>%
+  filter(!is.na(raw), str_trim(raw) != "") %>%
+  mutate(trial = as.integer(trial),
+         final_order = raw %>%
+           str_extract_all("\\{[^}]*\\}") %>% sapply(last) %>%
+           str_remove_all("[{}\\s]") %>% str_remove("^[^;]*;") %>%
+           str_replace_all(",+", ",") %>% str_remove_all("^,|,$"),
+         item = str_split(final_order, ",")) %>%
+  unnest_longer(item, indices_to = "rank") %>%
+  mutate(item = as.integer(item)) %>%
+  select(PROLIFIC_PID, condition, set, trial, item, rank) %>%
+  left_join(items %>% select(condition, set, trial, item, price, battery_h, camera_level, storage_gb),
+            by = c("condition", "set", "trial", "item"))
+
+stopifnot(all(count(final_ranks, PROLIFIC_PID, condition, set, trial)$n == 4),
+          !anyNA(final_ranks$price))
+
+# data frame staging each choice for the ranking condition
+ranked <- final_ranks %>%
+  group_by(PROLIFIC_PID, condition, set, trial) %>%
+  summarise(choice1 = item[rank == 1], choice2 = item[rank == 2],
+            choice3 = item[rank == 3], choice4 = item[rank == 4], .groups = "drop")
+
+# database for ranked condition
+database_rank <- final_ranks %>%
+  filter(condition == "RK") %>% 
+  select(PROLIFIC_PID, condition, set, trial, item, price, battery_h, camera_level, storage_gb) %>%
+  pivot_wider(names_from = item, values_from = c(price, battery_h, camera_level, storage_gb)) %>%
+  left_join(ranked, by = c("PROLIFIC_PID", "condition", "set", "trial")) %>%
+  mutate(ID = as.integer(factor(PROLIFIC_PID))) %>%
+  arrange(ID, condition, set, trial) %>%           # Apollo needs each person's rows together
+  as.data.frame()
+
+# database for choice tasks
+database_choice <- final_ranks %>%
+  filter(condition == "CH") %>% 
+  select(PROLIFIC_PID, condition, set, trial, item, price, battery_h, camera_level, storage_gb) %>%
+  pivot_wider(names_from = item, values_from = c(price, battery_h, camera_level, storage_gb)) %>%
+  left_join(ranked, by = c("PROLIFIC_PID", "condition", "set", "trial")) %>%
+  mutate(ID = as.integer(factor(PROLIFIC_PID))) %>%
+  arrange(ID, condition, set, trial) %>%           # Apollo needs each person's rows together
+  as.data.frame()
+
+# Names of beta coefficients for the attributes
+pw_names <- c("b_p899", "b_p1199", "b_p1399",   # vs $699 as ref
+              "b_bat30", "b_bat36",             # vs 24h as ref
+              "b_camS", "b_camA",               # vs below-standard camera as ref
+              "b_s256", "b_s512", "b_s1TB")     # vs 128GB as ref
+
+# Apollo function for mnl (top choice only model) 
+apollo_probabilities_mnl <- function(apollo_beta, apollo_inputs, functionality = "estimate") {
+  apollo_attach(apollo_beta, apollo_inputs)
+  on.exit(apollo_detach(apollo_beta, apollo_inputs))
+  P <- list()
+  V <- list(
+    alt1 = b_p899*(price_1==899) + b_p1199*(price_1==1199) + b_p1399*(price_1==1399) + b_bat30*(battery_h_1==30) + b_bat36*(battery_h_1==36) + b_camS*(camera_level_1==2) + b_camA*(camera_level_1==3) + b_s256*(storage_gb_1==256) + b_s512*(storage_gb_1==512) + b_s1TB*(storage_gb_1==1024),
+    alt2 = b_p899*(price_2==899) + b_p1199*(price_2==1199) + b_p1399*(price_2==1399) + b_bat30*(battery_h_2==30) + b_bat36*(battery_h_2==36) + b_camS*(camera_level_2==2) + b_camA*(camera_level_2==3) + b_s256*(storage_gb_2==256) + b_s512*(storage_gb_2==512) + b_s1TB*(storage_gb_2==1024),
+    alt3 = b_p899*(price_3==899) + b_p1199*(price_3==1199) + b_p1399*(price_3==1399) + b_bat30*(battery_h_3==30) + b_bat36*(battery_h_3==36) + b_camS*(camera_level_3==2) + b_camA*(camera_level_3==3) + b_s256*(storage_gb_3==256) + b_s512*(storage_gb_3==512) + b_s1TB*(storage_gb_3==1024),
+    alt4 = b_p899*(price_4==899) + b_p1199*(price_4==1199) + b_p1399*(price_4==1399) + b_bat30*(battery_h_4==30) + b_bat36*(battery_h_4==36) + b_camS*(camera_level_4==2) + b_camA*(camera_level_4==3) + b_s256*(storage_gb_4==256) + b_s512*(storage_gb_4==512) + b_s1TB*(storage_gb_4==1024))
+  mnl_settings <- list(alternatives = c(alt1 = 1, alt2 = 2, alt3 = 3, alt4 = 4), avail = 1,
+                       choiceVar = choice1,            # the top pick, out of all 4 phones
+                       utilities = V)
+  P[["model"]] <- apollo_mnl(mnl_settings, functionality)
+  P <- apollo_panelProd(P, apollo_inputs, functionality)   # multiply each person's trials
+  P <- apollo_prepareProb(P, apollo_inputs, functionality)
+  return(P)
+}
+
+# Apollo function for el (exploded logit model)
+apollo_probabilities_el <- function(apollo_beta, apollo_inputs, functionality = "estimate") {
+  apollo_attach(apollo_beta, apollo_inputs)
+  on.exit(apollo_detach(apollo_beta, apollo_inputs))
+  P <- list()
+  V <- list(
+    alt1 = b_p899*(price_1==899) + b_p1199*(price_1==1199) + b_p1399*(price_1==1399) + b_bat30*(battery_h_1==30) + b_bat36*(battery_h_1==36) + b_camS*(camera_level_1==2) + b_camA*(camera_level_1==3) + b_s256*(storage_gb_1==256) + b_s512*(storage_gb_1==512) + b_s1TB*(storage_gb_1==1024),
+    alt2 = b_p899*(price_2==899) + b_p1199*(price_2==1199) + b_p1399*(price_2==1399) + b_bat30*(battery_h_2==30) + b_bat36*(battery_h_2==36) + b_camS*(camera_level_2==2) + b_camA*(camera_level_2==3) + b_s256*(storage_gb_2==256) + b_s512*(storage_gb_2==512) + b_s1TB*(storage_gb_2==1024),
+    alt3 = b_p899*(price_3==899) + b_p1199*(price_3==1199) + b_p1399*(price_3==1399) + b_bat30*(battery_h_3==30) + b_bat36*(battery_h_3==36) + b_camS*(camera_level_3==2) + b_camA*(camera_level_3==3) + b_s256*(storage_gb_3==256) + b_s512*(storage_gb_3==512) + b_s1TB*(storage_gb_3==1024),
+    alt4 = b_p899*(price_4==899) + b_p1199*(price_4==1199) + b_p1399*(price_4==1399) + b_bat30*(battery_h_4==30) + b_bat36*(battery_h_4==36) + b_camS*(camera_level_4==2) + b_camA*(camera_level_4==3) + b_s256*(storage_gb_4==256) + b_s512*(storage_gb_4==512) + b_s1TB*(storage_gb_4==1024))
+  el_settings <- list(alternatives = c(alt1 = 1, alt2 = 2, alt3 = 3, alt4 = 4), avail = 1,
+                      choiceVars = list(choice1, choice2, choice3), # Assuming choices happen in changes.. thus there are number of alternatives - 1 choice. (4-1 = 3)
+                      utilities = V,
+                      scales = list(1, mu_low, mu_low))   # ranks 2-3 may be noisier than rank 1
+  P[["model"]] <- apollo_el(el_settings, functionality)
+  P <- apollo_panelProd(P, apollo_inputs, functionality)
+  P <- apollo_prepareProb(P, apollo_inputs, functionality)
+  return(P)
+}
+
+# Create a function to fit a mode, regardless of model type
+fit_apollo <- function(name, data, type) {
+  apollo_initialise()
+  assign("database", data, envir = .GlobalEnv)
+  assign("apollo_control", list(modelName = name, modelDescr = name, indivID = "ID",
+                                outputDirectory = "apollo_out"), envir = .GlobalEnv)
+  beta <- setNames(rep(0, length(pw_names)), pw_names)
+  if (type == "el") beta <- c(beta, mu_low = 1)
+  assign("apollo_beta", beta, envir = .GlobalEnv)
+  assign("apollo_fixed", c(), envir = .GlobalEnv)
+  assign("apollo_inputs", apollo_validateInputs(), envir = .GlobalEnv)
+  assign("apollo_probabilities",
+         if (type == "mnl") apollo_probabilities_mnl else apollo_probabilities_el,
+         envir = .GlobalEnv)
+  apollo_estimate(apollo_beta, apollo_fixed, apollo_probabilities, apollo_inputs,
+                  estimate_settings = list(writeIter = FALSE, silent = TRUE))
+}
+
+dir.create("apollo_out", showWarnings = FALSE)
+```
+
+## Fit the models
+```{r}
+m_choice   <- fit_apollo("choice_top",  database_choice, "mnl")
+m_rank_top <- fit_apollo("ranking_top", database_rank,  "mnl")
+m_rank_all <- fit_apollo("ranking_all", database_rank,"el")
+
+# Full Apollo output (estimates, robust SEs, fit) for any model fit above:
+apollo_modelOutput(m_rank_all)
+
+```
+## Choice + model 
+  Count all top ranked items as choice regardless of format. This is mostly for the purpose of increasing power in our exploratory analysis for experimental design considerations
+```{r}
+# database with both format conditions
+database <- final_ranks %>%
+  select(PROLIFIC_PID, condition, set, trial, item, price, battery_h, camera_level, storage_gb) %>%
+  pivot_wider(names_from = item, values_from = c(price, battery_h, camera_level, storage_gb)) %>%
+  left_join(ranked, by = c("PROLIFIC_PID", "condition", "set", "trial")) %>%
+  mutate(ID = as.integer(factor(PROLIFIC_PID))) %>%
+  arrange(ID, condition, set, trial) %>%           # Apollo needs each person's rows together
+  as.data.frame()
+
+m_choice_plus <- fit_apollo("choice_plus", database,  "mnl")
+apollo_modelOutput(m_choice_plus)
+```
+  
+
+## Comparing the models
+```{r}
+#  Comparison
+partworths <- function(m) {
+  e <- m$estimate
+  tibble(attribute = rep(c("price", "battery", "camera", "storage"), c(4, 3, 3, 4)),
+         level = c("$699", "$899", "$1,199", "$1,399", "24h", "30h", "36h",
+                   "Below std", "Standard", "Above std", "128GB", "256GB", "512GB", "1TB"),
+         utility = c(0, e[c("b_p899", "b_p1199", "b_p1399")], 0, e[c("b_bat30", "b_bat36")],
+                     0, e[c("b_camS", "b_camA")], 0, e[c("b_s256", "b_s512", "b_s1TB")]))
+}
+models <- list(choice = m_choice, ranking_top = m_rank_top, ranking_all = m_rank_all)
+
+# Part-worths (raw scale: not directly comparable across models; see importance)
+pw <- imap_dfr(models, ~ mutate(partworths(.x), model = .y)) %>%
+  pivot_wider(names_from = model, values_from = utility)
+print(pw, n = Inf)
+
+# Attribute importance: utility range as % of total (scale-free -> comparable)
+importance <- imap_dfr(models, function(m, nm) {
+  partworths(m) %>% group_by(attribute) %>%
+    summarise(range = diff(range(utility)), .groups = "drop") %>%
+    mutate(importance = round(100 * range / sum(range), 1), model = nm)
+}) %>% select(attribute, model, importance) %>%
+  pivot_wider(names_from = model, values_from = importance)
+print(importance)
+
+# Noise of ranks 2-3 relative to rank 1 in the full ranking (< 1 = noisier)
+c(mu_low = m_rank_all$estimate[["mu_low"]], robust_se = m_rank_all$robse[["mu_low"]])
+
+# Fit summary
+tibble(model = names(models),
+       respondents = map_int(models, ~ .x$nIndivs),
+       trials = map_int(models, ~ .x$nObs[[1]]),
+       LL = map_dbl(models, ~ .x$LLout[[1]]))
+```
+
+The part-worths show that the preference for attributes increases with each level for battery, camera, and storage, and decreases with each level for price. This is as expected.. and supports using directional (sign) priors if we were to iterate on our experimental design. 
+
+# Derive individual-level part-worths 
+```{r}
+# Change function to add HB
+apollo_probabilities_mnl <- function(apollo_beta, apollo_inputs, functionality = "estimate") {
+  apollo_attach(apollo_beta, apollo_inputs)
+  on.exit(apollo_detach(apollo_beta, apollo_inputs))
+  P <- list()
+  V <- list(
+    alt1 = b_p899*(price_1==899) + b_p1199*(price_1==1199) + b_p1399*(price_1==1399) + b_bat30*(battery_h_1==30) + b_bat36*(battery_h_1==36) + b_camS*(camera_level_1==2) + b_camA*(camera_level_1==3) + b_s256*(storage_gb_1==256) + b_s512*(storage_gb_1==512) + b_s1TB*(storage_gb_1==1024),
+    alt2 = b_p899*(price_2==899) + b_p1199*(price_2==1199) + b_p1399*(price_2==1399) + b_bat30*(battery_h_2==30) + b_bat36*(battery_h_2==36) + b_camS*(camera_level_2==2) + b_camA*(camera_level_2==3) + b_s256*(storage_gb_2==256) + b_s512*(storage_gb_2==512) + b_s1TB*(storage_gb_2==1024),
+    alt3 = b_p899*(price_3==899) + b_p1199*(price_3==1199) + b_p1399*(price_3==1399) + b_bat30*(battery_h_3==30) + b_bat36*(battery_h_3==36) + b_camS*(camera_level_3==2) + b_camA*(camera_level_3==3) + b_s256*(storage_gb_3==256) + b_s512*(storage_gb_3==512) + b_s1TB*(storage_gb_3==1024),
+    alt4 = b_p899*(price_4==899) + b_p1199*(price_4==1199) + b_p1399*(price_4==1399) + b_bat30*(battery_h_4==30) + b_bat36*(battery_h_4==36) + b_camS*(camera_level_4==2) + b_camA*(camera_level_4==3) + b_s256*(storage_gb_4==256) + b_s512*(storage_gb_4==512) + b_s1TB*(storage_gb_4==1024))
+  mnl_settings <- list(alternatives = c(alt1 = 1, alt2 = 2, alt3 = 3, alt4 = 4), avail = 1,
+                       choiceVar = choice1, utilities = V)
+  P[["model"]] <- apollo_mnl(mnl_settings, functionality)
+  if (!apollo_inputs$apollo_control$HB) P <- apollo_panelProd(P, apollo_inputs, functionality)
+  P <- apollo_prepareProb(P, apollo_inputs, functionality)
+  return(P)
+}
+
+# el
+apollo_probabilities_el <- function(apollo_beta, apollo_inputs, functionality = "estimate") {
+  apollo_attach(apollo_beta, apollo_inputs)
+  on.exit(apollo_detach(apollo_beta, apollo_inputs))
+  P <- list()
+  V <- list(
+    alt1 = b_p899*(price_1==899) + b_p1199*(price_1==1199) + b_p1399*(price_1==1399) + b_bat30*(battery_h_1==30) + b_bat36*(battery_h_1==36) + b_camS*(camera_level_1==2) + b_camA*(camera_level_1==3) + b_s256*(storage_gb_1==256) + b_s512*(storage_gb_1==512) + b_s1TB*(storage_gb_1==1024),
+    alt2 = b_p899*(price_2==899) + b_p1199*(price_2==1199) + b_p1399*(price_2==1399) + b_bat30*(battery_h_2==30) + b_bat36*(battery_h_2==36) + b_camS*(camera_level_2==2) + b_camA*(camera_level_2==3) + b_s256*(storage_gb_2==256) + b_s512*(storage_gb_2==512) + b_s1TB*(storage_gb_2==1024),
+    alt3 = b_p899*(price_3==899) + b_p1199*(price_3==1199) + b_p1399*(price_3==1399) + b_bat30*(battery_h_3==30) + b_bat36*(battery_h_3==36) + b_camS*(camera_level_3==2) + b_camA*(camera_level_3==3) + b_s256*(storage_gb_3==256) + b_s512*(storage_gb_3==512) + b_s1TB*(storage_gb_3==1024),
+    alt4 = b_p899*(price_4==899) + b_p1199*(price_4==1199) + b_p1399*(price_4==1399) + b_bat30*(battery_h_4==30) + b_bat36*(battery_h_4==36) + b_camS*(camera_level_4==2) + b_camA*(camera_level_4==3) + b_s256*(storage_gb_4==256) + b_s512*(storage_gb_4==512) + b_s1TB*(storage_gb_4==1024))
+  el_settings <- list(alternatives = c(alt1 = 1, alt2 = 2, alt3 = 3, alt4 = 4), avail = 1,
+                      choiceVars = list(choice1, choice2, choice3),
+                      utilities = V, scales = list(1, mu_low, mu_low))
+  P[["model"]] <- apollo_el(el_settings, functionality)
+  if (!apollo_inputs$apollo_control$HB) P <- apollo_panelProd(P, apollo_inputs, functionality)
+  P <- apollo_prepareProb(P, apollo_inputs, functionality)
+  return(P)
+}
+
+# Same as fit_apollo(), plus HB settings. Part-worths vary across people (normal);
+# mu_low is one shared value. Use burn = 50000, keep = 20000 for the final run.
+fit_hb <- function(name, data, type, burn = 20000, keep = 10000) {
+  apollo_initialise()
+  assign("database", data, envir = .GlobalEnv)
+  assign("apollo_control", list(modelName = name, modelDescr = name, indivID = "ID",
+                                HB = TRUE, outputDirectory = "apollo_out"), envir = .GlobalEnv)
+  beta <- setNames(rep(0, length(pw_names)), pw_names)
+  dist <- setNames(rep("N", length(pw_names)), pw_names)
+  if (type == "el") { beta <- c(beta, mu_low = 1); dist <- c(dist, mu_low = "NR") }
+  assign("apollo_beta", beta, envir = .GlobalEnv)
+  assign("apollo_fixed", c(), envir = .GlobalEnv)
+  assign("apollo_HB", list(hbDist = dist, gNCREP = burn, gNEREP = keep, gINFOSKIP = 5000),
+         envir = .GlobalEnv)
+  assign("apollo_inputs", apollo_validateInputs(), envir = .GlobalEnv)
+  assign("apollo_probabilities",
+         if (type == "mnl") apollo_probabilities_mnl else apollo_probabilities_el,
+         envir = .GlobalEnv)
+  apollo_estimate(apollo_beta, apollo_fixed, apollo_probabilities, apollo_inputs)
+}
+
+hb_choice <- fit_hb("hb_choice",  database_choice, "mnl")
+hb_rank   <- fit_hb("hb_ranking", database_rank,   "el")
+
+## Each person's part-worths (posterior means), per format
+person_pw <- function(m, data, format) {
+  pm <- as.data.frame(m$HB_posterior_means)
+  names(pm)[1] <- "ID"
+  pm %>% mutate(ID = as.integer(ID)) %>%
+    select(ID, all_of(pw_names)) %>%
+    left_join(distinct(data, ID, PROLIFIC_PID), by = "ID") %>%   # ID numbering differs per database
+    mutate(format = format)
+}
+weights <- bind_rows(person_pw(hb_choice, database_choice, "choice"),
+                     person_pw(hb_rank,   database_rank,   "ranking"))
+```
+
+## Claude-assisted hit analysis
+```{r}
+## Holdouts: answers (choice ID 1 or 2) and the two phones' attributes
+ho_items <- read_csv("holdout_item_lookup.csv", col_types = cols(item = "i"))
+holdout_answers <- dat %>%
+  select(PROLIFIC_PID, HO1, HO2, HO3, HO4
+         #, HO1R) # excluded as same as H01
+         )%>%            
+  pivot_longer(-PROLIFIC_PID, names_to = "holdout", values_to = "picked") %>%
+  mutate(picked = as.integer(picked)) %>%
+  filter(!is.na(picked))
+
+# Utility of a phone from part-worths (same coding as the models)
+phone_u <- function(w, price, battery_h, camera_level, storage_gb) {
+  with(w, b_p899*(price==899) + b_p1199*(price==1199) + b_p1399*(price==1399) +
+         b_bat30*(battery_h==30) + b_bat36*(battery_h==36) +
+         b_camS*(camera_level==2) + b_camA*(camera_level==3) +
+         b_s256*(storage_gb==256) + b_s512*(storage_gb==512) + b_s1TB*(storage_gb==1024))
+}
+
+predict_holdouts <- function(w) {
+  holdout_answers %>%
+    inner_join(w, by = "PROLIFIC_PID") %>%
+    left_join(filter(ho_items, item == 1) %>% select(holdout, price1 = price, bat1 = battery_h,
+                                                     cam1 = camera_level, sto1 = storage_gb), by = "holdout") %>%
+    left_join(filter(ho_items, item == 2) %>% select(holdout, price2 = price, bat2 = battery_h,
+                                                     cam2 = camera_level, sto2 = storage_gb), by = "holdout") %>%
+    mutate(u1 = phone_u(pick(everything()), price1, bat1, cam1, sto1),
+           u2 = phone_u(pick(everything()), price2, bat2, cam2, sto2),
+           predicted = if_else(u1 >= u2, 1L, 2L),
+           hit = as.integer(predicted == picked))
+}
+
+# Individual part-worths vs. everyone getting their format's average part-worths
+pred_ind <- weights %>% group_by(format) %>% group_modify(~ predict_holdouts(.x)) %>% ungroup()
+avg_w <- weights %>% group_by(format) %>% summarise(across(all_of(pw_names), mean))
+pred_agg <- avg_w %>% group_by(format) %>%
+  group_modify(~ predict_holdouts(crossing(distinct(weights, PROLIFIC_PID), .x))) %>% ungroup()
+
+## Results
+bind_rows(individual = pred_ind, aggregate = pred_agg, .id = "weights") %>%
+  group_by(weights, format) %>%
+  summarise(hit_rate = mean(hit), people = n_distinct(PROLIFIC_PID), .groups = "drop")
+
+# Same people, both formats: ranking-based vs choice-based hit rate
+paired <- pred_ind %>% group_by(PROLIFIC_PID, format) %>% summarise(hit = mean(hit), .groups = "drop") %>%
+  pivot_wider(names_from = format, values_from = hit)
+t.test(paired$ranking, paired$choice, paired = TRUE) # Significantly higher hit rate when using utilities estimated from ranking.
 
 ```
 
+So there are clear individual differences in preference.. leading the individual part-worths to a much higher hit rate than relying on the model's aggregate (~80% vs ~60%). The hit rate is higher for ranking, which might be expected just given that there is more information available (3 x the number of choices, assuming choice stage assumptions).. 
+
+Given this high ceiling, what improvement do we see from adding the process-data? (brainstorm which process-data to add)
+
+## Retest Reliability
+How many respondents gave the same response to H01 and H01R (equivalent, only order changed)
+```{r}
+dat %>%
+  count(PROLIFIC_PID) %>%
+  filter(n > 1) # There's one respondent with 2 data rows for some reason
+
+holdout_answers.wide <- dat %>%
+  filter(PROLIFIC_PID != "5c76ec1a52850200014f48c8") %>% 
+  select(PROLIFIC_PID, HO1, HO2, HO3, HO4, HO1R) # excluded as same as H01
+
+
+holdout_answers.wide %>% mutate(
+  hit = `HO1` == `HO1R`
+) %>% 
+  summarize(n_hit = sum(hit), 
+            n_hit_false = sum(!hit), 
+            mean = mean(hit)) # only two respondents (out of 50) did not choose the same phone in a repeated trial
+```
+
+# Predictive modeling
+Instead of just estimating hit rates (by comparing which item has the highest expected utility to whether the item was actually picked).. can we model this to also be able to compare model fit
